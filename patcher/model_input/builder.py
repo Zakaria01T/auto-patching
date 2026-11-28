@@ -1,5 +1,7 @@
 """Build model input from a scanner finding and uploaded source."""
 
+import hashlib
+
 from .context import gather, slice_function
 from .locator import locate
 from .types import CLASS_BY_CWE, ModelInput
@@ -27,6 +29,7 @@ def build_model_input(finding: dict, source: str) -> ModelInput:
         vulnerability_class=CLASS_BY_CWE.get(finding["cwe"]),
         file=file,
         line=line,
+        source_digest=hashlib.sha256(source.encode("utf-8")).hexdigest(),
     )
 
 
