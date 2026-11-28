@@ -1,0 +1,11 @@
+{
+  "protocol": "p5-final-v1",
+  "split": "dev",
+  "format": "strict",
+  "source_run": "20261126T050228-38b4cf5e9834",
+  "archive_commit": "c741e6104378754c6b1729e07b9f2dd9c3547d6c",
+  "candidates": ["hf-qwen7b-nf4-base", "hf-qwen7b-nf4-qlora", "hf-qwen7b-nf4-rank32"],
+  "priority": ["fix_success", "attack_blocked", "functional_test_pass", "valid_output", "scanner_cleared"],
+  "eligibility": "Complete paired strict DEV matrix, no infrastructure errors; at least one verified fix. Adapter must improve strict fix count over prompted baseline per P5. No approved production threshold.",
+  "tie_break": "First in candidate order among eligible candidates tied on the five counts; no comparable per-case inference latency. Never break a tie using benchmark data."
+}

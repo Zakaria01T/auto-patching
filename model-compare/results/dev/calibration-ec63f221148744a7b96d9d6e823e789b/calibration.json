@@ -1,0 +1,83 @@
+{
+  "environment": {
+    "tools": {
+      "python3": "Python 3.12.3",
+      "gcc": "gcc (Debian 12.2.0-14+deb12u1) 12.2.0\nCopyright (C) 2022 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.",
+      "git": "git version 2.39.5",
+      "semgrep": "1.181.0",
+      "bandit": "bandit 1.9.4\n  python version = 3.12.3 (main, May 14 2024, 07:34:56) [GCC 12.2.0]",
+      "flawfinder": "2.0.20",
+      "cppcheck": "Cppcheck 2.10"
+    },
+    "models": []
+  },
+  "config": {
+    "models": [
+      {
+        "type": "prompted",
+        "tag": "qwen2.5-coder:3b",
+        "checkpoint": "REPLACE_WITH_OLLAMA_DIGEST"
+      },
+      {
+        "type": "fine-tuned",
+        "tag": "repair-lora:v1",
+        "checkpoint": "REPLACE_WITH_OLLAMA_DIGEST"
+      }
+    ],
+    "prompt_version": "v1",
+    "generation_parameters": {
+      "temperature": 0.0,
+      "seed": 42,
+      "num_predict": 2048,
+      "num_ctx": 8192
+    },
+    "inference_timeout": 180,
+    "check_timeout": 180,
+    "image": "sha256:b8a3ec546c92e186e1bf7a802a557e3e74fcaed5cb1dbbf57de0112e9b7a6351",
+    "memory": "1g",
+    "cpus": 1,
+    "pids_limit": 128,
+    "ollama_url": "http://localhost:11434",
+    "scanner_configuration": "project-original-v1"
+  },
+  "code_hashes": {
+    "model-compare/Dockerfile": "6b0d2c7cc11a6d67436d7fc0c95d812c4a1e3283fbd92eaadc7d8c4563fd1d03",
+    "model-compare/case_checks.py": "08d80241f1de9e5f1896acbc5c595c0bfbd40f3693b08bf907cd9564a456e7a9",
+    "model-compare/evaluation.py": "9f0bcd447560704a26ba968fb4255819f32ca4ee639695f0d5668f66c41329f1",
+    "model-compare/inference.py": "b07f0ff5a86969ad286f8d77103664759ca6272d944254cc656cfafd315ef2ed",
+    "model-compare/prompts/v1.txt": "2e5cceebbe662e811c125245bbf4df0e5dde8790e4fb54dc5f5a3fbd13f41e1a",
+    "model-compare/run.py": "36a86a26ae343d0acba6cdb181f3eeb8e3a41c7d1936cbae996aea82b5c227e1",
+    "model-compare/worker.py": "664cbc5248541fcd1b7c8aca3b64a84943543dc477da21728a5db5b77def6786",
+    "requirements-scanners.txt": "129f3b77843d4b4d466307aedc353cb54d0a5d77704c057097e85e4e03ff41de",
+    "scanner/__init__.py": "6b0a880c81490b9bd15ac37382f6508d67923f8e344553377e775bce846041c4",
+    "scanner/rules/c.yaml": "386ad680cd1df17ddc474c873254f8692badf3c5a217df60ca0d7386ba40981d",
+    "scanner/rules/python.yaml": "258090814f7284a9510a33012458d14b903a08c44f03f7524e5e8a2ecf7848ca",
+    "scanner/scan.py": "93849a2e5f29fbd694779aa79989ba16e61fdbf33a06c8c786b0296e94471c1e"
+  },
+  "results": [
+    {
+      "case_id": "bof_01",
+      "dataset_split": "dev",
+      "calibrated": false,
+      "infrastructure_error": "container check failed: {\"infrastructure_error\": \"[Errno 13] Permission denied: '/work/source.c'\"}\n"
+    },
+    {
+      "case_id": "cmdi_01",
+      "dataset_split": "dev",
+      "calibrated": false,
+      "infrastructure_error": "container check failed: {\"infrastructure_error\": \"[Errno 13] Permission denied: '/work/source.py'\"}\n"
+    },
+    {
+      "case_id": "sqli_01",
+      "dataset_split": "dev",
+      "calibrated": false,
+      "infrastructure_error": "container check failed: {\"infrastructure_error\": \"[Errno 13] Permission denied: '/work/source.py'\"}\n"
+    },
+    {
+      "case_id": "xss_01",
+      "dataset_split": "dev",
+      "calibrated": false,
+      "infrastructure_error": "container check failed: {\"infrastructure_error\": \"[Errno 13] Permission denied: '/work/source.py'\"}\n"
+    }
+  ]
+}

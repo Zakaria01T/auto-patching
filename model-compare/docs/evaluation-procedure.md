@@ -81,24 +81,11 @@ creates the manifest exclusively and refuses to overwrite an existing file.
 Use a new filename after deliberate DEV changes. Reproduce a DEV run with frozen
 conditions by adding `--frozen model-compare/frozen.json` to the DEV command.
 
-## Authorized final evaluation — do not run during development
+## Authorized final evaluation
 
-The current `benchmark/` is empty and this command cannot produce final scores
-until the sealed cases and reviewed specs are provisioned. Execute **only after
-explicit authorization from the evaluation owner**, using frozen conditions:
-
-```bash
-python3 model-compare/run.py run --dataset benchmark \
-  --authorize-final --frozen model-compare/frozen.json \
-  --config model-compare/config.local.json \
-  --output-dir model-compare/results
-```
-
-The flag is a deliberate operator authorization gate, not an authentication
-system. Changes to config, prompt, evaluator, scanner rules or actual environment
-invalidate the freeze. Do not inspect failed final cases to tune repairs or select
-models; resolve dataset/infrastructure issues through the evaluation owner and
-record any authorized rerun transparently.
+The legacy comparison CLI is DEV-only. Its old multi-model final command is disabled.
+Use the [selected-only final protocol](../../evaluation/README.md). No benchmark
+contents or case count should be assumed from earlier versions of this document.
 
 ## Artifacts and troubleshooting
 
