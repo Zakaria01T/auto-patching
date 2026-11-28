@@ -1,4 +1,4 @@
-from dataclasses import dataclass, asdict
+from dataclasses import asdict, dataclass, field
 
 
 CLASS_BY_CWE = {
@@ -32,6 +32,9 @@ class ModelInput:
     vulnerability_class: str | None
     file: str
     line: int
+    source_digest: str | None = field(default=None, repr=False, compare=False)
 
     def as_dict(self) -> dict:
-        return asdict(self)
+        values = asdict(self)
+        values.pop("source_digest")
+        return values

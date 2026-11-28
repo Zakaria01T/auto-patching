@@ -15,8 +15,14 @@ def gather(language: str, source: str, located: LocatedFunction) -> str:
 
 
 def slice_function(source: str, located: LocatedFunction) -> str:
-    lines = source.splitlines(keepends=True)
-    return "".join(lines[located.start_line - 1:located.end_line])
+    # The locators count physical LF/CRLF lines, not Unicode separators
+    # that may appear inside literals or comments.
+    lines = source.split("\n")
+    return "".join(
+        line + ("\n" if index < len(lines) - 1 else "")
+        for index, line in enumerate(lines[located.start_line - 1:located.end_line],
+                                     located.start_line - 1)
+    )
 
 
 def _python_context(source: str, located: LocatedFunction) -> str:

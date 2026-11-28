@@ -115,6 +115,9 @@ failed attempts. The current candidate's unified `diff` and human-readable
 until the job reaches a terminal state. The canonical contract includes examples
 and a comparison with the current scan-only API and UI. [Sprint 4 job contract](docs/job.md)
 
+See [P2 candidate assembly](docs/patching.md) for function reinsertion, patch
+publication, and the handoff to P3.
+
 ## Run the tests
 
 ```bash
