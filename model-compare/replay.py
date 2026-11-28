@@ -241,7 +241,7 @@ def run_replay(config_path, input_path, output_dir, frozen_path, input_manifest_
         ),
         code_hashes=code_hashes, timestamp=datetime.now(timezone.utc).isoformat(),
         repository_commit=subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
-        repository_dirty=bool(subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT, text=True)),
+        repository_dirty=bool(subprocess.check_output(['git', 'status', '--porcelain', '--', 'corpus/dev', 'model-compare', 'patcher', 'scanner', 'evaluation'], cwd=ROOT, text=True)),
         frozen_sha256=digest(frozen_path), replay_input_sha256=digest(input_path), replay_library_versions=library_versions,
         cases={case['id']:{p.name:digest(p) for p in (case['source'], case['test'], case['spec'], case['source'].parent/'meta.json')} for case in cases},
     )

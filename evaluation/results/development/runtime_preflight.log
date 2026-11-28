@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/home/achraf/Desktop/auto-patching/evaluation/scripts/freeze_evaluation.py", line 118, in <module>
+    main()
+    ~~~~^^
+  File "/home/achraf/Desktop/auto-patching/evaluation/scripts/freeze_evaluation.py", line 110, in main
+    with Runtime(doc['selected_model']) as runtime:
+         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/achraf/Desktop/auto-patching/evaluation/scripts/evaluate_benchmark.py", line 42, in __enter__
+    self.env=self.receive(600)
+             ~~~~~~~~~~~~^^^^^
+  File "/home/achraf/Desktop/auto-patching/evaluation/scripts/evaluate_benchmark.py", line 53, in receive
+    require(status=='ok', 'HF worker failed: '+str(value)[:500] if status!='ok' else '')
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/achraf/Desktop/auto-patching/evaluation/scripts/protocol.py", line 32, in require
+    raise ValueError(message)
+ValueError: HF worker failed: PackageNotFoundError: No package metadata was found for torch

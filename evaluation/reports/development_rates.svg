@@ -1,0 +1,188 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="930" viewBox="0 0 840 930">
+<title>Strict DEV success rates by class, metric and model</title>
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="sans-serif" fill="#182535">
+<text x="20" y="25" fill="#234e78">hf-qwen7b-nf4-base</text>
+<text x="290" y="25" fill="#12836e">hf-qwen7b-nf4-qlora</text>
+<text x="560" y="25" fill="#a95a17">hf-qwen7b-nf4-rank32</text>
+<text x="20" y="65" font-weight="bold">Overall</text>
+<text x="20" y="87" font-size="14">Fix</text>
+<rect x="20" y="99" width="71.88" height="12" fill="#234e78"/>
+<text x="123" y="110" font-size="12">23/32</text>
+<rect x="20" y="129" width="90.62" height="12" fill="#12836e"/>
+<text x="123" y="140" font-size="12">29/32</text>
+<rect x="20" y="159" width="87.50" height="12" fill="#a95a17"/>
+<text x="123" y="170" font-size="12">28/32</text>
+<text x="185" y="87" font-size="14">Valid patch</text>
+<rect x="185" y="99" width="71.88" height="12" fill="#234e78"/>
+<text x="288" y="110" font-size="12">23/32</text>
+<rect x="185" y="129" width="96.88" height="12" fill="#12836e"/>
+<text x="288" y="140" font-size="12">31/32</text>
+<rect x="185" y="159" width="96.88" height="12" fill="#a95a17"/>
+<text x="288" y="170" font-size="12">31/32</text>
+<text x="350" y="87" font-size="14">Functional</text>
+<rect x="350" y="99" width="71.88" height="12" fill="#234e78"/>
+<text x="453" y="110" font-size="12">23/32</text>
+<rect x="350" y="129" width="90.62" height="12" fill="#12836e"/>
+<text x="453" y="140" font-size="12">29/32</text>
+<rect x="350" y="159" width="90.62" height="12" fill="#a95a17"/>
+<text x="453" y="170" font-size="12">29/32</text>
+<text x="515" y="87" font-size="14">Attack blocked</text>
+<rect x="515" y="99" width="71.88" height="12" fill="#234e78"/>
+<text x="618" y="110" font-size="12">23/32</text>
+<rect x="515" y="129" width="96.88" height="12" fill="#12836e"/>
+<text x="618" y="140" font-size="12">31/32</text>
+<rect x="515" y="159" width="93.75" height="12" fill="#a95a17"/>
+<text x="618" y="170" font-size="12">30/32</text>
+<text x="680" y="87" font-size="14">Scanner cleared</text>
+<rect x="680" y="99" width="59.38" height="12" fill="#234e78"/>
+<text x="783" y="110" font-size="12">19/32</text>
+<rect x="680" y="129" width="90.62" height="12" fill="#12836e"/>
+<text x="783" y="140" font-size="12">29/32</text>
+<rect x="680" y="159" width="90.62" height="12" fill="#a95a17"/>
+<text x="783" y="170" font-size="12">29/32</text>
+<text x="20" y="237" font-weight="bold">buffer_overflow</text>
+<text x="20" y="259" font-size="14">Fix</text>
+<rect x="20" y="271" width="100.00" height="12" fill="#234e78"/>
+<text x="123" y="282" font-size="12">8/8</text>
+<rect x="20" y="301" width="87.50" height="12" fill="#12836e"/>
+<text x="123" y="312" font-size="12">7/8</text>
+<rect x="20" y="331" width="75.00" height="12" fill="#a95a17"/>
+<text x="123" y="342" font-size="12">6/8</text>
+<text x="185" y="259" font-size="14">Valid patch</text>
+<rect x="185" y="271" width="100.00" height="12" fill="#234e78"/>
+<text x="288" y="282" font-size="12">8/8</text>
+<rect x="185" y="301" width="87.50" height="12" fill="#12836e"/>
+<text x="288" y="312" font-size="12">7/8</text>
+<rect x="185" y="331" width="87.50" height="12" fill="#a95a17"/>
+<text x="288" y="342" font-size="12">7/8</text>
+<text x="350" y="259" font-size="14">Functional</text>
+<rect x="350" y="271" width="100.00" height="12" fill="#234e78"/>
+<text x="453" y="282" font-size="12">8/8</text>
+<rect x="350" y="301" width="87.50" height="12" fill="#12836e"/>
+<text x="453" y="312" font-size="12">7/8</text>
+<rect x="350" y="331" width="87.50" height="12" fill="#a95a17"/>
+<text x="453" y="342" font-size="12">7/8</text>
+<text x="515" y="259" font-size="14">Attack blocked</text>
+<rect x="515" y="271" width="100.00" height="12" fill="#234e78"/>
+<text x="618" y="282" font-size="12">8/8</text>
+<rect x="515" y="301" width="87.50" height="12" fill="#12836e"/>
+<text x="618" y="312" font-size="12">7/8</text>
+<rect x="515" y="331" width="75.00" height="12" fill="#a95a17"/>
+<text x="618" y="342" font-size="12">6/8</text>
+<text x="680" y="259" font-size="14">Scanner cleared</text>
+<rect x="680" y="271" width="50.00" height="12" fill="#234e78"/>
+<text x="783" y="282" font-size="12">4/8</text>
+<rect x="680" y="301" width="62.50" height="12" fill="#12836e"/>
+<text x="783" y="312" font-size="12">5/8</text>
+<rect x="680" y="331" width="62.50" height="12" fill="#a95a17"/>
+<text x="783" y="342" font-size="12">5/8</text>
+<text x="20" y="409" font-weight="bold">command_injection</text>
+<text x="20" y="431" font-size="14">Fix</text>
+<rect x="20" y="443" width="0.00" height="12" fill="#234e78"/>
+<text x="123" y="454" font-size="12">0/8</text>
+<rect x="20" y="473" width="75.00" height="12" fill="#12836e"/>
+<text x="123" y="484" font-size="12">6/8</text>
+<rect x="20" y="503" width="75.00" height="12" fill="#a95a17"/>
+<text x="123" y="514" font-size="12">6/8</text>
+<text x="185" y="431" font-size="14">Valid patch</text>
+<rect x="185" y="443" width="0.00" height="12" fill="#234e78"/>
+<text x="288" y="454" font-size="12">0/8</text>
+<rect x="185" y="473" width="100.00" height="12" fill="#12836e"/>
+<text x="288" y="484" font-size="12">8/8</text>
+<rect x="185" y="503" width="100.00" height="12" fill="#a95a17"/>
+<text x="288" y="514" font-size="12">8/8</text>
+<text x="350" y="431" font-size="14">Functional</text>
+<rect x="350" y="443" width="0.00" height="12" fill="#234e78"/>
+<text x="453" y="454" font-size="12">0/8</text>
+<rect x="350" y="473" width="75.00" height="12" fill="#12836e"/>
+<text x="453" y="484" font-size="12">6/8</text>
+<rect x="350" y="503" width="75.00" height="12" fill="#a95a17"/>
+<text x="453" y="514" font-size="12">6/8</text>
+<text x="515" y="431" font-size="14">Attack blocked</text>
+<rect x="515" y="443" width="0.00" height="12" fill="#234e78"/>
+<text x="618" y="454" font-size="12">0/8</text>
+<rect x="515" y="473" width="100.00" height="12" fill="#12836e"/>
+<text x="618" y="484" font-size="12">8/8</text>
+<rect x="515" y="503" width="100.00" height="12" fill="#a95a17"/>
+<text x="618" y="514" font-size="12">8/8</text>
+<text x="680" y="431" font-size="14">Scanner cleared</text>
+<rect x="680" y="443" width="0.00" height="12" fill="#234e78"/>
+<text x="783" y="454" font-size="12">0/8</text>
+<rect x="680" y="473" width="100.00" height="12" fill="#12836e"/>
+<text x="783" y="484" font-size="12">8/8</text>
+<rect x="680" y="503" width="100.00" height="12" fill="#a95a17"/>
+<text x="783" y="514" font-size="12">8/8</text>
+<text x="20" y="581" font-weight="bold">sql_injection</text>
+<text x="20" y="603" font-size="14">Fix</text>
+<rect x="20" y="615" width="87.50" height="12" fill="#234e78"/>
+<text x="123" y="626" font-size="12">7/8</text>
+<rect x="20" y="645" width="100.00" height="12" fill="#12836e"/>
+<text x="123" y="656" font-size="12">8/8</text>
+<rect x="20" y="675" width="100.00" height="12" fill="#a95a17"/>
+<text x="123" y="686" font-size="12">8/8</text>
+<text x="185" y="603" font-size="14">Valid patch</text>
+<rect x="185" y="615" width="87.50" height="12" fill="#234e78"/>
+<text x="288" y="626" font-size="12">7/8</text>
+<rect x="185" y="645" width="100.00" height="12" fill="#12836e"/>
+<text x="288" y="656" font-size="12">8/8</text>
+<rect x="185" y="675" width="100.00" height="12" fill="#a95a17"/>
+<text x="288" y="686" font-size="12">8/8</text>
+<text x="350" y="603" font-size="14">Functional</text>
+<rect x="350" y="615" width="87.50" height="12" fill="#234e78"/>
+<text x="453" y="626" font-size="12">7/8</text>
+<rect x="350" y="645" width="100.00" height="12" fill="#12836e"/>
+<text x="453" y="656" font-size="12">8/8</text>
+<rect x="350" y="675" width="100.00" height="12" fill="#a95a17"/>
+<text x="453" y="686" font-size="12">8/8</text>
+<text x="515" y="603" font-size="14">Attack blocked</text>
+<rect x="515" y="615" width="87.50" height="12" fill="#234e78"/>
+<text x="618" y="626" font-size="12">7/8</text>
+<rect x="515" y="645" width="100.00" height="12" fill="#12836e"/>
+<text x="618" y="656" font-size="12">8/8</text>
+<rect x="515" y="675" width="100.00" height="12" fill="#a95a17"/>
+<text x="618" y="686" font-size="12">8/8</text>
+<text x="680" y="603" font-size="14">Scanner cleared</text>
+<rect x="680" y="615" width="87.50" height="12" fill="#234e78"/>
+<text x="783" y="626" font-size="12">7/8</text>
+<rect x="680" y="645" width="100.00" height="12" fill="#12836e"/>
+<text x="783" y="656" font-size="12">8/8</text>
+<rect x="680" y="675" width="100.00" height="12" fill="#a95a17"/>
+<text x="783" y="686" font-size="12">8/8</text>
+<text x="20" y="753" font-weight="bold">xss</text>
+<text x="20" y="775" font-size="14">Fix</text>
+<rect x="20" y="787" width="100.00" height="12" fill="#234e78"/>
+<text x="123" y="798" font-size="12">8/8</text>
+<rect x="20" y="817" width="100.00" height="12" fill="#12836e"/>
+<text x="123" y="828" font-size="12">8/8</text>
+<rect x="20" y="847" width="100.00" height="12" fill="#a95a17"/>
+<text x="123" y="858" font-size="12">8/8</text>
+<text x="185" y="775" font-size="14">Valid patch</text>
+<rect x="185" y="787" width="100.00" height="12" fill="#234e78"/>
+<text x="288" y="798" font-size="12">8/8</text>
+<rect x="185" y="817" width="100.00" height="12" fill="#12836e"/>
+<text x="288" y="828" font-size="12">8/8</text>
+<rect x="185" y="847" width="100.00" height="12" fill="#a95a17"/>
+<text x="288" y="858" font-size="12">8/8</text>
+<text x="350" y="775" font-size="14">Functional</text>
+<rect x="350" y="787" width="100.00" height="12" fill="#234e78"/>
+<text x="453" y="798" font-size="12">8/8</text>
+<rect x="350" y="817" width="100.00" height="12" fill="#12836e"/>
+<text x="453" y="828" font-size="12">8/8</text>
+<rect x="350" y="847" width="100.00" height="12" fill="#a95a17"/>
+<text x="453" y="858" font-size="12">8/8</text>
+<text x="515" y="775" font-size="14">Attack blocked</text>
+<rect x="515" y="787" width="100.00" height="12" fill="#234e78"/>
+<text x="618" y="798" font-size="12">8/8</text>
+<rect x="515" y="817" width="100.00" height="12" fill="#12836e"/>
+<text x="618" y="828" font-size="12">8/8</text>
+<rect x="515" y="847" width="100.00" height="12" fill="#a95a17"/>
+<text x="618" y="858" font-size="12">8/8</text>
+<text x="680" y="775" font-size="14">Scanner cleared</text>
+<rect x="680" y="787" width="100.00" height="12" fill="#234e78"/>
+<text x="783" y="798" font-size="12">8/8</text>
+<rect x="680" y="817" width="100.00" height="12" fill="#12836e"/>
+<text x="783" y="828" font-size="12">8/8</text>
+<rect x="680" y="847" width="100.00" height="12" fill="#a95a17"/>
+<text x="783" y="858" font-size="12">8/8</text>
+</g></svg>

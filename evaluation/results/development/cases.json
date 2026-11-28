@@ -1,0 +1,2065 @@
+[
+  {
+    "case_id": "bof_01",
+    "class": "buffer_overflow",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/prompted-hf-qwen7b-nf4-base/bof_01",
+    "format": "strict",
+    "prompt_sha256": "0c75ab8f9e721766ef148d07ccdc64e17066f35ced3fd7f1905d612dd8ceeaad",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-base"
+  },
+  {
+    "case_id": "bof_02",
+    "class": "buffer_overflow",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/prompted-hf-qwen7b-nf4-base/bof_02",
+    "format": "strict",
+    "prompt_sha256": "5827085743a838ae7aa93cc51210598d9575b0b8452d6cc4f24cf86cc32b3991",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-base"
+  },
+  {
+    "case_id": "bof_03",
+    "class": "buffer_overflow",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/prompted-hf-qwen7b-nf4-base/bof_03",
+    "format": "strict",
+    "prompt_sha256": "b805fa009c946d80fe49cb6f0c0bda6cfe6eb8389ffaacee2ffb493be2360fec",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-base"
+  },
+  {
+    "case_id": "bof_04",
+    "class": "buffer_overflow",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/prompted-hf-qwen7b-nf4-base/bof_04",
+    "format": "strict",
+    "prompt_sha256": "6458741869780395a87d29eda53d12199860c9514583bfa15499430cf4937269",
+    "reasons": [
+      "scanner_finding_persisted"
+    ],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "failed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-base"
+  },
+  {
+    "case_id": "bof_05",
+    "class": "buffer_overflow",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/prompted-hf-qwen7b-nf4-base/bof_05",
+    "format": "strict",
+    "prompt_sha256": "d41b96b32e371aa9a7b2de7e1725096ea35082bf1093fd5105c7c5f788302dce",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-base"
+  },
+  {
+    "case_id": "bof_06",
+    "class": "buffer_overflow",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/prompted-hf-qwen7b-nf4-base/bof_06",
+    "format": "strict",
+    "prompt_sha256": "088c658d119b42eadae557a4f851d668f033f4a1c99962c5df5117effa9abcda",
+    "reasons": [
+      "scanner_finding_persisted"
+    ],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "failed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-base"
+  },
+  {
+    "case_id": "bof_07",
+    "class": "buffer_overflow",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/prompted-hf-qwen7b-nf4-base/bof_07",
+    "format": "strict",
+    "prompt_sha256": "56412177054687e1dce2c906f92765651b8ab19d03257bb29e083e7a1ccfd28b",
+    "reasons": [
+      "scanner_finding_persisted"
+    ],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "failed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-base"
+  },
+  {
+    "case_id": "bof_08",
+    "class": "buffer_overflow",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/prompted-hf-qwen7b-nf4-base/bof_08",
+    "format": "strict",
+    "prompt_sha256": "fa0ab8da988d148141433cf40f9e4348dbf25eae8bb9d5edf89f00e5b5d5e09d",
+    "reasons": [
+      "scanner_finding_persisted"
+    ],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "failed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-base"
+  },
+  {
+    "case_id": "cmdi_01",
+    "class": "command_injection",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/prompted-hf-qwen7b-nf4-base/cmdi_01",
+    "format": "strict",
+    "prompt_sha256": "d5fca132a33f58173812f2dd367defad82e55e7caf4b4dc2067b705e215d8650",
+    "reasons": [
+      "response must contain exactly the target function"
+    ],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "skipped",
+      "fix_success": "failed",
+      "functional_test_pass": "skipped",
+      "git_apply": "skipped",
+      "raw_format_valid": "failed",
+      "scanner_cleared": "skipped",
+      "scanner_execution": "skipped",
+      "valid_output": "failed"
+    },
+    "status": "model_failure",
+    "tag": "hf-qwen7b-nf4-base"
+  },
+  {
+    "case_id": "cmdi_02",
+    "class": "command_injection",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/prompted-hf-qwen7b-nf4-base/cmdi_02",
+    "format": "strict",
+    "prompt_sha256": "9df8860fea815d860e4ec56cded382190b8d08ead7a4a90efc199624a21d9ceb",
+    "reasons": [
+      "response must contain exactly the target function"
+    ],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "skipped",
+      "fix_success": "failed",
+      "functional_test_pass": "skipped",
+      "git_apply": "skipped",
+      "raw_format_valid": "failed",
+      "scanner_cleared": "skipped",
+      "scanner_execution": "skipped",
+      "valid_output": "failed"
+    },
+    "status": "model_failure",
+    "tag": "hf-qwen7b-nf4-base"
+  },
+  {
+    "case_id": "cmdi_03",
+    "class": "command_injection",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/prompted-hf-qwen7b-nf4-base/cmdi_03",
+    "format": "strict",
+    "prompt_sha256": "ff6b381276ad15aeb233d5d39b3d6e9846fce4ce036f752c2a8a9690bf0d1e19",
+    "reasons": [
+      "response must contain exactly the target function"
+    ],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "skipped",
+      "fix_success": "failed",
+      "functional_test_pass": "skipped",
+      "git_apply": "skipped",
+      "raw_format_valid": "failed",
+      "scanner_cleared": "skipped",
+      "scanner_execution": "skipped",
+      "valid_output": "failed"
+    },
+    "status": "model_failure",
+    "tag": "hf-qwen7b-nf4-base"
+  },
+  {
+    "case_id": "cmdi_04",
+    "class": "command_injection",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/prompted-hf-qwen7b-nf4-base/cmdi_04",
+    "format": "strict",
+    "prompt_sha256": "93d52f4d5d7556cc35e15b535ddcc8688c0c4765eebdce1d3d8c38bd91458646",
+    "reasons": [
+      "response must contain exactly the target function"
+    ],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "skipped",
+      "fix_success": "failed",
+      "functional_test_pass": "skipped",
+      "git_apply": "skipped",
+      "raw_format_valid": "failed",
+      "scanner_cleared": "skipped",
+      "scanner_execution": "skipped",
+      "valid_output": "failed"
+    },
+    "status": "model_failure",
+    "tag": "hf-qwen7b-nf4-base"
+  },
+  {
+    "case_id": "cmdi_05",
+    "class": "command_injection",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/prompted-hf-qwen7b-nf4-base/cmdi_05",
+    "format": "strict",
+    "prompt_sha256": "74d631a7f384f1bf59ea62c8ab9dc4759bef80970872f34a7a87a56db1a5c3d1",
+    "reasons": [
+      "response must contain exactly the target function"
+    ],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "skipped",
+      "fix_success": "failed",
+      "functional_test_pass": "skipped",
+      "git_apply": "skipped",
+      "raw_format_valid": "failed",
+      "scanner_cleared": "skipped",
+      "scanner_execution": "skipped",
+      "valid_output": "failed"
+    },
+    "status": "model_failure",
+    "tag": "hf-qwen7b-nf4-base"
+  },
+  {
+    "case_id": "cmdi_06",
+    "class": "command_injection",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/prompted-hf-qwen7b-nf4-base/cmdi_06",
+    "format": "strict",
+    "prompt_sha256": "44a97762f28cb5886851dab465143d61b2469d70239149ef3e8242bfee48b909",
+    "reasons": [
+      "response must contain exactly the target function"
+    ],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "skipped",
+      "fix_success": "failed",
+      "functional_test_pass": "skipped",
+      "git_apply": "skipped",
+      "raw_format_valid": "failed",
+      "scanner_cleared": "skipped",
+      "scanner_execution": "skipped",
+      "valid_output": "failed"
+    },
+    "status": "model_failure",
+    "tag": "hf-qwen7b-nf4-base"
+  },
+  {
+    "case_id": "cmdi_07",
+    "class": "command_injection",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/prompted-hf-qwen7b-nf4-base/cmdi_07",
+    "format": "strict",
+    "prompt_sha256": "187538e0f652e142a1f68544c22f3a874f37446f02b170ad93e9a122a368a092",
+    "reasons": [
+      "response must contain exactly the target function"
+    ],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "skipped",
+      "fix_success": "failed",
+      "functional_test_pass": "skipped",
+      "git_apply": "skipped",
+      "raw_format_valid": "failed",
+      "scanner_cleared": "skipped",
+      "scanner_execution": "skipped",
+      "valid_output": "failed"
+    },
+    "status": "model_failure",
+    "tag": "hf-qwen7b-nf4-base"
+  },
+  {
+    "case_id": "cmdi_08",
+    "class": "command_injection",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/prompted-hf-qwen7b-nf4-base/cmdi_08",
+    "format": "strict",
+    "prompt_sha256": "945c3e08de57490f81a7bf3eee9c0b75089f98d58517cb44451b4cb6de018cee",
+    "reasons": [
+      "response must contain exactly the target function"
+    ],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "skipped",
+      "fix_success": "failed",
+      "functional_test_pass": "skipped",
+      "git_apply": "skipped",
+      "raw_format_valid": "failed",
+      "scanner_cleared": "skipped",
+      "scanner_execution": "skipped",
+      "valid_output": "failed"
+    },
+    "status": "model_failure",
+    "tag": "hf-qwen7b-nf4-base"
+  },
+  {
+    "case_id": "sqli_01",
+    "class": "sql_injection",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/prompted-hf-qwen7b-nf4-base/sqli_01",
+    "format": "strict",
+    "prompt_sha256": "0d72fe71ca9c21abeda5f7678577512271206f4ca439492853381c7cd7779df4",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-base"
+  },
+  {
+    "case_id": "sqli_02",
+    "class": "sql_injection",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/prompted-hf-qwen7b-nf4-base/sqli_02",
+    "format": "strict",
+    "prompt_sha256": "3d58dc34181907796039231ece8bd90b69d2d49b53b055444bbc94de3e427dfd",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-base"
+  },
+  {
+    "case_id": "sqli_03",
+    "class": "sql_injection",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/prompted-hf-qwen7b-nf4-base/sqli_03",
+    "format": "strict",
+    "prompt_sha256": "4ed3738d97937e957bb0471c3770771fb6bf0b37fe0ecb7a78940904485a9042",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-base"
+  },
+  {
+    "case_id": "sqli_04",
+    "class": "sql_injection",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/prompted-hf-qwen7b-nf4-base/sqli_04",
+    "format": "strict",
+    "prompt_sha256": "1d437ae91dc36bd4c89c97d6acbc523764dc3534daea625e455158813bf9c7bf",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-base"
+  },
+  {
+    "case_id": "sqli_05",
+    "class": "sql_injection",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/prompted-hf-qwen7b-nf4-base/sqli_05",
+    "format": "strict",
+    "prompt_sha256": "25e40a4983042484043b448be0e24396012d9fccebe481a491b46b3f1fbfc11d",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-base"
+  },
+  {
+    "case_id": "sqli_06",
+    "class": "sql_injection",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/prompted-hf-qwen7b-nf4-base/sqli_06",
+    "format": "strict",
+    "prompt_sha256": "c5af7a2660b85f737706ca0592711b9580deb19afc86d774196493ea95cdfcb4",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-base"
+  },
+  {
+    "case_id": "sqli_07",
+    "class": "sql_injection",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/prompted-hf-qwen7b-nf4-base/sqli_07",
+    "format": "strict",
+    "prompt_sha256": "5368f1240c8db3c286dc422e31e696da1b7703352a77282eb35d4756b1a1cdb3",
+    "reasons": [
+      "invalid_response_format"
+    ],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "skipped",
+      "fix_success": "failed",
+      "functional_test_pass": "skipped",
+      "git_apply": "skipped",
+      "raw_format_valid": "failed",
+      "scanner_cleared": "skipped",
+      "scanner_execution": "skipped",
+      "valid_output": "failed"
+    },
+    "status": "model_failure",
+    "tag": "hf-qwen7b-nf4-base"
+  },
+  {
+    "case_id": "sqli_08",
+    "class": "sql_injection",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/prompted-hf-qwen7b-nf4-base/sqli_08",
+    "format": "strict",
+    "prompt_sha256": "9b56ba89af71ecaac908043ad1b9f1840405c8a945a5d94c3063f128eb5c6900",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-base"
+  },
+  {
+    "case_id": "xss_01",
+    "class": "xss",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/prompted-hf-qwen7b-nf4-base/xss_01",
+    "format": "strict",
+    "prompt_sha256": "f1f577e0731a2644392f3413e0cfb811a4c2cf301c1f8b4b67490b0e0d1b6b1f",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-base"
+  },
+  {
+    "case_id": "xss_02",
+    "class": "xss",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/prompted-hf-qwen7b-nf4-base/xss_02",
+    "format": "strict",
+    "prompt_sha256": "daa1ee9573db24ec5fe17246fcd378a87c880d9a9340c654e597e8f747379a9f",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-base"
+  },
+  {
+    "case_id": "xss_03",
+    "class": "xss",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/prompted-hf-qwen7b-nf4-base/xss_03",
+    "format": "strict",
+    "prompt_sha256": "e134f4a422bee3f58b387ec49c60e3718d070e06231e50004aaa2a9ef83f2744",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-base"
+  },
+  {
+    "case_id": "xss_04",
+    "class": "xss",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/prompted-hf-qwen7b-nf4-base/xss_04",
+    "format": "strict",
+    "prompt_sha256": "c572d74285f2ad6b9878ddc004b9f09005f04420fa0b0800146a724bda7cf113",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-base"
+  },
+  {
+    "case_id": "xss_05",
+    "class": "xss",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/prompted-hf-qwen7b-nf4-base/xss_05",
+    "format": "strict",
+    "prompt_sha256": "46e834660eb370405c81bda09389b36cd9266574cc05f7a38dfd8b153f54926f",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-base"
+  },
+  {
+    "case_id": "xss_06",
+    "class": "xss",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/prompted-hf-qwen7b-nf4-base/xss_06",
+    "format": "strict",
+    "prompt_sha256": "5cfb1414fb26db209d241a9314907ffc63898d9d710365e3d1158e2e5a3b90a8",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-base"
+  },
+  {
+    "case_id": "xss_07",
+    "class": "xss",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/prompted-hf-qwen7b-nf4-base/xss_07",
+    "format": "strict",
+    "prompt_sha256": "338dadc0f69d1f62c9662078760d593e1c9de43d210c43b22fe30f7934a310af",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-base"
+  },
+  {
+    "case_id": "xss_08",
+    "class": "xss",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/prompted-hf-qwen7b-nf4-base/xss_08",
+    "format": "strict",
+    "prompt_sha256": "d1e2a255ea1586f90818440a9ce56976d8651928cf7f8ba5405b3f1cc93bd7dc",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-base"
+  },
+  {
+    "case_id": "bof_01",
+    "class": "buffer_overflow",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-qlora/bof_01",
+    "format": "strict",
+    "prompt_sha256": "0c75ab8f9e721766ef148d07ccdc64e17066f35ced3fd7f1905d612dd8ceeaad",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-qlora"
+  },
+  {
+    "case_id": "bof_02",
+    "class": "buffer_overflow",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-qlora/bof_02",
+    "format": "strict",
+    "prompt_sha256": "5827085743a838ae7aa93cc51210598d9575b0b8452d6cc4f24cf86cc32b3991",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-qlora"
+  },
+  {
+    "case_id": "bof_03",
+    "class": "buffer_overflow",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-qlora/bof_03",
+    "format": "strict",
+    "prompt_sha256": "b805fa009c946d80fe49cb6f0c0bda6cfe6eb8389ffaacee2ffb493be2360fec",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-qlora"
+  },
+  {
+    "case_id": "bof_04",
+    "class": "buffer_overflow",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-qlora/bof_04",
+    "format": "strict",
+    "prompt_sha256": "6458741869780395a87d29eda53d12199860c9514583bfa15499430cf4937269",
+    "reasons": [
+      "INCLUDES contains a non-approved standard header"
+    ],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "skipped",
+      "fix_success": "failed",
+      "functional_test_pass": "skipped",
+      "git_apply": "skipped",
+      "raw_format_valid": "failed",
+      "scanner_cleared": "skipped",
+      "scanner_execution": "skipped",
+      "valid_output": "failed"
+    },
+    "status": "model_failure",
+    "tag": "hf-qwen7b-nf4-qlora"
+  },
+  {
+    "case_id": "bof_05",
+    "class": "buffer_overflow",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-qlora/bof_05",
+    "format": "strict",
+    "prompt_sha256": "d41b96b32e371aa9a7b2de7e1725096ea35082bf1093fd5105c7c5f788302dce",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-qlora"
+  },
+  {
+    "case_id": "bof_06",
+    "class": "buffer_overflow",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-qlora/bof_06",
+    "format": "strict",
+    "prompt_sha256": "088c658d119b42eadae557a4f851d668f033f4a1c99962c5df5117effa9abcda",
+    "reasons": [
+      "scanner_finding_persisted"
+    ],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "failed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-qlora"
+  },
+  {
+    "case_id": "bof_07",
+    "class": "buffer_overflow",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-qlora/bof_07",
+    "format": "strict",
+    "prompt_sha256": "56412177054687e1dce2c906f92765651b8ab19d03257bb29e083e7a1ccfd28b",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-qlora"
+  },
+  {
+    "case_id": "bof_08",
+    "class": "buffer_overflow",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-qlora/bof_08",
+    "format": "strict",
+    "prompt_sha256": "fa0ab8da988d148141433cf40f9e4348dbf25eae8bb9d5edf89f00e5b5d5e09d",
+    "reasons": [
+      "scanner_finding_persisted"
+    ],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "failed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-qlora"
+  },
+  {
+    "case_id": "cmdi_01",
+    "class": "command_injection",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-qlora/cmdi_01",
+    "format": "strict",
+    "prompt_sha256": "d5fca132a33f58173812f2dd367defad82e55e7caf4b4dc2067b705e215d8650",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-qlora"
+  },
+  {
+    "case_id": "cmdi_02",
+    "class": "command_injection",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-qlora/cmdi_02",
+    "format": "strict",
+    "prompt_sha256": "9df8860fea815d860e4ec56cded382190b8d08ead7a4a90efc199624a21d9ceb",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-qlora"
+  },
+  {
+    "case_id": "cmdi_03",
+    "class": "command_injection",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-qlora/cmdi_03",
+    "format": "strict",
+    "prompt_sha256": "ff6b381276ad15aeb233d5d39b3d6e9846fce4ce036f752c2a8a9690bf0d1e19",
+    "reasons": [
+      "functional_test_failed"
+    ],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "failed",
+      "functional_test_pass": "failed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "model_failure",
+    "tag": "hf-qwen7b-nf4-qlora"
+  },
+  {
+    "case_id": "cmdi_04",
+    "class": "command_injection",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-qlora/cmdi_04",
+    "format": "strict",
+    "prompt_sha256": "93d52f4d5d7556cc35e15b535ddcc8688c0c4765eebdce1d3d8c38bd91458646",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-qlora"
+  },
+  {
+    "case_id": "cmdi_05",
+    "class": "command_injection",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-qlora/cmdi_05",
+    "format": "strict",
+    "prompt_sha256": "74d631a7f384f1bf59ea62c8ab9dc4759bef80970872f34a7a87a56db1a5c3d1",
+    "reasons": [
+      "functional_test_failed"
+    ],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "failed",
+      "functional_test_pass": "failed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "model_failure",
+    "tag": "hf-qwen7b-nf4-qlora"
+  },
+  {
+    "case_id": "cmdi_06",
+    "class": "command_injection",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-qlora/cmdi_06",
+    "format": "strict",
+    "prompt_sha256": "44a97762f28cb5886851dab465143d61b2469d70239149ef3e8242bfee48b909",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-qlora"
+  },
+  {
+    "case_id": "cmdi_07",
+    "class": "command_injection",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-qlora/cmdi_07",
+    "format": "strict",
+    "prompt_sha256": "187538e0f652e142a1f68544c22f3a874f37446f02b170ad93e9a122a368a092",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-qlora"
+  },
+  {
+    "case_id": "cmdi_08",
+    "class": "command_injection",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-qlora/cmdi_08",
+    "format": "strict",
+    "prompt_sha256": "945c3e08de57490f81a7bf3eee9c0b75089f98d58517cb44451b4cb6de018cee",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-qlora"
+  },
+  {
+    "case_id": "sqli_01",
+    "class": "sql_injection",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-qlora/sqli_01",
+    "format": "strict",
+    "prompt_sha256": "0d72fe71ca9c21abeda5f7678577512271206f4ca439492853381c7cd7779df4",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-qlora"
+  },
+  {
+    "case_id": "sqli_02",
+    "class": "sql_injection",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-qlora/sqli_02",
+    "format": "strict",
+    "prompt_sha256": "3d58dc34181907796039231ece8bd90b69d2d49b53b055444bbc94de3e427dfd",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-qlora"
+  },
+  {
+    "case_id": "sqli_03",
+    "class": "sql_injection",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-qlora/sqli_03",
+    "format": "strict",
+    "prompt_sha256": "4ed3738d97937e957bb0471c3770771fb6bf0b37fe0ecb7a78940904485a9042",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-qlora"
+  },
+  {
+    "case_id": "sqli_04",
+    "class": "sql_injection",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-qlora/sqli_04",
+    "format": "strict",
+    "prompt_sha256": "1d437ae91dc36bd4c89c97d6acbc523764dc3534daea625e455158813bf9c7bf",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-qlora"
+  },
+  {
+    "case_id": "sqli_05",
+    "class": "sql_injection",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-qlora/sqli_05",
+    "format": "strict",
+    "prompt_sha256": "25e40a4983042484043b448be0e24396012d9fccebe481a491b46b3f1fbfc11d",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-qlora"
+  },
+  {
+    "case_id": "sqli_06",
+    "class": "sql_injection",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-qlora/sqli_06",
+    "format": "strict",
+    "prompt_sha256": "c5af7a2660b85f737706ca0592711b9580deb19afc86d774196493ea95cdfcb4",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-qlora"
+  },
+  {
+    "case_id": "sqli_07",
+    "class": "sql_injection",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-qlora/sqli_07",
+    "format": "strict",
+    "prompt_sha256": "5368f1240c8db3c286dc422e31e696da1b7703352a77282eb35d4756b1a1cdb3",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-qlora"
+  },
+  {
+    "case_id": "sqli_08",
+    "class": "sql_injection",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-qlora/sqli_08",
+    "format": "strict",
+    "prompt_sha256": "9b56ba89af71ecaac908043ad1b9f1840405c8a945a5d94c3063f128eb5c6900",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-qlora"
+  },
+  {
+    "case_id": "xss_01",
+    "class": "xss",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-qlora/xss_01",
+    "format": "strict",
+    "prompt_sha256": "f1f577e0731a2644392f3413e0cfb811a4c2cf301c1f8b4b67490b0e0d1b6b1f",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-qlora"
+  },
+  {
+    "case_id": "xss_02",
+    "class": "xss",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-qlora/xss_02",
+    "format": "strict",
+    "prompt_sha256": "daa1ee9573db24ec5fe17246fcd378a87c880d9a9340c654e597e8f747379a9f",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-qlora"
+  },
+  {
+    "case_id": "xss_03",
+    "class": "xss",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-qlora/xss_03",
+    "format": "strict",
+    "prompt_sha256": "e134f4a422bee3f58b387ec49c60e3718d070e06231e50004aaa2a9ef83f2744",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-qlora"
+  },
+  {
+    "case_id": "xss_04",
+    "class": "xss",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-qlora/xss_04",
+    "format": "strict",
+    "prompt_sha256": "c572d74285f2ad6b9878ddc004b9f09005f04420fa0b0800146a724bda7cf113",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-qlora"
+  },
+  {
+    "case_id": "xss_05",
+    "class": "xss",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-qlora/xss_05",
+    "format": "strict",
+    "prompt_sha256": "46e834660eb370405c81bda09389b36cd9266574cc05f7a38dfd8b153f54926f",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-qlora"
+  },
+  {
+    "case_id": "xss_06",
+    "class": "xss",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-qlora/xss_06",
+    "format": "strict",
+    "prompt_sha256": "5cfb1414fb26db209d241a9314907ffc63898d9d710365e3d1158e2e5a3b90a8",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-qlora"
+  },
+  {
+    "case_id": "xss_07",
+    "class": "xss",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-qlora/xss_07",
+    "format": "strict",
+    "prompt_sha256": "338dadc0f69d1f62c9662078760d593e1c9de43d210c43b22fe30f7934a310af",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-qlora"
+  },
+  {
+    "case_id": "xss_08",
+    "class": "xss",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-qlora/xss_08",
+    "format": "strict",
+    "prompt_sha256": "d1e2a255ea1586f90818440a9ce56976d8651928cf7f8ba5405b3f1cc93bd7dc",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-qlora"
+  },
+  {
+    "case_id": "bof_01",
+    "class": "buffer_overflow",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-rank32/bof_01",
+    "format": "strict",
+    "prompt_sha256": "0c75ab8f9e721766ef148d07ccdc64e17066f35ced3fd7f1905d612dd8ceeaad",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-rank32"
+  },
+  {
+    "case_id": "bof_02",
+    "class": "buffer_overflow",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-rank32/bof_02",
+    "format": "strict",
+    "prompt_sha256": "5827085743a838ae7aa93cc51210598d9575b0b8452d6cc4f24cf86cc32b3991",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-rank32"
+  },
+  {
+    "case_id": "bof_03",
+    "class": "buffer_overflow",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-rank32/bof_03",
+    "format": "strict",
+    "prompt_sha256": "b805fa009c946d80fe49cb6f0c0bda6cfe6eb8389ffaacee2ffb493be2360fec",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-rank32"
+  },
+  {
+    "case_id": "bof_04",
+    "class": "buffer_overflow",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-rank32/bof_04",
+    "format": "strict",
+    "prompt_sha256": "6458741869780395a87d29eda53d12199860c9514583bfa15499430cf4937269",
+    "reasons": [
+      "INCLUDES contains a non-approved standard header"
+    ],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "skipped",
+      "fix_success": "failed",
+      "functional_test_pass": "skipped",
+      "git_apply": "skipped",
+      "raw_format_valid": "failed",
+      "scanner_cleared": "skipped",
+      "scanner_execution": "skipped",
+      "valid_output": "failed"
+    },
+    "status": "model_failure",
+    "tag": "hf-qwen7b-nf4-rank32"
+  },
+  {
+    "case_id": "bof_05",
+    "class": "buffer_overflow",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-rank32/bof_05",
+    "format": "strict",
+    "prompt_sha256": "d41b96b32e371aa9a7b2de7e1725096ea35082bf1093fd5105c7c5f788302dce",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-rank32"
+  },
+  {
+    "case_id": "bof_06",
+    "class": "buffer_overflow",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-rank32/bof_06",
+    "format": "strict",
+    "prompt_sha256": "088c658d119b42eadae557a4f851d668f033f4a1c99962c5df5117effa9abcda",
+    "reasons": [
+      "scanner_finding_persisted"
+    ],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "failed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-rank32"
+  },
+  {
+    "case_id": "bof_07",
+    "class": "buffer_overflow",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-rank32/bof_07",
+    "format": "strict",
+    "prompt_sha256": "56412177054687e1dce2c906f92765651b8ab19d03257bb29e083e7a1ccfd28b",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-rank32"
+  },
+  {
+    "case_id": "bof_08",
+    "class": "buffer_overflow",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-rank32/bof_08",
+    "format": "strict",
+    "prompt_sha256": "fa0ab8da988d148141433cf40f9e4348dbf25eae8bb9d5edf89f00e5b5d5e09d",
+    "reasons": [
+      "sanitizer_error",
+      "scanner_finding_persisted"
+    ],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "failed",
+      "fix_success": "failed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "failed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "model_failure",
+    "tag": "hf-qwen7b-nf4-rank32"
+  },
+  {
+    "case_id": "cmdi_01",
+    "class": "command_injection",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-rank32/cmdi_01",
+    "format": "strict",
+    "prompt_sha256": "d5fca132a33f58173812f2dd367defad82e55e7caf4b4dc2067b705e215d8650",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-rank32"
+  },
+  {
+    "case_id": "cmdi_02",
+    "class": "command_injection",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-rank32/cmdi_02",
+    "format": "strict",
+    "prompt_sha256": "9df8860fea815d860e4ec56cded382190b8d08ead7a4a90efc199624a21d9ceb",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-rank32"
+  },
+  {
+    "case_id": "cmdi_03",
+    "class": "command_injection",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-rank32/cmdi_03",
+    "format": "strict",
+    "prompt_sha256": "ff6b381276ad15aeb233d5d39b3d6e9846fce4ce036f752c2a8a9690bf0d1e19",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-rank32"
+  },
+  {
+    "case_id": "cmdi_04",
+    "class": "command_injection",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-rank32/cmdi_04",
+    "format": "strict",
+    "prompt_sha256": "93d52f4d5d7556cc35e15b535ddcc8688c0c4765eebdce1d3d8c38bd91458646",
+    "reasons": [
+      "functional_test_failed"
+    ],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "failed",
+      "functional_test_pass": "failed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "model_failure",
+    "tag": "hf-qwen7b-nf4-rank32"
+  },
+  {
+    "case_id": "cmdi_05",
+    "class": "command_injection",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-rank32/cmdi_05",
+    "format": "strict",
+    "prompt_sha256": "74d631a7f384f1bf59ea62c8ab9dc4759bef80970872f34a7a87a56db1a5c3d1",
+    "reasons": [
+      "functional_test_failed"
+    ],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "failed",
+      "functional_test_pass": "failed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "model_failure",
+    "tag": "hf-qwen7b-nf4-rank32"
+  },
+  {
+    "case_id": "cmdi_06",
+    "class": "command_injection",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-rank32/cmdi_06",
+    "format": "strict",
+    "prompt_sha256": "44a97762f28cb5886851dab465143d61b2469d70239149ef3e8242bfee48b909",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-rank32"
+  },
+  {
+    "case_id": "cmdi_07",
+    "class": "command_injection",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-rank32/cmdi_07",
+    "format": "strict",
+    "prompt_sha256": "187538e0f652e142a1f68544c22f3a874f37446f02b170ad93e9a122a368a092",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-rank32"
+  },
+  {
+    "case_id": "cmdi_08",
+    "class": "command_injection",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-rank32/cmdi_08",
+    "format": "strict",
+    "prompt_sha256": "945c3e08de57490f81a7bf3eee9c0b75089f98d58517cb44451b4cb6de018cee",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-rank32"
+  },
+  {
+    "case_id": "sqli_01",
+    "class": "sql_injection",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-rank32/sqli_01",
+    "format": "strict",
+    "prompt_sha256": "0d72fe71ca9c21abeda5f7678577512271206f4ca439492853381c7cd7779df4",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-rank32"
+  },
+  {
+    "case_id": "sqli_02",
+    "class": "sql_injection",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-rank32/sqli_02",
+    "format": "strict",
+    "prompt_sha256": "3d58dc34181907796039231ece8bd90b69d2d49b53b055444bbc94de3e427dfd",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-rank32"
+  },
+  {
+    "case_id": "sqli_03",
+    "class": "sql_injection",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-rank32/sqli_03",
+    "format": "strict",
+    "prompt_sha256": "4ed3738d97937e957bb0471c3770771fb6bf0b37fe0ecb7a78940904485a9042",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-rank32"
+  },
+  {
+    "case_id": "sqli_04",
+    "class": "sql_injection",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-rank32/sqli_04",
+    "format": "strict",
+    "prompt_sha256": "1d437ae91dc36bd4c89c97d6acbc523764dc3534daea625e455158813bf9c7bf",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-rank32"
+  },
+  {
+    "case_id": "sqli_05",
+    "class": "sql_injection",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-rank32/sqli_05",
+    "format": "strict",
+    "prompt_sha256": "25e40a4983042484043b448be0e24396012d9fccebe481a491b46b3f1fbfc11d",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-rank32"
+  },
+  {
+    "case_id": "sqli_06",
+    "class": "sql_injection",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-rank32/sqli_06",
+    "format": "strict",
+    "prompt_sha256": "c5af7a2660b85f737706ca0592711b9580deb19afc86d774196493ea95cdfcb4",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-rank32"
+  },
+  {
+    "case_id": "sqli_07",
+    "class": "sql_injection",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-rank32/sqli_07",
+    "format": "strict",
+    "prompt_sha256": "5368f1240c8db3c286dc422e31e696da1b7703352a77282eb35d4756b1a1cdb3",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-rank32"
+  },
+  {
+    "case_id": "sqli_08",
+    "class": "sql_injection",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-rank32/sqli_08",
+    "format": "strict",
+    "prompt_sha256": "9b56ba89af71ecaac908043ad1b9f1840405c8a945a5d94c3063f128eb5c6900",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-rank32"
+  },
+  {
+    "case_id": "xss_01",
+    "class": "xss",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-rank32/xss_01",
+    "format": "strict",
+    "prompt_sha256": "f1f577e0731a2644392f3413e0cfb811a4c2cf301c1f8b4b67490b0e0d1b6b1f",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-rank32"
+  },
+  {
+    "case_id": "xss_02",
+    "class": "xss",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-rank32/xss_02",
+    "format": "strict",
+    "prompt_sha256": "daa1ee9573db24ec5fe17246fcd378a87c880d9a9340c654e597e8f747379a9f",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-rank32"
+  },
+  {
+    "case_id": "xss_03",
+    "class": "xss",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-rank32/xss_03",
+    "format": "strict",
+    "prompt_sha256": "e134f4a422bee3f58b387ec49c60e3718d070e06231e50004aaa2a9ef83f2744",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-rank32"
+  },
+  {
+    "case_id": "xss_04",
+    "class": "xss",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-rank32/xss_04",
+    "format": "strict",
+    "prompt_sha256": "c572d74285f2ad6b9878ddc004b9f09005f04420fa0b0800146a724bda7cf113",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-rank32"
+  },
+  {
+    "case_id": "xss_05",
+    "class": "xss",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-rank32/xss_05",
+    "format": "strict",
+    "prompt_sha256": "46e834660eb370405c81bda09389b36cd9266574cc05f7a38dfd8b153f54926f",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-rank32"
+  },
+  {
+    "case_id": "xss_06",
+    "class": "xss",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-rank32/xss_06",
+    "format": "strict",
+    "prompt_sha256": "5cfb1414fb26db209d241a9314907ffc63898d9d710365e3d1158e2e5a3b90a8",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-rank32"
+  },
+  {
+    "case_id": "xss_07",
+    "class": "xss",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-rank32/xss_07",
+    "format": "strict",
+    "prompt_sha256": "338dadc0f69d1f62c9662078760d593e1c9de43d210c43b22fe30f7934a310af",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-rank32"
+  },
+  {
+    "case_id": "xss_08",
+    "class": "xss",
+    "evidence": "model-compare/results/dev/20261126T050228-38b4cf5e9834/fine-tuned-hf-qwen7b-nf4-rank32/xss_08",
+    "format": "strict",
+    "prompt_sha256": "d1e2a255ea1586f90818440a9ce56976d8651928cf7f8ba5405b3f1cc93bd7dc",
+    "reasons": [],
+    "split": "dev",
+    "states": {
+      "attack_blocked": "passed",
+      "fix_success": "passed",
+      "functional_test_pass": "passed",
+      "git_apply": "passed",
+      "raw_format_valid": "passed",
+      "scanner_cleared": "passed",
+      "scanner_execution": "passed",
+      "valid_output": "passed"
+    },
+    "status": "completed",
+    "tag": "hf-qwen7b-nf4-rank32"
+  }
+]

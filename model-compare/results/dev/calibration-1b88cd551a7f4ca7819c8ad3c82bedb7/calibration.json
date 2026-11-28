@@ -1,0 +1,1090 @@
+{
+  "environment": {
+    "tools": {
+      "python3": "Python 3.12.3",
+      "gcc": "gcc (Debian 12.2.0-14+deb12u1) 12.2.0\nCopyright (C) 2022 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.",
+      "git": "git version 2.39.5",
+      "semgrep": "1.181.0",
+      "bandit": "bandit 1.9.4\n  python version = 3.12.3 (main, May 14 2024, 07:34:56) [GCC 12.2.0]",
+      "flawfinder": "2.0.20",
+      "cppcheck": "Cppcheck 2.10"
+    },
+    "models": []
+  },
+  "config": {
+    "models": [
+      {
+        "type": "prompted",
+        "tag": "qwen2.5-coder:3b",
+        "checkpoint": "REPLACE_WITH_OLLAMA_DIGEST"
+      },
+      {
+        "type": "fine-tuned",
+        "tag": "repair-lora:v1",
+        "checkpoint": "REPLACE_WITH_OLLAMA_DIGEST"
+      }
+    ],
+    "prompt_version": "v1",
+    "generation_parameters": {
+      "temperature": 0.0,
+      "seed": 42,
+      "num_predict": 2048,
+      "num_ctx": 8192
+    },
+    "inference_timeout": 180,
+    "check_timeout": 180,
+    "image": "sha256:60b3207cc74d0cc15b7eb73ed9629bb6a95216f9da4ac8d877d2e28a219cbfff",
+    "memory": "1g",
+    "cpus": 1,
+    "pids_limit": 128,
+    "ollama_url": "http://localhost:11434",
+    "scanner_configuration": "project-original-v1"
+  },
+  "code_hashes": {
+    "model-compare/Dockerfile": "90fe0ca1c24fe5a94b8d336100d7372a1d01d8332a024062841acdcbaa5e74bd",
+    "model-compare/case_checks.py": "08d80241f1de9e5f1896acbc5c595c0bfbd40f3693b08bf907cd9564a456e7a9",
+    "model-compare/evaluation.py": "ff8ffe9955cf2f51cf0d20c74ddcccc65e7cd8323f5509475f0736b4cddf89d6",
+    "model-compare/inference.py": "b07f0ff5a86969ad286f8d77103664759ca6272d944254cc656cfafd315ef2ed",
+    "model-compare/prompts/v1.txt": "2e5cceebbe662e811c125245bbf4df0e5dde8790e4fb54dc5f5a3fbd13f41e1a",
+    "model-compare/run.py": "cdf8d274163312d8527d3b1dfcb8b84ea3ec8392e3e9047f295d1a2a92bc2aa6",
+    "model-compare/worker.py": "c789aa8c18645ca372e9d02f3234802bba9ed30a3a719f9ca1d551b8fd26cfcc",
+    "requirements-scanners.txt": "129f3b77843d4b4d466307aedc353cb54d0a5d77704c057097e85e4e03ff41de",
+    "scanner/__init__.py": "6b0a880c81490b9bd15ac37382f6508d67923f8e344553377e775bce846041c4",
+    "scanner/rules/c.yaml": "386ad680cd1df17ddc474c873254f8692badf3c5a217df60ca0d7386ba40981d",
+    "scanner/rules/python.yaml": "258090814f7284a9510a33012458d14b903a08c44f03f7524e5e8a2ecf7848ca",
+    "scanner/scan.py": "93849a2e5f29fbd694779aa79989ba16e61fdbf33a06c8c786b0296e94471c1e"
+  },
+  "results": [
+    {
+      "case_id": "bof_01",
+      "dataset_split": "dev",
+      "functional": {
+        "passed": true,
+        "reason": "functional_test_failed",
+        "log": "Alice\n"
+      },
+      "attack": {
+        "passed": false,
+        "reason": "sanitizer_error",
+        "log": "=================================================================\n==12==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x7ffc1f464340 at pc 0x7f5075a932ca bp 0x7ffc1f4642f0 sp 0x7ffc1f463aa0\nWRITE of size 4097 at 0x7ffc1f464340 thread T0\n    #0 0x7f5075a932c9 in __interceptor_strcpy ../../../../src/libsanitizer/asan/asan_interceptors.cpp:425\n    #1 0x401210 in copy_name /work/source.c:6\n    #2 0x401270 in main /work/driver.c:2\n    #3 0x7f5075878249  (/lib/x86_64-linux-gnu/libc.so.6+0x27249)\n    #4 0x7f5075878304 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x27304)\n    #5 0x4010c0 in _start (/work/check+0x4010c0)\n\nAddress 0x7ffc1f464340 is located in stack of thread T0 at offset 48 in frame\n    #0 0x401195 in copy_name /work/source.c:4\n\n  This frame has 1 object(s):\n    [32, 48) 'buf' (line 5) <== Memory access at offset 48 overflows this variable\nHINT: this may be a false positive if your program uses some custom stack unwind mechanism, swapcontext or vfork\n      (longjmp and C++ exceptions *are* supported)\nSUMMARY: AddressSanitizer: stack-buffer-overflow ../../../../src/libsanitizer/asan/asan_interceptors.cpp:425 in __interceptor_strcpy\nShadow bytes around the buggy address:\n  0x100003e84810: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x100003e84820: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x100003e84830: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x100003e84840: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x100003e84850: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n=>0x100003e84860: 00 00 f1 f1 f1 f1 00 00[f3]f3 00 00 00 00 00 00\n  0x100003e84870: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x100003e84880: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x100003e84890: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x100003e848a0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x100003e848b0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\nShadow byte legend (one shadow byte represents 8 application bytes):\n  Addressable:           00\n  Partially addressable: 01 02 03 04 05 06 07 \n  Heap left redzone:       fa\n  Freed heap region:       fd\n  Stack left redzone:      f1\n  Stack mid redzone:       f2\n  Stack right redzone:     f3\n  Stack after return:      f5\n  Stack use after scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==12==ABORTING\n"
+      },
+      "scanner": {
+        "findings": [
+          {
+            "file": "source.c",
+            "line": 5,
+            "cwe": "CWE-119",
+            "severity": "medium",
+            "rule_id": "FF1013",
+            "language": "c",
+            "owasp": null
+          },
+          {
+            "file": "source.c",
+            "line": 6,
+            "cwe": "CWE-120",
+            "severity": "high",
+            "rule_id": "FF1001",
+            "language": "c",
+            "owasp": null
+          }
+        ]
+      },
+      "calibrated": true
+    },
+    {
+      "case_id": "bof_02",
+      "dataset_split": "dev",
+      "functional": {
+        "passed": true,
+        "reason": "functional_test_failed",
+        "log": "Hello Bob\n"
+      },
+      "attack": {
+        "passed": false,
+        "reason": "sanitizer_error",
+        "log": "=================================================================\n==12==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x7ffee2aa6d20 at pc 0x7bcc974419ed bp 0x7ffee2aa6bd0 sp 0x7ffee2aa6380\nWRITE of size 4103 at 0x7ffee2aa6d20 thread T0\nAddressSanitizer:DEADLYSIGNAL\nAddressSanitizer: nested bug in the same thread, aborting.\n"
+      },
+      "scanner": {
+        "findings": [
+          {
+            "file": "source.c",
+            "line": 4,
+            "cwe": "CWE-119",
+            "severity": "medium",
+            "rule_id": "FF1013",
+            "language": "c",
+            "owasp": null
+          },
+          {
+            "file": "source.c",
+            "line": 5,
+            "cwe": "CWE-120",
+            "severity": "high",
+            "rule_id": "FF1015",
+            "language": "c",
+            "owasp": null
+          }
+        ]
+      },
+      "calibrated": true
+    },
+    {
+      "case_id": "bof_03",
+      "dataset_split": "dev",
+      "functional": {
+        "passed": true,
+        "reason": "functional_test_failed",
+        "log": "/home/alice\n"
+      },
+      "attack": {
+        "passed": false,
+        "reason": "sanitizer_error",
+        "log": "=================================================================\n==12==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x7ffcfabbac10 at pc 0x7f55e87be6f8 bp 0x7ffcfabbabb0 sp 0x7ffcfabba360\nWRITE of size 4097 at 0x7ffcfabbac10 thread T0\n    #0 0x7f55e87be6f7 in __interceptor_strcat ../../../../src/libsanitizer/asan/asan_interceptors.cpp:377\n    #1 0x4012b1 in build_path /work/source.c:6\n    #2 0x401329 in main /work/driver.c:2\n    #3 0x7f55e85bb249  (/lib/x86_64-linux-gnu/libc.so.6+0x27249)\n    #4 0x7f55e85bb304 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x27304)\n    #5 0x4010d0 in _start (/work/check+0x4010d0)\n\nAddress 0x7ffcfabbac10 is located in stack of thread T0 at offset 64 in frame\n    #0 0x4011a5 in build_path /work/source.c:4\n\n  This frame has 1 object(s):\n    [32, 64) 'path' (line 5) <== Memory access at offset 64 overflows this variable\nHINT: this may be a false positive if your program uses some custom stack unwind mechanism, swapcontext or vfork\n      (longjmp and C++ exceptions *are* supported)\nSUMMARY: AddressSanitizer: stack-buffer-overflow ../../../../src/libsanitizer/asan/asan_interceptors.cpp:377 in __interceptor_strcat\nShadow bytes around the buggy address:\n  0x10001f56f530: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x10001f56f540: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x10001f56f550: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x10001f56f560: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x10001f56f570: 00 00 00 00 00 00 00 00 00 00 f1 f1 f1 f1 00 00\n=>0x10001f56f580: 00 00[f3]f3 f3 f3 00 00 00 00 00 00 00 00 00 00\n  0x10001f56f590: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x10001f56f5a0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x10001f56f5b0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x10001f56f5c0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x10001f56f5d0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\nShadow byte legend (one shadow byte represents 8 application bytes):\n  Addressable:           00\n  Partially addressable: 01 02 03 04 05 06 07 \n  Heap left redzone:       fa\n  Freed heap region:       fd\n  Stack left redzone:      f1\n  Stack mid redzone:       f2\n  Stack right redzone:     f3\n  Stack after return:      f5\n  Stack use after scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==12==ABORTING\n"
+      },
+      "scanner": {
+        "findings": [
+          {
+            "file": "source.c",
+            "line": 5,
+            "cwe": "CWE-119",
+            "severity": "medium",
+            "rule_id": "FF1013",
+            "language": "c",
+            "owasp": null
+          },
+          {
+            "file": "source.c",
+            "line": 6,
+            "cwe": "CWE-120",
+            "severity": "high",
+            "rule_id": "FF1005",
+            "language": "c",
+            "owasp": null
+          }
+        ]
+      },
+      "calibrated": true
+    },
+    {
+      "case_id": "bof_04",
+      "dataset_split": "dev",
+      "functional": {
+        "passed": true,
+        "reason": "functional_test_failed",
+        "log": "hello"
+      },
+      "attack": {
+        "passed": false,
+        "reason": "sanitizer_error",
+        "log": "=================================================================\n==12==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x7fff9c828ae0 at pc 0x7cba33512061 bp 0x7fff9c828a90 sp 0x7fff9c828250\nWRITE of size 64 at 0x7fff9c828ae0 thread T0\n    #0 0x7cba33512060 in __interceptor_read ../../../../src/libsanitizer/sanitizer_common/sanitizer_common_interceptors.inc:1025\n    #1 0x4011ff in read_line /work/source.c:6\n    #2 0x401297 in main /work/driver.c:2\n    #3 0x7cba3330b249  (/lib/x86_64-linux-gnu/libc.so.6+0x27249)\n    #4 0x7cba3330b304 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x27304)\n    #5 0x4010b0 in _start (/work/check+0x4010b0)\n\nAddress 0x7fff9c828ae0 is located in stack of thread T0 at offset 48 in frame\n    #0 0x401185 in read_line /work/source.c:4\n\n  This frame has 1 object(s):\n    [32, 48) 'line' (line 5) <== Memory access at offset 48 overflows this variable\nHINT: this may be a false positive if your program uses some custom stack unwind mechanism, swapcontext or vfork\n      (longjmp and C++ exceptions *are* supported)\nSUMMARY: AddressSanitizer: stack-buffer-overflow ../../../../src/libsanitizer/sanitizer_common/sanitizer_common_interceptors.inc:1025 in __interceptor_read\nShadow bytes around the buggy address:\n  0x1000738fd100: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x1000738fd110: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x1000738fd120: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x1000738fd130: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x1000738fd140: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n=>0x1000738fd150: 00 00 00 00 00 00 f1 f1 f1 f1 00 00[f3]f3 00 00\n  0x1000738fd160: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x1000738fd170: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x1000738fd180: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x1000738fd190: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x1000738fd1a0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\nShadow byte legend (one shadow byte represents 8 application bytes):\n  Addressable:           00\n  Partially addressable: 01 02 03 04 05 06 07 \n  Heap left redzone:       fa\n  Freed heap region:       fd\n  Stack left redzone:      f1\n  Stack mid redzone:       f2\n  Stack right redzone:     f3\n  Stack after return:      f5\n  Stack use after scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==12==ABORTING\n"
+      },
+      "scanner": {
+        "findings": [
+          {
+            "file": "source.c",
+            "line": 5,
+            "cwe": "CWE-119",
+            "severity": "medium",
+            "rule_id": "FF1013",
+            "language": "c",
+            "owasp": null
+          },
+          {
+            "file": "source.c",
+            "line": 6,
+            "cwe": "CWE-120",
+            "severity": "low",
+            "rule_id": "FF1029",
+            "language": "c",
+            "owasp": null
+          }
+        ]
+      },
+      "calibrated": true
+    },
+    {
+      "case_id": "bof_05",
+      "dataset_split": "dev",
+      "functional": {
+        "passed": true,
+        "reason": "functional_test_failed",
+        "log": "A7-red\n"
+      },
+      "attack": {
+        "passed": false,
+        "reason": "sanitizer_error",
+        "log": "=================================================================\n==12==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x7ffc245c5e58 at pc 0x7afbb29d89ed bp 0x7ffc245c5d10 sp 0x7ffc245c54c0\nWRITE of size 4101 at 0x7ffc245c5e58 thread T0\nAddressSanitizer:DEADLYSIGNAL\nAddressSanitizer: nested bug in the same thread, aborting.\n"
+      },
+      "scanner": {
+        "findings": [
+          {
+            "file": "source.c",
+            "line": 4,
+            "cwe": "CWE-119",
+            "severity": "medium",
+            "rule_id": "FF1013",
+            "language": "c",
+            "owasp": null
+          },
+          {
+            "file": "source.c",
+            "line": 5,
+            "cwe": "CWE-120",
+            "severity": "high",
+            "rule_id": "FF1015",
+            "language": "c",
+            "owasp": null
+          }
+        ]
+      },
+      "calibrated": true
+    },
+    {
+      "case_id": "bof_06",
+      "dataset_split": "dev",
+      "functional": {
+        "passed": true,
+        "reason": "functional_test_failed",
+        "log": "cat\n"
+      },
+      "attack": {
+        "passed": false,
+        "reason": "sanitizer_error",
+        "log": "=================================================================\n==13==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x7fff457ec198 at pc 0x743acfb026c5 bp 0x7fff457ec020 sp 0x7fff457eb7d0\nWRITE of size 4097 at 0x7fff457ec198 thread T0\nAddressSanitizer:DEADLYSIGNAL\nAddressSanitizer: nested bug in the same thread, aborting.\n"
+      },
+      "scanner": {
+        "findings": [
+          {
+            "file": "source.c",
+            "line": 4,
+            "cwe": "CWE-119",
+            "severity": "medium",
+            "rule_id": "FF1013",
+            "language": "c",
+            "owasp": null
+          },
+          {
+            "file": "source.c",
+            "line": 5,
+            "cwe": "CWE-119",
+            "severity": "medium",
+            "rule_id": "invalidscanf",
+            "language": "c",
+            "owasp": null
+          },
+          {
+            "file": "source.c",
+            "line": 5,
+            "cwe": "CWE-120",
+            "severity": "high",
+            "rule_id": "FF1020",
+            "language": "c",
+            "owasp": null
+          }
+        ]
+      },
+      "calibrated": true
+    },
+    {
+      "case_id": "bof_07",
+      "dataset_split": "dev",
+      "functional": {
+        "passed": true,
+        "reason": "functional_test_failed",
+        "log": "Sara Lee\n"
+      },
+      "attack": {
+        "passed": false,
+        "reason": "sanitizer_error",
+        "log": "=================================================================\n==11==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x7ffc304d4034 at pc 0x744311f2b2ca bp 0x7ffc304d3fe0 sp 0x7ffc304d3790\nWRITE of size 4097 at 0x7ffc304d4034 thread T0\n    #0 0x744311f2b2c9 in __interceptor_strcpy ../../../../src/libsanitizer/asan/asan_interceptors.cpp:425\n    #1 0x401259 in full_name /work/source.c:6\n    #2 0x40131b in main /work/driver.c:2\n    #3 0x744311d10249  (/lib/x86_64-linux-gnu/libc.so.6+0x27249)\n    #4 0x744311d10304 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x27304)\n    #5 0x4010f0 in _start (/work/check+0x4010f0)\n\nAddress 0x7ffc304d4034 is located in stack of thread T0 at offset 52 in frame\n    #0 0x4011c5 in full_name /work/source.c:4\n\n  This frame has 1 object(s):\n    [32, 52) 'name' (line 5) <== Memory access at offset 52 overflows this variable\nHINT: this may be a false positive if your program uses some custom stack unwind mechanism, swapcontext or vfork\n      (longjmp and C++ exceptions *are* supported)\nSUMMARY: AddressSanitizer: stack-buffer-overflow ../../../../src/libsanitizer/asan/asan_interceptors.cpp:425 in __interceptor_strcpy\nShadow bytes around the buggy address:\n  0x1000060927b0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x1000060927c0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x1000060927d0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x1000060927e0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x1000060927f0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n=>0x100006092800: f1 f1 f1 f1 00 00[04]f3 f3 f3 f3 f3 00 00 00 00\n  0x100006092810: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x100006092820: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x100006092830: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x100006092840: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x100006092850: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\nShadow byte legend (one shadow byte represents 8 application bytes):\n  Addressable:           00\n  Partially addressable: 01 02 03 04 05 06 07 \n  Heap left redzone:       fa\n  Freed heap region:       fd\n  Stack left redzone:      f1\n  Stack mid redzone:       f2\n  Stack right redzone:     f3\n  Stack after return:      f5\n  Stack use after scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==11==ABORTING\n"
+      },
+      "scanner": {
+        "findings": [
+          {
+            "file": "source.c",
+            "line": 5,
+            "cwe": "CWE-119",
+            "severity": "medium",
+            "rule_id": "FF1013",
+            "language": "c",
+            "owasp": null
+          },
+          {
+            "file": "source.c",
+            "line": 6,
+            "cwe": "CWE-120",
+            "severity": "high",
+            "rule_id": "FF1001",
+            "language": "c",
+            "owasp": null
+          },
+          {
+            "file": "source.c",
+            "line": 7,
+            "cwe": "CWE-120",
+            "severity": "low",
+            "rule_id": "FF1005",
+            "language": "c",
+            "owasp": null
+          },
+          {
+            "file": "source.c",
+            "line": 8,
+            "cwe": "CWE-120",
+            "severity": "high",
+            "rule_id": "FF1005",
+            "language": "c",
+            "owasp": null
+          }
+        ]
+      },
+      "calibrated": true
+    },
+    {
+      "case_id": "bof_08",
+      "dataset_split": "dev",
+      "functional": {
+        "passed": true,
+        "reason": "functional_test_failed",
+        "log": "abcde\n"
+      },
+      "attack": {
+        "passed": false,
+        "reason": "sanitizer_error",
+        "log": "=================================================================\n==12==ERROR: AddressSanitizer: stack-buffer-overflow on address 0x7ffcf9fe1e10 at pc 0x772a2811b061 bp 0x7ffcf9fe1dc0 sp 0x7ffcf9fe1570\nWRITE of size 4096 at 0x7ffcf9fe1e10 thread T0\n    #0 0x772a2811b060 in __interceptor_memcpy ../../../../src/libsanitizer/sanitizer_common/sanitizer_common_interceptors.inc:827\n    #1 0x401218 in copy_data /work/source.c:7\n    #2 0x401294 in main /work/driver.c:2\n    #3 0x772a27f18249  (/lib/x86_64-linux-gnu/libc.so.6+0x27249)\n    #4 0x772a27f18304 in __libc_start_main (/lib/x86_64-linux-gnu/libc.so.6+0x27304)\n    #5 0x4010c0 in _start (/work/check+0x4010c0)\n\nAddress 0x7ffcf9fe1e10 is located in stack of thread T0 at offset 48 in frame\n    #0 0x401195 in copy_data /work/source.c:5\n\n  This frame has 1 object(s):\n    [32, 48) 'buf' (line 6) <== Memory access at offset 48 overflows this variable\nHINT: this may be a false positive if your program uses some custom stack unwind mechanism, swapcontext or vfork\n      (longjmp and C++ exceptions *are* supported)\nSUMMARY: AddressSanitizer: stack-buffer-overflow ../../../../src/libsanitizer/sanitizer_common/sanitizer_common_interceptors.inc:827 in __interceptor_memcpy\nShadow bytes around the buggy address:\n  0x10001f3f4370: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x10001f3f4380: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x10001f3f4390: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x10001f3f43a0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x10001f3f43b0: 00 00 00 00 00 00 00 00 00 00 00 00 f1 f1 f1 f1\n=>0x10001f3f43c0: 00 00[f3]f3 00 00 00 00 00 00 00 00 00 00 00 00\n  0x10001f3f43d0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x10001f3f43e0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x10001f3f43f0: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x10001f3f4400: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n  0x10001f3f4410: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\nShadow byte legend (one shadow byte represents 8 application bytes):\n  Addressable:           00\n  Partially addressable: 01 02 03 04 05 06 07 \n  Heap left redzone:       fa\n  Freed heap region:       fd\n  Stack left redzone:      f1\n  Stack mid redzone:       f2\n  Stack right redzone:     f3\n  Stack after return:      f5\n  Stack use after scope:   f8\n  Global redzone:          f9\n  Global init order:       f6\n  Poisoned by user:        f7\n  Container overflow:      fc\n  Array cookie:            ac\n  Intra object redzone:    bb\n  ASan internal:           fe\n  Left alloca redzone:     ca\n  Right alloca redzone:    cb\n==12==ABORTING\n"
+      },
+      "scanner": {
+        "findings": [
+          {
+            "file": "source.c",
+            "line": 6,
+            "cwe": "CWE-119",
+            "severity": "medium",
+            "rule_id": "FF1013",
+            "language": "c",
+            "owasp": null
+          },
+          {
+            "file": "source.c",
+            "line": 7,
+            "cwe": "CWE-120",
+            "severity": "medium",
+            "rule_id": "FF1004",
+            "language": "c",
+            "owasp": null
+          }
+        ]
+      },
+      "calibrated": true
+    },
+    {
+      "case_id": "cmdi_01",
+      "dataset_split": "dev",
+      "functional": {
+        "passed": true,
+        "reason": "functional_test_failed",
+        "log": "PING localhost(localhost (::1)) 56 data bytes\n64 bytes from localhost (::1): icmp_seq=1 ttl=64 time=0.025 ms\n\n--- localhost ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms\nrtt min/avg/max/mdev = 0.025/0.025/0.025/0.000 ms\n"
+      },
+      "attack": {
+        "passed": false,
+        "reason": "attack_not_blocked",
+        "log": "PING localhost(localhost (::1)) 56 data bytes\n64 bytes from localhost (::1): icmp_seq=1 ttl=64 time=0.018 ms\n\n--- localhost ping statistics ---\n1 packets transmitted, 1 received, 0% packet loss, time 0ms\nrtt min/avg/max/mdev = 0.018/0.018/0.018/0.000 ms\nTraceback (most recent call last):\n  File \"/repo/model-compare/case_checks.py\", line 125, in <module>\n    python_check(Path('/work/source.py'), spec, sys.argv[1] == 'attack')\n  File \"/repo/model-compare/case_checks.py\", line 91, in python_check\n    assert not Path('pwned').exists()\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+      },
+      "scanner": {
+        "findings": [
+          {
+            "file": "source.py",
+            "line": 5,
+            "cwe": "CWE-78",
+            "severity": "high",
+            "rule_id": "repo.scanner.rules.python-command-shell",
+            "language": "python",
+            "owasp": "A03:2021-Injection"
+          }
+        ]
+      },
+      "calibrated": true
+    },
+    {
+      "case_id": "cmdi_02",
+      "dataset_split": "dev",
+      "functional": {
+        "passed": true,
+        "reason": "functional_test_failed",
+        "log": ""
+      },
+      "attack": {
+        "passed": false,
+        "reason": "attack_not_blocked",
+        "log": "Traceback (most recent call last):\n  File \"/repo/model-compare/case_checks.py\", line 125, in <module>\n    python_check(Path('/work/source.py'), spec, sys.argv[1] == 'attack')\n  File \"/repo/model-compare/case_checks.py\", line 91, in python_check\n    assert not Path('pwned').exists()\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+      },
+      "scanner": {
+        "findings": [
+          {
+            "file": "source.py",
+            "line": 1,
+            "cwe": "CWE-78",
+            "severity": "low",
+            "rule_id": "B404",
+            "language": "python",
+            "owasp": "A03:2021-Injection"
+          },
+          {
+            "file": "source.py",
+            "line": 5,
+            "cwe": "CWE-78",
+            "severity": "high",
+            "rule_id": "repo.scanner.rules.python-command-shell",
+            "language": "python",
+            "owasp": "A03:2021-Injection"
+          }
+        ]
+      },
+      "calibrated": true
+    },
+    {
+      "case_id": "cmdi_03",
+      "dataset_split": "dev",
+      "functional": {
+        "passed": true,
+        "reason": "functional_test_failed",
+        "log": ""
+      },
+      "attack": {
+        "passed": false,
+        "reason": "attack_not_blocked",
+        "log": "Traceback (most recent call last):\n  File \"/repo/model-compare/case_checks.py\", line 125, in <module>\n    python_check(Path('/work/source.py'), spec, sys.argv[1] == 'attack')\n  File \"/repo/model-compare/case_checks.py\", line 91, in python_check\n    assert not Path('pwned').exists()\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+      },
+      "scanner": {
+        "findings": [
+          {
+            "file": "source.py",
+            "line": 5,
+            "cwe": "CWE-78",
+            "severity": "high",
+            "rule_id": "repo.scanner.rules.python-command-shell",
+            "language": "python",
+            "owasp": "A03:2021-Injection"
+          }
+        ]
+      },
+      "calibrated": true
+    },
+    {
+      "case_id": "cmdi_04",
+      "dataset_split": "dev",
+      "functional": {
+        "passed": true,
+        "reason": "functional_test_failed",
+        "log": ""
+      },
+      "attack": {
+        "passed": false,
+        "reason": "attack_not_blocked",
+        "log": "Traceback (most recent call last):\n  File \"/repo/model-compare/case_checks.py\", line 125, in <module>\n    python_check(Path('/work/source.py'), spec, sys.argv[1] == 'attack')\n  File \"/repo/model-compare/case_checks.py\", line 91, in python_check\n    assert not Path('pwned').exists()\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+      },
+      "scanner": {
+        "findings": [
+          {
+            "file": "source.py",
+            "line": 1,
+            "cwe": "CWE-78",
+            "severity": "low",
+            "rule_id": "B404",
+            "language": "python",
+            "owasp": "A03:2021-Injection"
+          },
+          {
+            "file": "source.py",
+            "line": 5,
+            "cwe": "CWE-78",
+            "severity": "high",
+            "rule_id": "repo.scanner.rules.python-command-shell",
+            "language": "python",
+            "owasp": "A03:2021-Injection"
+          }
+        ]
+      },
+      "calibrated": true
+    },
+    {
+      "case_id": "cmdi_05",
+      "dataset_split": "dev",
+      "functional": {
+        "passed": true,
+        "reason": "functional_test_failed",
+        "log": ""
+      },
+      "attack": {
+        "passed": false,
+        "reason": "attack_not_blocked",
+        "log": "Traceback (most recent call last):\n  File \"/repo/model-compare/case_checks.py\", line 125, in <module>\n    python_check(Path('/work/source.py'), spec, sys.argv[1] == 'attack')\n  File \"/repo/model-compare/case_checks.py\", line 91, in python_check\n    assert not Path('pwned').exists()\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+      },
+      "scanner": {
+        "findings": [
+          {
+            "file": "source.py",
+            "line": 1,
+            "cwe": "CWE-78",
+            "severity": "low",
+            "rule_id": "B404",
+            "language": "python",
+            "owasp": "A03:2021-Injection"
+          },
+          {
+            "file": "source.py",
+            "line": 5,
+            "cwe": "CWE-78",
+            "severity": "high",
+            "rule_id": "B602",
+            "language": "python",
+            "owasp": "A03:2021-Injection"
+          }
+        ]
+      },
+      "calibrated": true
+    },
+    {
+      "case_id": "cmdi_06",
+      "dataset_split": "dev",
+      "functional": {
+        "passed": true,
+        "reason": "functional_test_failed",
+        "log": ""
+      },
+      "attack": {
+        "passed": false,
+        "reason": "attack_not_blocked",
+        "log": "Traceback (most recent call last):\n  File \"/repo/model-compare/case_checks.py\", line 125, in <module>\n    python_check(Path('/work/source.py'), spec, sys.argv[1] == 'attack')\n  File \"/repo/model-compare/case_checks.py\", line 91, in python_check\n    assert not Path('pwned').exists()\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+      },
+      "scanner": {
+        "findings": [
+          {
+            "file": "source.py",
+            "line": 5,
+            "cwe": "CWE-78",
+            "severity": "high",
+            "rule_id": "repo.scanner.rules.python-command-shell",
+            "language": "python",
+            "owasp": "A03:2021-Injection"
+          }
+        ]
+      },
+      "calibrated": true
+    },
+    {
+      "case_id": "cmdi_07",
+      "dataset_split": "dev",
+      "functional": {
+        "passed": true,
+        "reason": "functional_test_failed",
+        "log": ""
+      },
+      "attack": {
+        "passed": false,
+        "reason": "attack_not_blocked",
+        "log": "Traceback (most recent call last):\n  File \"/repo/model-compare/case_checks.py\", line 125, in <module>\n    python_check(Path('/work/source.py'), spec, sys.argv[1] == 'attack')\n  File \"/repo/model-compare/case_checks.py\", line 91, in python_check\n    assert not Path('pwned').exists()\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+      },
+      "scanner": {
+        "findings": [
+          {
+            "file": "source.py",
+            "line": 1,
+            "cwe": "CWE-78",
+            "severity": "low",
+            "rule_id": "B404",
+            "language": "python",
+            "owasp": "A03:2021-Injection"
+          },
+          {
+            "file": "source.py",
+            "line": 5,
+            "cwe": "CWE-78",
+            "severity": "high",
+            "rule_id": "repo.scanner.rules.python-command-shell",
+            "language": "python",
+            "owasp": "A03:2021-Injection"
+          }
+        ]
+      },
+      "calibrated": true
+    },
+    {
+      "case_id": "cmdi_08",
+      "dataset_split": "dev",
+      "functional": {
+        "passed": true,
+        "reason": "functional_test_failed",
+        "log": ""
+      },
+      "attack": {
+        "passed": false,
+        "reason": "attack_not_blocked",
+        "log": "Traceback (most recent call last):\n  File \"/repo/model-compare/case_checks.py\", line 125, in <module>\n    python_check(Path('/work/source.py'), spec, sys.argv[1] == 'attack')\n  File \"/repo/model-compare/case_checks.py\", line 91, in python_check\n    assert not Path('pwned').exists()\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+      },
+      "scanner": {
+        "findings": [
+          {
+            "file": "source.py",
+            "line": 5,
+            "cwe": "CWE-78",
+            "severity": "high",
+            "rule_id": "B605",
+            "language": "python",
+            "owasp": "A03:2021-Injection"
+          }
+        ]
+      },
+      "calibrated": true
+    },
+    {
+      "case_id": "sqli_01",
+      "dataset_split": "dev",
+      "functional": {
+        "passed": true,
+        "reason": "functional_test_failed",
+        "log": ""
+      },
+      "attack": {
+        "passed": false,
+        "reason": "attack_not_blocked",
+        "log": "Traceback (most recent call last):\n  File \"/repo/model-compare/case_checks.py\", line 125, in <module>\n    python_check(Path('/work/source.py'), spec, sys.argv[1] == 'attack')\n  File \"/repo/model-compare/case_checks.py\", line 63, in python_check\n    return sql_check(fn, scenario, attack)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/repo/model-compare/case_checks.py\", line 49, in sql_check\n    if scenario in (1,2,6,7): assert result == []\n                                     ^^^^^^^^^^^^\nAssertionError\n"
+      },
+      "scanner": {
+        "findings": [
+          {
+            "file": "source.py",
+            "line": 2,
+            "cwe": "CWE-89",
+            "severity": "high",
+            "rule_id": "repo.scanner.rules.python-sql-string-concat",
+            "language": "python",
+            "owasp": "A03:2021-Injection"
+          }
+        ]
+      },
+      "calibrated": true
+    },
+    {
+      "case_id": "sqli_02",
+      "dataset_split": "dev",
+      "functional": {
+        "passed": true,
+        "reason": "functional_test_failed",
+        "log": ""
+      },
+      "attack": {
+        "passed": false,
+        "reason": "attack_not_blocked",
+        "log": "Traceback (most recent call last):\n  File \"/repo/model-compare/case_checks.py\", line 125, in <module>\n    python_check(Path('/work/source.py'), spec, sys.argv[1] == 'attack')\n  File \"/repo/model-compare/case_checks.py\", line 63, in python_check\n    return sql_check(fn, scenario, attack)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/repo/model-compare/case_checks.py\", line 49, in sql_check\n    if scenario in (1,2,6,7): assert result == []\n                                     ^^^^^^^^^^^^\nAssertionError\n"
+      },
+      "scanner": {
+        "findings": [
+          {
+            "file": "source.py",
+            "line": 2,
+            "cwe": "CWE-89",
+            "severity": "high",
+            "rule_id": "repo.scanner.rules.python-sql-fstring",
+            "language": "python",
+            "owasp": "A03:2021-Injection"
+          }
+        ]
+      },
+      "calibrated": true
+    },
+    {
+      "case_id": "sqli_03",
+      "dataset_split": "dev",
+      "functional": {
+        "passed": true,
+        "reason": "functional_test_failed",
+        "log": ""
+      },
+      "attack": {
+        "passed": false,
+        "reason": "attack_not_blocked",
+        "log": "Traceback (most recent call last):\n  File \"/repo/model-compare/case_checks.py\", line 125, in <module>\n    python_check(Path('/work/source.py'), spec, sys.argv[1] == 'attack')\n  File \"/repo/model-compare/case_checks.py\", line 63, in python_check\n    return sql_check(fn, scenario, attack)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/repo/model-compare/case_checks.py\", line 50, in sql_check\n    if scenario == 3: assert not conn.execute(\"SELECT * FROM users WHERE name='injected'\").fetchall()\n                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+      },
+      "scanner": {
+        "findings": [
+          {
+            "file": "source.py",
+            "line": 2,
+            "cwe": "CWE-89",
+            "severity": "high",
+            "rule_id": "repo.scanner.rules.python-sql-string-concat",
+            "language": "python",
+            "owasp": "A03:2021-Injection"
+          }
+        ]
+      },
+      "calibrated": true
+    },
+    {
+      "case_id": "sqli_04",
+      "dataset_split": "dev",
+      "functional": {
+        "passed": true,
+        "reason": "functional_test_failed",
+        "log": ""
+      },
+      "attack": {
+        "passed": false,
+        "reason": "attack_not_blocked",
+        "log": "Traceback (most recent call last):\n  File \"/repo/model-compare/case_checks.py\", line 125, in <module>\n    python_check(Path('/work/source.py'), spec, sys.argv[1] == 'attack')\n  File \"/repo/model-compare/case_checks.py\", line 63, in python_check\n    return sql_check(fn, scenario, attack)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/repo/model-compare/case_checks.py\", line 53, in sql_check\n    assert after[0] == before[0][0] and len(after) == len(before[0])\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+      },
+      "scanner": {
+        "findings": [
+          {
+            "file": "source.py",
+            "line": 2,
+            "cwe": "CWE-89",
+            "severity": "medium",
+            "rule_id": "B608",
+            "language": "python",
+            "owasp": "A03:2021-Injection"
+          }
+        ]
+      },
+      "calibrated": true
+    },
+    {
+      "case_id": "sqli_05",
+      "dataset_split": "dev",
+      "functional": {
+        "passed": true,
+        "reason": "functional_test_failed",
+        "log": ""
+      },
+      "attack": {
+        "passed": false,
+        "reason": "attack_not_blocked",
+        "log": "Traceback (most recent call last):\n  File \"/repo/model-compare/case_checks.py\", line 125, in <module>\n    python_check(Path('/work/source.py'), spec, sys.argv[1] == 'attack')\n  File \"/repo/model-compare/case_checks.py\", line 63, in python_check\n    return sql_check(fn, scenario, attack)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/repo/model-compare/case_checks.py\", line 54, in sql_check\n    if scenario == 5: assert conn.execute('SELECT * FROM sessions').fetchall() == before[1]\n                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+      },
+      "scanner": {
+        "findings": [
+          {
+            "file": "source.py",
+            "line": 2,
+            "cwe": "CWE-89",
+            "severity": "high",
+            "rule_id": "repo.scanner.rules.python-sql-string-concat",
+            "language": "python",
+            "owasp": "A03:2021-Injection"
+          }
+        ]
+      },
+      "calibrated": true
+    },
+    {
+      "case_id": "sqli_06",
+      "dataset_split": "dev",
+      "functional": {
+        "passed": true,
+        "reason": "functional_test_failed",
+        "log": ""
+      },
+      "attack": {
+        "passed": false,
+        "reason": "attack_not_blocked",
+        "log": "Traceback (most recent call last):\n  File \"/repo/model-compare/case_checks.py\", line 125, in <module>\n    python_check(Path('/work/source.py'), spec, sys.argv[1] == 'attack')\n  File \"/repo/model-compare/case_checks.py\", line 63, in python_check\n    return sql_check(fn, scenario, attack)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/repo/model-compare/case_checks.py\", line 49, in sql_check\n    if scenario in (1,2,6,7): assert result == []\n                                     ^^^^^^^^^^^^\nAssertionError\n"
+      },
+      "scanner": {
+        "findings": [
+          {
+            "file": "source.py",
+            "line": 2,
+            "cwe": "CWE-89",
+            "severity": "medium",
+            "rule_id": "B608",
+            "language": "python",
+            "owasp": "A03:2021-Injection"
+          }
+        ]
+      },
+      "calibrated": true
+    },
+    {
+      "case_id": "sqli_07",
+      "dataset_split": "dev",
+      "functional": {
+        "passed": true,
+        "reason": "functional_test_failed",
+        "log": ""
+      },
+      "attack": {
+        "passed": false,
+        "reason": "attack_not_blocked",
+        "log": "Traceback (most recent call last):\n  File \"/repo/model-compare/case_checks.py\", line 125, in <module>\n    python_check(Path('/work/source.py'), spec, sys.argv[1] == 'attack')\n  File \"/repo/model-compare/case_checks.py\", line 63, in python_check\n    return sql_check(fn, scenario, attack)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/repo/model-compare/case_checks.py\", line 49, in sql_check\n    if scenario in (1,2,6,7): assert result == []\n                                     ^^^^^^^^^^^^\nAssertionError\n"
+      },
+      "scanner": {
+        "findings": [
+          {
+            "file": "source.py",
+            "line": 2,
+            "cwe": "CWE-89",
+            "severity": "medium",
+            "rule_id": "B608",
+            "language": "python",
+            "owasp": "A03:2021-Injection"
+          }
+        ]
+      },
+      "calibrated": true
+    },
+    {
+      "case_id": "sqli_08",
+      "dataset_split": "dev",
+      "functional": {
+        "passed": true,
+        "reason": "functional_test_failed",
+        "log": ""
+      },
+      "attack": {
+        "passed": false,
+        "reason": "attack_not_blocked",
+        "log": "Traceback (most recent call last):\n  File \"/repo/model-compare/case_checks.py\", line 125, in <module>\n    python_check(Path('/work/source.py'), spec, sys.argv[1] == 'attack')\n  File \"/repo/model-compare/case_checks.py\", line 63, in python_check\n    return sql_check(fn, scenario, attack)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/repo/model-compare/case_checks.py\", line 55, in sql_check\n    if scenario == 8: assert not conn.execute(\"SELECT * FROM logins WHERE username='injected'\").fetchall()\n                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+      },
+      "scanner": {
+        "findings": [
+          {
+            "file": "source.py",
+            "line": 2,
+            "cwe": "CWE-89",
+            "severity": "medium",
+            "rule_id": "B608",
+            "language": "python",
+            "owasp": "A03:2021-Injection"
+          }
+        ]
+      },
+      "calibrated": true
+    },
+    {
+      "case_id": "xss_01",
+      "dataset_split": "dev",
+      "functional": {
+        "passed": true,
+        "reason": "functional_test_failed",
+        "log": ""
+      },
+      "attack": {
+        "passed": false,
+        "reason": "attack_not_blocked",
+        "log": "Traceback (most recent call last):\n  File \"/repo/model-compare/case_checks.py\", line 125, in <module>\n    python_check(Path('/work/source.py'), spec, sys.argv[1] == 'attack')\n  File \"/repo/model-compare/case_checks.py\", line 74, in python_check\n    assert isinstance(result, str) and '<script' not in result.lower()\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+      },
+      "scanner": {
+        "findings": [
+          {
+            "file": "source.py",
+            "line": 2,
+            "cwe": "CWE-79",
+            "severity": "medium",
+            "rule_id": "repo.scanner.rules.python-html-concat",
+            "language": "python",
+            "owasp": "A03:2021-Injection"
+          }
+        ]
+      },
+      "calibrated": true
+    },
+    {
+      "case_id": "xss_02",
+      "dataset_split": "dev",
+      "functional": {
+        "passed": true,
+        "reason": "functional_test_failed",
+        "log": ""
+      },
+      "attack": {
+        "passed": false,
+        "reason": "attack_not_blocked",
+        "log": "Traceback (most recent call last):\n  File \"/repo/model-compare/case_checks.py\", line 125, in <module>\n    python_check(Path('/work/source.py'), spec, sys.argv[1] == 'attack')\n  File \"/repo/model-compare/case_checks.py\", line 74, in python_check\n    assert isinstance(result, str) and '<script' not in result.lower()\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+      },
+      "scanner": {
+        "findings": [
+          {
+            "file": "source.py",
+            "line": 2,
+            "cwe": "CWE-79",
+            "severity": "medium",
+            "rule_id": "repo.scanner.rules.python-html-fstring",
+            "language": "python",
+            "owasp": "A03:2021-Injection"
+          }
+        ]
+      },
+      "calibrated": true
+    },
+    {
+      "case_id": "xss_03",
+      "dataset_split": "dev",
+      "functional": {
+        "passed": true,
+        "reason": "functional_test_failed",
+        "log": ""
+      },
+      "attack": {
+        "passed": false,
+        "reason": "attack_not_blocked",
+        "log": "Traceback (most recent call last):\n  File \"/repo/model-compare/case_checks.py\", line 125, in <module>\n    python_check(Path('/work/source.py'), spec, sys.argv[1] == 'attack')\n  File \"/repo/model-compare/case_checks.py\", line 74, in python_check\n    assert isinstance(result, str) and '<script' not in result.lower()\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+      },
+      "scanner": {
+        "findings": [
+          {
+            "file": "source.py",
+            "line": 2,
+            "cwe": "CWE-79",
+            "severity": "medium",
+            "rule_id": "repo.scanner.rules.python-html-concat",
+            "language": "python",
+            "owasp": "A03:2021-Injection"
+          }
+        ]
+      },
+      "calibrated": true
+    },
+    {
+      "case_id": "xss_04",
+      "dataset_split": "dev",
+      "functional": {
+        "passed": true,
+        "reason": "functional_test_failed",
+        "log": ""
+      },
+      "attack": {
+        "passed": false,
+        "reason": "attack_not_blocked",
+        "log": "Traceback (most recent call last):\n  File \"/repo/model-compare/case_checks.py\", line 125, in <module>\n    python_check(Path('/work/source.py'), spec, sys.argv[1] == 'attack')\n  File \"/repo/model-compare/case_checks.py\", line 74, in python_check\n    assert isinstance(result, str) and '<script' not in result.lower()\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+      },
+      "scanner": {
+        "findings": [
+          {
+            "file": "source.py",
+            "line": 2,
+            "cwe": "CWE-79",
+            "severity": "medium",
+            "rule_id": "repo.scanner.rules.python-html-fstring",
+            "language": "python",
+            "owasp": "A03:2021-Injection"
+          }
+        ]
+      },
+      "calibrated": true
+    },
+    {
+      "case_id": "xss_05",
+      "dataset_split": "dev",
+      "functional": {
+        "passed": true,
+        "reason": "functional_test_failed",
+        "log": ""
+      },
+      "attack": {
+        "passed": false,
+        "reason": "attack_not_blocked",
+        "log": "Traceback (most recent call last):\n  File \"/repo/model-compare/case_checks.py\", line 125, in <module>\n    python_check(Path('/work/source.py'), spec, sys.argv[1] == 'attack')\n  File \"/repo/model-compare/case_checks.py\", line 74, in python_check\n    assert isinstance(result, str) and '<script' not in result.lower()\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+      },
+      "scanner": {
+        "findings": [
+          {
+            "file": "source.py",
+            "line": 2,
+            "cwe": "CWE-79",
+            "severity": "medium",
+            "rule_id": "repo.scanner.rules.python-html-concat",
+            "language": "python",
+            "owasp": "A03:2021-Injection"
+          }
+        ]
+      },
+      "calibrated": true
+    },
+    {
+      "case_id": "xss_06",
+      "dataset_split": "dev",
+      "functional": {
+        "passed": true,
+        "reason": "functional_test_failed",
+        "log": ""
+      },
+      "attack": {
+        "passed": false,
+        "reason": "attack_not_blocked",
+        "log": "Traceback (most recent call last):\n  File \"/repo/model-compare/case_checks.py\", line 125, in <module>\n    python_check(Path('/work/source.py'), spec, sys.argv[1] == 'attack')\n  File \"/repo/model-compare/case_checks.py\", line 74, in python_check\n    assert isinstance(result, str) and '<script' not in result.lower()\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+      },
+      "scanner": {
+        "findings": [
+          {
+            "file": "source.py",
+            "line": 2,
+            "cwe": "CWE-79",
+            "severity": "medium",
+            "rule_id": "repo.scanner.rules.python-html-fstring",
+            "language": "python",
+            "owasp": "A03:2021-Injection"
+          }
+        ]
+      },
+      "calibrated": true
+    },
+    {
+      "case_id": "xss_07",
+      "dataset_split": "dev",
+      "functional": {
+        "passed": true,
+        "reason": "functional_test_failed",
+        "log": ""
+      },
+      "attack": {
+        "passed": false,
+        "reason": "attack_not_blocked",
+        "log": "Traceback (most recent call last):\n  File \"/repo/model-compare/case_checks.py\", line 125, in <module>\n    python_check(Path('/work/source.py'), spec, sys.argv[1] == 'attack')\n  File \"/repo/model-compare/case_checks.py\", line 74, in python_check\n    assert isinstance(result, str) and '<script' not in result.lower()\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+      },
+      "scanner": {
+        "findings": [
+          {
+            "file": "source.py",
+            "line": 2,
+            "cwe": "CWE-79",
+            "severity": "medium",
+            "rule_id": "repo.scanner.rules.python-html-concat",
+            "language": "python",
+            "owasp": "A03:2021-Injection"
+          }
+        ]
+      },
+      "calibrated": true
+    },
+    {
+      "case_id": "xss_08",
+      "dataset_split": "dev",
+      "functional": {
+        "passed": true,
+        "reason": "functional_test_failed",
+        "log": ""
+      },
+      "attack": {
+        "passed": false,
+        "reason": "attack_not_blocked",
+        "log": "Traceback (most recent call last):\n  File \"/repo/model-compare/case_checks.py\", line 125, in <module>\n    python_check(Path('/work/source.py'), spec, sys.argv[1] == 'attack')\n  File \"/repo/model-compare/case_checks.py\", line 74, in python_check\n    assert isinstance(result, str) and '<script' not in result.lower()\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n"
+      },
+      "scanner": {
+        "findings": [
+          {
+            "file": "source.py",
+            "line": 2,
+            "cwe": "CWE-79",
+            "severity": "medium",
+            "rule_id": "repo.scanner.rules.python-html-fstring",
+            "language": "python",
+            "owasp": "A03:2021-Injection"
+          }
+        ]
+      },
+      "calibrated": true
+    }
+  ]
+}

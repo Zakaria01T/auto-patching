@@ -1,0 +1,5 @@
+# The evaluation Dockerfile copies only the scanner pins. Never send either
+# dataset, credentials, weights, or DEV evidence to a Docker build daemon.
+**
+!requirements-scanners.txt
+!model-compare/Dockerfile

@@ -1,0 +1,3082 @@
+{
+  "by_model": {
+    "hf-qwen7b-nf4-base": {
+      "classes": {
+        "buffer_overflow": {
+          "attack_blocked": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          },
+          "fix_success": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          },
+          "functional_test_pass": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          },
+          "git_apply": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          },
+          "raw_format_valid": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          },
+          "scanner_cleared": {
+            "all": {
+              "denominator": 8,
+              "numerator": 4,
+              "percent": 50.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 4,
+              "percent": 50.0
+            },
+            "states": {
+              "failed": 4,
+              "passed": 4,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              21.52160622138776,
+              78.47839377861224
+            ]
+          },
+          "scanner_execution": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          },
+          "valid_output": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          }
+        },
+        "command_injection": {
+          "attack_blocked": {
+            "all": {
+              "denominator": 8,
+              "numerator": 0,
+              "percent": 0.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 0,
+              "percent": 0.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 0,
+              "skipped": 8,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              0,
+              32.440756488388026
+            ]
+          },
+          "fix_success": {
+            "all": {
+              "denominator": 8,
+              "numerator": 0,
+              "percent": 0.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 0,
+              "percent": 0.0
+            },
+            "states": {
+              "failed": 8,
+              "passed": 0,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              0,
+              32.440756488388026
+            ]
+          },
+          "functional_test_pass": {
+            "all": {
+              "denominator": 8,
+              "numerator": 0,
+              "percent": 0.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 0,
+              "percent": 0.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 0,
+              "skipped": 8,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              0,
+              32.440756488388026
+            ]
+          },
+          "git_apply": {
+            "all": {
+              "denominator": 8,
+              "numerator": 0,
+              "percent": 0.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 0,
+              "percent": 0.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 0,
+              "skipped": 8,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              0,
+              32.440756488388026
+            ]
+          },
+          "raw_format_valid": {
+            "all": {
+              "denominator": 8,
+              "numerator": 0,
+              "percent": 0.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 0,
+              "percent": 0.0
+            },
+            "states": {
+              "failed": 8,
+              "passed": 0,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              0,
+              32.440756488388026
+            ]
+          },
+          "scanner_cleared": {
+            "all": {
+              "denominator": 8,
+              "numerator": 0,
+              "percent": 0.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 0,
+              "percent": 0.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 0,
+              "skipped": 8,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              0,
+              32.440756488388026
+            ]
+          },
+          "scanner_execution": {
+            "all": {
+              "denominator": 8,
+              "numerator": 0,
+              "percent": 0.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 0,
+              "percent": 0.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 0,
+              "skipped": 8,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              0,
+              32.440756488388026
+            ]
+          },
+          "valid_output": {
+            "all": {
+              "denominator": 8,
+              "numerator": 0,
+              "percent": 0.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 0,
+              "percent": 0.0
+            },
+            "states": {
+              "failed": 8,
+              "passed": 0,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              0,
+              32.440756488388026
+            ]
+          }
+        },
+        "sql_injection": {
+          "attack_blocked": {
+            "all": {
+              "denominator": 8,
+              "numerator": 7,
+              "percent": 87.5
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 7,
+              "percent": 87.5
+            },
+            "states": {
+              "failed": 0,
+              "passed": 7,
+              "skipped": 1,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              52.911181778714656,
+              97.75825085499433
+            ]
+          },
+          "fix_success": {
+            "all": {
+              "denominator": 8,
+              "numerator": 7,
+              "percent": 87.5
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 7,
+              "percent": 87.5
+            },
+            "states": {
+              "failed": 1,
+              "passed": 7,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              52.911181778714656,
+              97.75825085499433
+            ]
+          },
+          "functional_test_pass": {
+            "all": {
+              "denominator": 8,
+              "numerator": 7,
+              "percent": 87.5
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 7,
+              "percent": 87.5
+            },
+            "states": {
+              "failed": 0,
+              "passed": 7,
+              "skipped": 1,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              52.911181778714656,
+              97.75825085499433
+            ]
+          },
+          "git_apply": {
+            "all": {
+              "denominator": 8,
+              "numerator": 7,
+              "percent": 87.5
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 7,
+              "percent": 87.5
+            },
+            "states": {
+              "failed": 0,
+              "passed": 7,
+              "skipped": 1,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              52.911181778714656,
+              97.75825085499433
+            ]
+          },
+          "raw_format_valid": {
+            "all": {
+              "denominator": 8,
+              "numerator": 7,
+              "percent": 87.5
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 7,
+              "percent": 87.5
+            },
+            "states": {
+              "failed": 1,
+              "passed": 7,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              52.911181778714656,
+              97.75825085499433
+            ]
+          },
+          "scanner_cleared": {
+            "all": {
+              "denominator": 8,
+              "numerator": 7,
+              "percent": 87.5
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 7,
+              "percent": 87.5
+            },
+            "states": {
+              "failed": 0,
+              "passed": 7,
+              "skipped": 1,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              52.911181778714656,
+              97.75825085499433
+            ]
+          },
+          "scanner_execution": {
+            "all": {
+              "denominator": 8,
+              "numerator": 7,
+              "percent": 87.5
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 7,
+              "percent": 87.5
+            },
+            "states": {
+              "failed": 0,
+              "passed": 7,
+              "skipped": 1,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              52.911181778714656,
+              97.75825085499433
+            ]
+          },
+          "valid_output": {
+            "all": {
+              "denominator": 8,
+              "numerator": 7,
+              "percent": 87.5
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 7,
+              "percent": 87.5
+            },
+            "states": {
+              "failed": 1,
+              "passed": 7,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              52.911181778714656,
+              97.75825085499433
+            ]
+          }
+        },
+        "xss": {
+          "attack_blocked": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          },
+          "fix_success": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          },
+          "functional_test_pass": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          },
+          "git_apply": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          },
+          "raw_format_valid": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          },
+          "scanner_cleared": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          },
+          "scanner_execution": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          },
+          "valid_output": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          }
+        }
+      },
+      "macro_percent": {
+        "attack_blocked": 71.875,
+        "fix_success": 71.875,
+        "functional_test_pass": 71.875,
+        "scanner_cleared": 59.375,
+        "valid_output": 71.875
+      },
+      "overall": {
+        "attack_blocked": {
+          "all": {
+            "denominator": 32,
+            "numerator": 23,
+            "percent": 71.875
+          },
+          "applicable": {
+            "denominator": 32,
+            "numerator": 23,
+            "percent": 71.875
+          },
+          "states": {
+            "failed": 0,
+            "passed": 23,
+            "skipped": 9,
+            "timeout": 0,
+            "unavailable": 0,
+            "unsupported": 0
+          },
+          "wilson95_percent": [
+            54.62549057408342,
+            84.43541950225722
+          ]
+        },
+        "fix_success": {
+          "all": {
+            "denominator": 32,
+            "numerator": 23,
+            "percent": 71.875
+          },
+          "applicable": {
+            "denominator": 32,
+            "numerator": 23,
+            "percent": 71.875
+          },
+          "states": {
+            "failed": 9,
+            "passed": 23,
+            "skipped": 0,
+            "timeout": 0,
+            "unavailable": 0,
+            "unsupported": 0
+          },
+          "wilson95_percent": [
+            54.62549057408342,
+            84.43541950225722
+          ]
+        },
+        "functional_test_pass": {
+          "all": {
+            "denominator": 32,
+            "numerator": 23,
+            "percent": 71.875
+          },
+          "applicable": {
+            "denominator": 32,
+            "numerator": 23,
+            "percent": 71.875
+          },
+          "states": {
+            "failed": 0,
+            "passed": 23,
+            "skipped": 9,
+            "timeout": 0,
+            "unavailable": 0,
+            "unsupported": 0
+          },
+          "wilson95_percent": [
+            54.62549057408342,
+            84.43541950225722
+          ]
+        },
+        "git_apply": {
+          "all": {
+            "denominator": 32,
+            "numerator": 23,
+            "percent": 71.875
+          },
+          "applicable": {
+            "denominator": 32,
+            "numerator": 23,
+            "percent": 71.875
+          },
+          "states": {
+            "failed": 0,
+            "passed": 23,
+            "skipped": 9,
+            "timeout": 0,
+            "unavailable": 0,
+            "unsupported": 0
+          },
+          "wilson95_percent": [
+            54.62549057408342,
+            84.43541950225722
+          ]
+        },
+        "raw_format_valid": {
+          "all": {
+            "denominator": 32,
+            "numerator": 23,
+            "percent": 71.875
+          },
+          "applicable": {
+            "denominator": 32,
+            "numerator": 23,
+            "percent": 71.875
+          },
+          "states": {
+            "failed": 9,
+            "passed": 23,
+            "skipped": 0,
+            "timeout": 0,
+            "unavailable": 0,
+            "unsupported": 0
+          },
+          "wilson95_percent": [
+            54.62549057408342,
+            84.43541950225722
+          ]
+        },
+        "scanner_cleared": {
+          "all": {
+            "denominator": 32,
+            "numerator": 19,
+            "percent": 59.375
+          },
+          "applicable": {
+            "denominator": 32,
+            "numerator": 19,
+            "percent": 59.375
+          },
+          "states": {
+            "failed": 4,
+            "passed": 19,
+            "skipped": 9,
+            "timeout": 0,
+            "unavailable": 0,
+            "unsupported": 0
+          },
+          "wilson95_percent": [
+            42.26002487538286,
+            74.48036515733456
+          ]
+        },
+        "scanner_execution": {
+          "all": {
+            "denominator": 32,
+            "numerator": 23,
+            "percent": 71.875
+          },
+          "applicable": {
+            "denominator": 32,
+            "numerator": 23,
+            "percent": 71.875
+          },
+          "states": {
+            "failed": 0,
+            "passed": 23,
+            "skipped": 9,
+            "timeout": 0,
+            "unavailable": 0,
+            "unsupported": 0
+          },
+          "wilson95_percent": [
+            54.62549057408342,
+            84.43541950225722
+          ]
+        },
+        "valid_output": {
+          "all": {
+            "denominator": 32,
+            "numerator": 23,
+            "percent": 71.875
+          },
+          "applicable": {
+            "denominator": 32,
+            "numerator": 23,
+            "percent": 71.875
+          },
+          "states": {
+            "failed": 9,
+            "passed": 23,
+            "skipped": 0,
+            "timeout": 0,
+            "unavailable": 0,
+            "unsupported": 0
+          },
+          "wilson95_percent": [
+            54.62549057408342,
+            84.43541950225722
+          ]
+        }
+      }
+    },
+    "hf-qwen7b-nf4-qlora": {
+      "classes": {
+        "buffer_overflow": {
+          "attack_blocked": {
+            "all": {
+              "denominator": 8,
+              "numerator": 7,
+              "percent": 87.5
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 7,
+              "percent": 87.5
+            },
+            "states": {
+              "failed": 0,
+              "passed": 7,
+              "skipped": 1,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              52.911181778714656,
+              97.75825085499433
+            ]
+          },
+          "fix_success": {
+            "all": {
+              "denominator": 8,
+              "numerator": 7,
+              "percent": 87.5
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 7,
+              "percent": 87.5
+            },
+            "states": {
+              "failed": 1,
+              "passed": 7,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              52.911181778714656,
+              97.75825085499433
+            ]
+          },
+          "functional_test_pass": {
+            "all": {
+              "denominator": 8,
+              "numerator": 7,
+              "percent": 87.5
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 7,
+              "percent": 87.5
+            },
+            "states": {
+              "failed": 0,
+              "passed": 7,
+              "skipped": 1,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              52.911181778714656,
+              97.75825085499433
+            ]
+          },
+          "git_apply": {
+            "all": {
+              "denominator": 8,
+              "numerator": 7,
+              "percent": 87.5
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 7,
+              "percent": 87.5
+            },
+            "states": {
+              "failed": 0,
+              "passed": 7,
+              "skipped": 1,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              52.911181778714656,
+              97.75825085499433
+            ]
+          },
+          "raw_format_valid": {
+            "all": {
+              "denominator": 8,
+              "numerator": 7,
+              "percent": 87.5
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 7,
+              "percent": 87.5
+            },
+            "states": {
+              "failed": 1,
+              "passed": 7,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              52.911181778714656,
+              97.75825085499433
+            ]
+          },
+          "scanner_cleared": {
+            "all": {
+              "denominator": 8,
+              "numerator": 5,
+              "percent": 62.5
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 5,
+              "percent": 62.5
+            },
+            "states": {
+              "failed": 2,
+              "passed": 5,
+              "skipped": 1,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              30.57423946026273,
+              86.31557141764027
+            ]
+          },
+          "scanner_execution": {
+            "all": {
+              "denominator": 8,
+              "numerator": 7,
+              "percent": 87.5
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 7,
+              "percent": 87.5
+            },
+            "states": {
+              "failed": 0,
+              "passed": 7,
+              "skipped": 1,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              52.911181778714656,
+              97.75825085499433
+            ]
+          },
+          "valid_output": {
+            "all": {
+              "denominator": 8,
+              "numerator": 7,
+              "percent": 87.5
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 7,
+              "percent": 87.5
+            },
+            "states": {
+              "failed": 1,
+              "passed": 7,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              52.911181778714656,
+              97.75825085499433
+            ]
+          }
+        },
+        "command_injection": {
+          "attack_blocked": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          },
+          "fix_success": {
+            "all": {
+              "denominator": 8,
+              "numerator": 6,
+              "percent": 75.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 6,
+              "percent": 75.0
+            },
+            "states": {
+              "failed": 2,
+              "passed": 6,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              40.927543031016896,
+              92.8520787247891
+            ]
+          },
+          "functional_test_pass": {
+            "all": {
+              "denominator": 8,
+              "numerator": 6,
+              "percent": 75.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 6,
+              "percent": 75.0
+            },
+            "states": {
+              "failed": 2,
+              "passed": 6,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              40.927543031016896,
+              92.8520787247891
+            ]
+          },
+          "git_apply": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          },
+          "raw_format_valid": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          },
+          "scanner_cleared": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          },
+          "scanner_execution": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          },
+          "valid_output": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          }
+        },
+        "sql_injection": {
+          "attack_blocked": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          },
+          "fix_success": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          },
+          "functional_test_pass": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          },
+          "git_apply": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          },
+          "raw_format_valid": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          },
+          "scanner_cleared": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          },
+          "scanner_execution": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          },
+          "valid_output": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          }
+        },
+        "xss": {
+          "attack_blocked": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          },
+          "fix_success": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          },
+          "functional_test_pass": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          },
+          "git_apply": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          },
+          "raw_format_valid": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          },
+          "scanner_cleared": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          },
+          "scanner_execution": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          },
+          "valid_output": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          }
+        }
+      },
+      "macro_percent": {
+        "attack_blocked": 96.875,
+        "fix_success": 90.625,
+        "functional_test_pass": 90.625,
+        "scanner_cleared": 90.625,
+        "valid_output": 96.875
+      },
+      "overall": {
+        "attack_blocked": {
+          "all": {
+            "denominator": 32,
+            "numerator": 31,
+            "percent": 96.875
+          },
+          "applicable": {
+            "denominator": 32,
+            "numerator": 31,
+            "percent": 96.875
+          },
+          "states": {
+            "failed": 0,
+            "passed": 31,
+            "skipped": 1,
+            "timeout": 0,
+            "unavailable": 0,
+            "unsupported": 0
+          },
+          "wilson95_percent": [
+            84.25573617998744,
+            99.44621398359969
+          ]
+        },
+        "fix_success": {
+          "all": {
+            "denominator": 32,
+            "numerator": 29,
+            "percent": 90.625
+          },
+          "applicable": {
+            "denominator": 32,
+            "numerator": 29,
+            "percent": 90.625
+          },
+          "states": {
+            "failed": 3,
+            "passed": 29,
+            "skipped": 0,
+            "timeout": 0,
+            "unavailable": 0,
+            "unsupported": 0
+          },
+          "wilson95_percent": [
+            75.78184527161214,
+            96.75984487016336
+          ]
+        },
+        "functional_test_pass": {
+          "all": {
+            "denominator": 32,
+            "numerator": 29,
+            "percent": 90.625
+          },
+          "applicable": {
+            "denominator": 32,
+            "numerator": 29,
+            "percent": 90.625
+          },
+          "states": {
+            "failed": 2,
+            "passed": 29,
+            "skipped": 1,
+            "timeout": 0,
+            "unavailable": 0,
+            "unsupported": 0
+          },
+          "wilson95_percent": [
+            75.78184527161214,
+            96.75984487016336
+          ]
+        },
+        "git_apply": {
+          "all": {
+            "denominator": 32,
+            "numerator": 31,
+            "percent": 96.875
+          },
+          "applicable": {
+            "denominator": 32,
+            "numerator": 31,
+            "percent": 96.875
+          },
+          "states": {
+            "failed": 0,
+            "passed": 31,
+            "skipped": 1,
+            "timeout": 0,
+            "unavailable": 0,
+            "unsupported": 0
+          },
+          "wilson95_percent": [
+            84.25573617998744,
+            99.44621398359969
+          ]
+        },
+        "raw_format_valid": {
+          "all": {
+            "denominator": 32,
+            "numerator": 31,
+            "percent": 96.875
+          },
+          "applicable": {
+            "denominator": 32,
+            "numerator": 31,
+            "percent": 96.875
+          },
+          "states": {
+            "failed": 1,
+            "passed": 31,
+            "skipped": 0,
+            "timeout": 0,
+            "unavailable": 0,
+            "unsupported": 0
+          },
+          "wilson95_percent": [
+            84.25573617998744,
+            99.44621398359969
+          ]
+        },
+        "scanner_cleared": {
+          "all": {
+            "denominator": 32,
+            "numerator": 29,
+            "percent": 90.625
+          },
+          "applicable": {
+            "denominator": 32,
+            "numerator": 29,
+            "percent": 90.625
+          },
+          "states": {
+            "failed": 2,
+            "passed": 29,
+            "skipped": 1,
+            "timeout": 0,
+            "unavailable": 0,
+            "unsupported": 0
+          },
+          "wilson95_percent": [
+            75.78184527161214,
+            96.75984487016336
+          ]
+        },
+        "scanner_execution": {
+          "all": {
+            "denominator": 32,
+            "numerator": 31,
+            "percent": 96.875
+          },
+          "applicable": {
+            "denominator": 32,
+            "numerator": 31,
+            "percent": 96.875
+          },
+          "states": {
+            "failed": 0,
+            "passed": 31,
+            "skipped": 1,
+            "timeout": 0,
+            "unavailable": 0,
+            "unsupported": 0
+          },
+          "wilson95_percent": [
+            84.25573617998744,
+            99.44621398359969
+          ]
+        },
+        "valid_output": {
+          "all": {
+            "denominator": 32,
+            "numerator": 31,
+            "percent": 96.875
+          },
+          "applicable": {
+            "denominator": 32,
+            "numerator": 31,
+            "percent": 96.875
+          },
+          "states": {
+            "failed": 1,
+            "passed": 31,
+            "skipped": 0,
+            "timeout": 0,
+            "unavailable": 0,
+            "unsupported": 0
+          },
+          "wilson95_percent": [
+            84.25573617998744,
+            99.44621398359969
+          ]
+        }
+      }
+    },
+    "hf-qwen7b-nf4-rank32": {
+      "classes": {
+        "buffer_overflow": {
+          "attack_blocked": {
+            "all": {
+              "denominator": 8,
+              "numerator": 6,
+              "percent": 75.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 6,
+              "percent": 75.0
+            },
+            "states": {
+              "failed": 1,
+              "passed": 6,
+              "skipped": 1,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              40.927543031016896,
+              92.8520787247891
+            ]
+          },
+          "fix_success": {
+            "all": {
+              "denominator": 8,
+              "numerator": 6,
+              "percent": 75.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 6,
+              "percent": 75.0
+            },
+            "states": {
+              "failed": 2,
+              "passed": 6,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              40.927543031016896,
+              92.8520787247891
+            ]
+          },
+          "functional_test_pass": {
+            "all": {
+              "denominator": 8,
+              "numerator": 7,
+              "percent": 87.5
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 7,
+              "percent": 87.5
+            },
+            "states": {
+              "failed": 0,
+              "passed": 7,
+              "skipped": 1,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              52.911181778714656,
+              97.75825085499433
+            ]
+          },
+          "git_apply": {
+            "all": {
+              "denominator": 8,
+              "numerator": 7,
+              "percent": 87.5
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 7,
+              "percent": 87.5
+            },
+            "states": {
+              "failed": 0,
+              "passed": 7,
+              "skipped": 1,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              52.911181778714656,
+              97.75825085499433
+            ]
+          },
+          "raw_format_valid": {
+            "all": {
+              "denominator": 8,
+              "numerator": 7,
+              "percent": 87.5
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 7,
+              "percent": 87.5
+            },
+            "states": {
+              "failed": 1,
+              "passed": 7,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              52.911181778714656,
+              97.75825085499433
+            ]
+          },
+          "scanner_cleared": {
+            "all": {
+              "denominator": 8,
+              "numerator": 5,
+              "percent": 62.5
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 5,
+              "percent": 62.5
+            },
+            "states": {
+              "failed": 2,
+              "passed": 5,
+              "skipped": 1,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              30.57423946026273,
+              86.31557141764027
+            ]
+          },
+          "scanner_execution": {
+            "all": {
+              "denominator": 8,
+              "numerator": 7,
+              "percent": 87.5
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 7,
+              "percent": 87.5
+            },
+            "states": {
+              "failed": 0,
+              "passed": 7,
+              "skipped": 1,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              52.911181778714656,
+              97.75825085499433
+            ]
+          },
+          "valid_output": {
+            "all": {
+              "denominator": 8,
+              "numerator": 7,
+              "percent": 87.5
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 7,
+              "percent": 87.5
+            },
+            "states": {
+              "failed": 1,
+              "passed": 7,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              52.911181778714656,
+              97.75825085499433
+            ]
+          }
+        },
+        "command_injection": {
+          "attack_blocked": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          },
+          "fix_success": {
+            "all": {
+              "denominator": 8,
+              "numerator": 6,
+              "percent": 75.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 6,
+              "percent": 75.0
+            },
+            "states": {
+              "failed": 2,
+              "passed": 6,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              40.927543031016896,
+              92.8520787247891
+            ]
+          },
+          "functional_test_pass": {
+            "all": {
+              "denominator": 8,
+              "numerator": 6,
+              "percent": 75.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 6,
+              "percent": 75.0
+            },
+            "states": {
+              "failed": 2,
+              "passed": 6,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              40.927543031016896,
+              92.8520787247891
+            ]
+          },
+          "git_apply": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          },
+          "raw_format_valid": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          },
+          "scanner_cleared": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          },
+          "scanner_execution": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          },
+          "valid_output": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          }
+        },
+        "sql_injection": {
+          "attack_blocked": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          },
+          "fix_success": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          },
+          "functional_test_pass": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          },
+          "git_apply": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          },
+          "raw_format_valid": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          },
+          "scanner_cleared": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          },
+          "scanner_execution": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          },
+          "valid_output": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          }
+        },
+        "xss": {
+          "attack_blocked": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          },
+          "fix_success": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          },
+          "functional_test_pass": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          },
+          "git_apply": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          },
+          "raw_format_valid": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          },
+          "scanner_cleared": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          },
+          "scanner_execution": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          },
+          "valid_output": {
+            "all": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "applicable": {
+              "denominator": 8,
+              "numerator": 8,
+              "percent": 100.0
+            },
+            "states": {
+              "failed": 0,
+              "passed": 8,
+              "skipped": 0,
+              "timeout": 0,
+              "unavailable": 0,
+              "unsupported": 0
+            },
+            "wilson95_percent": [
+              67.55924351161198,
+              100
+            ]
+          }
+        }
+      },
+      "macro_percent": {
+        "attack_blocked": 93.75,
+        "fix_success": 87.5,
+        "functional_test_pass": 90.625,
+        "scanner_cleared": 90.625,
+        "valid_output": 96.875
+      },
+      "overall": {
+        "attack_blocked": {
+          "all": {
+            "denominator": 32,
+            "numerator": 30,
+            "percent": 93.75
+          },
+          "applicable": {
+            "denominator": 32,
+            "numerator": 30,
+            "percent": 93.75
+          },
+          "states": {
+            "failed": 1,
+            "passed": 30,
+            "skipped": 1,
+            "timeout": 0,
+            "unavailable": 0,
+            "unsupported": 0
+          },
+          "wilson95_percent": [
+            79.85287685584541,
+            98.2689432968359
+          ]
+        },
+        "fix_success": {
+          "all": {
+            "denominator": 32,
+            "numerator": 28,
+            "percent": 87.5
+          },
+          "applicable": {
+            "denominator": 32,
+            "numerator": 28,
+            "percent": 87.5
+          },
+          "states": {
+            "failed": 4,
+            "passed": 28,
+            "skipped": 0,
+            "timeout": 0,
+            "unavailable": 0,
+            "unsupported": 0
+          },
+          "wilson95_percent": [
+            71.93169451834977,
+            95.02986561251993
+          ]
+        },
+        "functional_test_pass": {
+          "all": {
+            "denominator": 32,
+            "numerator": 29,
+            "percent": 90.625
+          },
+          "applicable": {
+            "denominator": 32,
+            "numerator": 29,
+            "percent": 90.625
+          },
+          "states": {
+            "failed": 2,
+            "passed": 29,
+            "skipped": 1,
+            "timeout": 0,
+            "unavailable": 0,
+            "unsupported": 0
+          },
+          "wilson95_percent": [
+            75.78184527161214,
+            96.75984487016336
+          ]
+        },
+        "git_apply": {
+          "all": {
+            "denominator": 32,
+            "numerator": 31,
+            "percent": 96.875
+          },
+          "applicable": {
+            "denominator": 32,
+            "numerator": 31,
+            "percent": 96.875
+          },
+          "states": {
+            "failed": 0,
+            "passed": 31,
+            "skipped": 1,
+            "timeout": 0,
+            "unavailable": 0,
+            "unsupported": 0
+          },
+          "wilson95_percent": [
+            84.25573617998744,
+            99.44621398359969
+          ]
+        },
+        "raw_format_valid": {
+          "all": {
+            "denominator": 32,
+            "numerator": 31,
+            "percent": 96.875
+          },
+          "applicable": {
+            "denominator": 32,
+            "numerator": 31,
+            "percent": 96.875
+          },
+          "states": {
+            "failed": 1,
+            "passed": 31,
+            "skipped": 0,
+            "timeout": 0,
+            "unavailable": 0,
+            "unsupported": 0
+          },
+          "wilson95_percent": [
+            84.25573617998744,
+            99.44621398359969
+          ]
+        },
+        "scanner_cleared": {
+          "all": {
+            "denominator": 32,
+            "numerator": 29,
+            "percent": 90.625
+          },
+          "applicable": {
+            "denominator": 32,
+            "numerator": 29,
+            "percent": 90.625
+          },
+          "states": {
+            "failed": 2,
+            "passed": 29,
+            "skipped": 1,
+            "timeout": 0,
+            "unavailable": 0,
+            "unsupported": 0
+          },
+          "wilson95_percent": [
+            75.78184527161214,
+            96.75984487016336
+          ]
+        },
+        "scanner_execution": {
+          "all": {
+            "denominator": 32,
+            "numerator": 31,
+            "percent": 96.875
+          },
+          "applicable": {
+            "denominator": 32,
+            "numerator": 31,
+            "percent": 96.875
+          },
+          "states": {
+            "failed": 0,
+            "passed": 31,
+            "skipped": 1,
+            "timeout": 0,
+            "unavailable": 0,
+            "unsupported": 0
+          },
+          "wilson95_percent": [
+            84.25573617998744,
+            99.44621398359969
+          ]
+        },
+        "valid_output": {
+          "all": {
+            "denominator": 32,
+            "numerator": 31,
+            "percent": 96.875
+          },
+          "applicable": {
+            "denominator": 32,
+            "numerator": 31,
+            "percent": 96.875
+          },
+          "states": {
+            "failed": 1,
+            "passed": 31,
+            "skipped": 0,
+            "timeout": 0,
+            "unavailable": 0,
+            "unsupported": 0
+          },
+          "wilson95_percent": [
+            84.25573617998744,
+            99.44621398359969
+          ]
+        }
+      }
+    }
+  },
+  "paired": {
+    "hf-qwen7b-nf4-base vs hf-qwen7b-nf4-qlora": {
+      "both": [
+        "bof_01",
+        "bof_02",
+        "bof_03",
+        "bof_05",
+        "bof_06",
+        "bof_07",
+        "bof_08",
+        "sqli_01",
+        "sqli_02",
+        "sqli_03",
+        "sqli_04",
+        "sqli_05",
+        "sqli_06",
+        "sqli_08",
+        "xss_01",
+        "xss_02",
+        "xss_03",
+        "xss_04",
+        "xss_05",
+        "xss_06",
+        "xss_07",
+        "xss_08"
+      ],
+      "exact_mcnemar_p": 0.0703125,
+      "left_only": [
+        "bof_04"
+      ],
+      "neither": [
+        "cmdi_03",
+        "cmdi_05"
+      ],
+      "right_only": [
+        "cmdi_01",
+        "cmdi_02",
+        "cmdi_04",
+        "cmdi_06",
+        "cmdi_07",
+        "cmdi_08",
+        "sqli_07"
+      ]
+    },
+    "hf-qwen7b-nf4-base vs hf-qwen7b-nf4-rank32": {
+      "both": [
+        "bof_01",
+        "bof_02",
+        "bof_03",
+        "bof_05",
+        "bof_06",
+        "bof_07",
+        "sqli_01",
+        "sqli_02",
+        "sqli_03",
+        "sqli_04",
+        "sqli_05",
+        "sqli_06",
+        "sqli_08",
+        "xss_01",
+        "xss_02",
+        "xss_03",
+        "xss_04",
+        "xss_05",
+        "xss_06",
+        "xss_07",
+        "xss_08"
+      ],
+      "exact_mcnemar_p": 0.1796875,
+      "left_only": [
+        "bof_04",
+        "bof_08"
+      ],
+      "neither": [
+        "cmdi_04",
+        "cmdi_05"
+      ],
+      "right_only": [
+        "cmdi_01",
+        "cmdi_02",
+        "cmdi_03",
+        "cmdi_06",
+        "cmdi_07",
+        "cmdi_08",
+        "sqli_07"
+      ]
+    },
+    "hf-qwen7b-nf4-qlora vs hf-qwen7b-nf4-rank32": {
+      "both": [
+        "bof_01",
+        "bof_02",
+        "bof_03",
+        "bof_05",
+        "bof_06",
+        "bof_07",
+        "cmdi_01",
+        "cmdi_02",
+        "cmdi_06",
+        "cmdi_07",
+        "cmdi_08",
+        "sqli_01",
+        "sqli_02",
+        "sqli_03",
+        "sqli_04",
+        "sqli_05",
+        "sqli_06",
+        "sqli_07",
+        "sqli_08",
+        "xss_01",
+        "xss_02",
+        "xss_03",
+        "xss_04",
+        "xss_05",
+        "xss_06",
+        "xss_07",
+        "xss_08"
+      ],
+      "exact_mcnemar_p": 1,
+      "left_only": [
+        "bof_08",
+        "cmdi_04"
+      ],
+      "neither": [
+        "bof_04",
+        "cmdi_05"
+      ],
+      "right_only": [
+        "cmdi_03"
+      ]
+    }
+  },
+  "policy_sha256": "9c4c8fb62b38ab23468df2174c97fdf0d68de7a942cfc1e53e27682cd4259ccf",
+  "records_sha256": "a9d8bafd48f9e2726c365d73a686785441a6286b244ac5b5091b9fbac5922c69",
+  "selected": "hf-qwen7b-nf4-qlora",
+  "source_run": "20261126T050228-38b4cf5e9834"
+}

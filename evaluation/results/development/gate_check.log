@@ -1,0 +1,3 @@
+usage: evaluate_benchmark.py [-h] --freeze-manifest FREEZE_MANIFEST
+                             --confirm-sealed-evaluation
+evaluate_benchmark.py: error: the following arguments are required: --confirm-sealed-evaluation

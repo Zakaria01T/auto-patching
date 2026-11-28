@@ -247,8 +247,8 @@ def main():
     parser.add_argument('--authorize-final', action='store_true')
     parser.add_argument('--output-dir', type=Path, default=ROOT / 'model-compare/results')
     args = parser.parse_args()
-    if args.dataset == 'benchmark' and (not args.authorize_final or not args.frozen or args.action != 'run'):
-        parser.error('FINAL requires run --authorize-final --frozen PATH')
+    if args.dataset == 'benchmark':
+        parser.error('Use evaluation/scripts/evaluate_benchmark.py; the comparison CLI is DEV-only.')
     if args.case_ids and args.action != 'calibrate-dev':
         parser.error('--case is only supported for DEV calibration')
     if args.action == 'check-dev':
@@ -315,7 +315,7 @@ def main():
     run_id = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S') + '-' + uuid.uuid4().hex[:12]
     directory = args.output_dir.resolve() / args.dataset / run_id
     directory.mkdir(parents=True, exist_ok=False)
-    manifest = dict(run_id=run_id, dataset_split=args.dataset, config=c, code_hashes=hashes, timestamp=stamp(), repository_commit=subprocess.check_output(['git','rev-parse','HEAD'], cwd=ROOT, text=True).strip(), repository_dirty=bool(subprocess.check_output(['git','status','--porcelain'], cwd=ROOT, text=True)), frozen_sha256=digest(args.frozen) if args.frozen else None, cases={case['id']:{p.name:digest(p) for p in (case['source'],case['test'],case['spec'],case['source'].parent/'meta.json')} for case in cases})
+    manifest = dict(run_id=run_id, dataset_split=args.dataset, config=c, code_hashes=hashes, timestamp=stamp(), repository_commit=subprocess.check_output(['git','rev-parse','HEAD'], cwd=ROOT, text=True).strip(), repository_dirty=bool(subprocess.check_output(['git','status','--porcelain','--','corpus/dev','model-compare','patcher','scanner','evaluation'], cwd=ROOT, text=True)), frozen_sha256=digest(args.frozen) if args.frozen else None, cases={case['id']:{p.name:digest(p) for p in (case['source'],case['test'],case['spec'],case['source'].parent/'meta.json')} for case in cases})
     infrastructure_error = None
     try:
         manifest['environment'] = preflight(c)

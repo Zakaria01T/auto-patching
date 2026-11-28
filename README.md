@@ -139,3 +139,5 @@ Rebuild the combined gold, Python, and C training rows with `python training/bui
 
 See [model-compare](model-compare/README.md) for the five metrics, isolated DEV
 execution, model comparison reports and the explicitly authorized final procedure.
+
+For the selected-only final protocol, DEV evidence audit, freeze and authorization gate, see [evaluation/README.md](evaluation/README.md). The legacy comparison CLI is DEV-only.
