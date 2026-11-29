@@ -1,6 +1,18 @@
 import json
 import logging
 import uuid
+import ast
+import os
+import textwrap
+
+from patcher.generate import read_config
+from patcher.model_input.builder import build_model_input
+from patcher.model_input.errors import AmbiguousTarget
+from patcher.patch_service import (EmptyReplyError, MalformedReplyError, ModelTimeoutError,
+                                   PatchError, UnchangedFunctionError, generate_patch)
+from patcher.prompts import PROMPT_VERSION, ROOT, driver_from_source
+from patcher.reinsertion import (FunctionReinsertionError, PatchAssemblyError,
+                                 assemble_candidate, source_text)
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -46,7 +58,90 @@ def write_meta(job_id: str, meta: dict) -> None:
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(meta))
     tmp.replace(path)
-    
+
+FALLBACK_BEHAVIOR = ("Preserve the function's existing behavior for valid inputs, "
+                     "including its return value and intended side effects.")
+
+# First match wins, so keep the specific errors before the general ones.
+PATCH_ERRORS = [
+    (AmbiguousTarget, "ambiguous_target", "The vulnerable function could not be identified: {}"),
+    (ModelTimeoutError, "model_timeout", "The model did not answer in time."),
+    (EmptyReplyError, "empty_generation", "The model returned an empty reply."),
+    (UnchangedFunctionError, "unchanged_function",
+     "The model returned the function unchanged, so there is nothing to apply."),
+    (MalformedReplyError, "malformed_reply", "The model reply was malformed and could not be parsed."),
+    (FunctionReinsertionError, "reinsertion_failed",
+     "The corrected function could not be put back into the file: {}"),
+    (PatchAssemblyError, "assembly_failed", "The patch could not be assembled: {}"),
+    (ValueError, "invalid_input", "The finding cannot be turned into a prompt: {}"),
+]
+
+
+def describe_failure(exc: Exception) -> tuple[str, str]:
+    """Return (code, clear message) for a patching failure."""
+    for kind, code, message in PATCH_ERRORS:
+        if isinstance(exc, kind):
+            return code, message.format(exc)
+    return "model_error", "The model could not be reached or returned an incomplete answer."
+
+
+def expected_behavior(target) -> str:
+    """docs/job.md section 6: the function's docstring, else the fixed fallback."""
+    if target.language == "python":
+        try:
+            doc = ast.get_docstring(ast.parse(textwrap.dedent(target.function_source)).body[0])
+        except (SyntaxError, IndexError):
+            doc = None
+        if doc and doc.strip():
+            return doc.strip()
+    return FALLBACK_BEHAVIOR
+
+
+def run_patch(job_id: str, meta: dict) -> None:
+    """Ask the model for a fix for the first finding and store the candidate on the job."""
+    folder = UPLOAD_DIR / job_id
+    finding = {**meta["findings"][0], "file": meta["filename"]}
+    attempts = meta.setdefault("attempts", [])
+    attempt = {
+        "attempt_number": len(attempts) + 1, "raw_model_answer": None, "corrected_function": None,
+        "diff": None, "validation_result": None,
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+    }
+    attempts.append(attempt)
+    # Private per-attempt record: the public attempt has exactly six keys.
+    record = {"attempt_number": attempt["attempt_number"], "prompt_version": PROMPT_VERSION,
+              "model_tag": None, "generation_status": None, "explanation": None}
+    meta.setdefault("attempt_records", []).append(record)
+    write_meta(job_id, meta)
+
+    try:
+        record["model_tag"] = read_config(ROOT / os.environ.get("MODEL_CONFIG", "configs/model.yaml"))["tag"]
+        source = source_text((folder / "original").read_bytes(), meta["language"])
+        target = build_model_input(finding, source)
+        driver = driver_from_source(target.context + "\n" + target.function_source)
+        db_driver, evidence = driver if driver else (None, None)
+        result = generate_patch(finding, target.function_source, expected_behavior(target), db_driver,
+                                driver_evidence=evidence, log_path=folder / "generation.jsonl")
+        attempt["raw_model_answer"] = result.raw_answer
+        attempt["corrected_function"] = result.corrected_function
+        candidate = assemble_candidate(job_id, target, result, attempts, uploads_dir=UPLOAD_DIR)
+    except Exception as exc:
+        code, message = describe_failure(exc)
+        if code == "model_error":
+            logger.exception("patching failed for job %s", job_id)
+        raw = getattr(exc, "raw_answer", None)
+        if raw is not None:
+            attempt["raw_model_answer"] = raw          # keep what the model said, even if rejected
+        record.update(generation_status=code, explanation=message)
+        meta.update(status=NEEDS_HUMAN, decision=NEEDS_HUMAN, explanation=message, error=code)
+        write_meta(job_id, meta)
+        return
+
+    record.update(generation_status="candidate_ready", explanation=result.explanation)
+    meta.update(status=VALIDATING, diff=candidate["diff"], explanation=result.explanation,
+                attempts=candidate["attempt_log"])
+    write_meta(job_id, meta)
+
 def run_scan(job_id: str) -> None:
     """Background task: scan the saved upload and record the result."""
     meta = read_meta(job_id)
@@ -65,7 +160,11 @@ def run_scan(job_id: str) -> None:
     meta["findings"] = findings
     if not findings:
         meta["status"] = CLEAN             # nothing found: stop here, no model
+        write_meta(job_id, meta)
+        return
+    meta["status"] = PATCHING
     write_meta(job_id, meta)
+    run_patch(job_id, meta)
 
 
 @app.get("/health")
