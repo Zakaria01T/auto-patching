@@ -12,3 +12,6 @@ venv/
 __pycache__/
 *.pyc
 gold_run.log
+# Python virtual environments
+.venv/
+.venv-wsl/
