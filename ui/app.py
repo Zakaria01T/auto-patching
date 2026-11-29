@@ -6,6 +6,11 @@ import requests
 import streamlit as st
 import time
 
+try:
+    from ui import job_view as jv
+except ImportError:  # `streamlit run ui/app.py` puts ui/ on sys.path, not the repo root
+    import job_view as jv
+
 API_URL = os.getenv("API_URL", "http://localhost:8000")
 UPLOAD_PATH = "/jobs"
 UPLOAD_FIELD = "file"
@@ -491,6 +496,7 @@ div[data-testid="stSegmentedControl"] button[aria-checked="true"] {
 """
 
 st.markdown(STYLE, unsafe_allow_html=True)
+st.markdown(jv.JOB_CSS, unsafe_allow_html=True)
 
 
 # HELPERS 
@@ -551,63 +557,6 @@ def validate_file(uploaded) -> list[str]:
     return errors
 
 
-def is_done(data: dict) -> bool:
-    return (
-        data.get(KEY_STATUS) in TERMINAL_STATUSES
-        or isinstance(data.get("findings"), list)
-    )
-
-
-def poll_job(job_id: str) -> dict:
-    job_url = f"{API_URL.rstrip('/')}{JOB_PATH}/{job_id}"
-    deadline = time.monotonic() + POLL_TIMEOUT_S
-
-    while time.monotonic() < deadline:
-        response = requests.get(
-            job_url,
-            timeout=REQUEST_TIMEOUT_S,
-        )
-
-        if not response.ok:
-            raise RuntimeError(
-                f"Job API error {response.status_code}: "
-                f"{format_error(response)}"
-            )
-
-        data = response.json()
-
-        if is_done(data):
-            return data
-
-        time.sleep(POLL_INTERVAL_S)
-
-    raise TimeoutError(
-        "The scan is taking too long or failed on the server. "
-        "Please try again."
-    )
-
-
-def pick(finding: dict, *keys, default="-"):
-    for k in keys:
-        if finding.get(k) not in (None, ""):
-            return finding[k]
-    return default
-
-
-def render_findings(findings: list, filename: str = "-") -> None:
-    rows = [
-        {
-            "File": filename,
-            "Line": pick(f, "line"),
-            "CWE": pick(f, "cwe"),
-            "Severity": str(pick(f, "severity")).capitalize(),
-        }
-        for f in findings
-        if isinstance(f, dict)
-    ]
-    st.dataframe(rows, hide_index=True, use_container_width=True)
-
-
 def show_result(data: dict) -> None:
     job_id = html.escape(str(data.get(KEY_JOB_ID, "-")))
     status = html.escape(str(data.get(KEY_STATUS, "-")))
@@ -626,6 +575,61 @@ def show_result(data: dict) -> None:
         '<div class="result">' + "".join(rows) + "</div>",
         unsafe_allow_html=True,
     )
+
+
+def draw_results(slot, job, error=None) -> None:
+    """Draw one job snapshot (and/or an error) into the results placeholder."""
+    with slot.container():
+        if job:
+            show_result(job)
+            view = jv.describe_job(job)
+            if view["banner"]:
+                st.markdown(jv.banner_html(*view["banner"]), unsafe_allow_html=True)
+            if view["findings"]:
+                st.markdown('<div class="job-h">Original finding</div>', unsafe_allow_html=True)
+                if view["multiple_findings"] and view["repair"]:
+                    st.caption("The repair below addresses the first finding.")
+                st.dataframe(view["findings"], hide_index=True, use_container_width=True)
+            if view["repair"]:
+                st.markdown(jv.repair_html(view), unsafe_allow_html=True)
+        if error:
+            st.markdown(jv.banner_html("error", error), unsafe_allow_html=True)
+
+
+def poll_and_render(job_id: str, slot) -> None:
+    """Poll GET /jobs/{id} and redraw the page at every poll until the job is done."""
+    st.session_state["last_job_id"] = job_id
+    started = time.monotonic()
+    validating_since = None
+    job = None
+
+    while True:
+        try:
+            job = jv.fetch_job(job_id, API_URL, timeout=REQUEST_TIMEOUT_S)
+        except jv.JobError as exc:
+            st.session_state["last_job"] = job          # keep the last good snapshot, if any
+            st.session_state["last_error"] = str(exc)
+            draw_results(slot, job, str(exc))
+            return
+
+        st.session_state["last_job"] = job
+        st.session_state["last_error"] = None
+        draw_results(slot, job)
+
+        now = time.monotonic()
+        if job["status"] == "validating":
+            validating_since = validating_since or now
+        else:
+            validating_since = None
+        if jv.should_stop_polling(job, now - validating_since if validating_since else 0):
+            return
+
+        if now - started > POLL_TIMEOUT_S:
+            message = "The job is taking too long. Please check its status again later."
+            st.session_state["last_error"] = message
+            draw_results(slot, job, message)
+            return
+        time.sleep(POLL_INTERVAL_S)
 
 
 # HEADER
@@ -832,7 +836,9 @@ with center:
                         except ValueError:
                             st.error("The API returned an invalid JSON response.")
                         else:
-                            if data.get(KEY_STATUS) == "rejected":
+                            if not isinstance(data, dict):
+                                st.error("The API returned a malformed response.")
+                            elif data.get(KEY_STATUS) == "rejected":
                                 reason = extract_reason(data)
                                 st.error(
                                     f"File rejected: {reason}"
@@ -845,38 +851,11 @@ with center:
                                 if not job_id:
                                     st.error("The API response contains no job ID.")
                                 else:
-                                    try:
-                                        with st.spinner("Scanning your file..."):
-                                            result = poll_job(str(job_id))
-
-                                        st.session_state["last_job"] = result
-                                        st.session_state["last_filename"] = uploaded.name
-
-                                        status = result.get("status")
-                                        findings = result.get("findings")
-
-                                        if status == "clean":
-                                            st.success("Scan completed: clean, no findings detected.")
-                                        elif status == "rejected":
-                                            reason = extract_reason(result)
-                                            st.error(
-                                                f"File rejected: {reason}"
-                                                if reason
-                                                else "The API rejected this file."
-                                            )
-                                        elif isinstance(findings, list) and findings:
-                                            st.warning(
-                                                f"Scan completed: {len(findings)} finding(s) detected."
-                                            )
-                                        else:
-                                            st.info(
-                                                f"Scan finished with status: {status}"
-                                            )
-
-                                    except requests.exceptions.RequestException as exc:
-                                        st.error(f"Unable to retrieve the job: {exc}")
-                                    except (RuntimeError, TimeoutError, ValueError) as exc:
-                                        st.error(str(exc))
+                                    # The polling and the display happen in the results section below.
+                                    st.session_state["pending_job_id"] = str(job_id)
+                                    st.session_state["last_filename"] = uploaded.name
+                                    st.session_state["last_job"] = None
+                                    st.session_state["last_error"] = None
                     else:
                         st.error(
                             f"API error {response.status_code}: "
@@ -904,52 +883,19 @@ with center:
 
     st.markdown('<div id="results"></div>', unsafe_allow_html=True)
 
-    if st.session_state.get("last_job") is not None:
-        st.markdown(
-            '<div class="section-title">Latest analysis job</div>',
-            unsafe_allow_html=True,
-        )
+    pending_id = st.session_state.pop("pending_job_id", None)
+    last_job = st.session_state.get("last_job")
+    last_error = st.session_state.get("last_error")
 
-        filename = html.escape(
-            str(st.session_state.get("last_filename", "Source file"))
-        )
+    if pending_id or last_job or last_error:
+        st.markdown('<div class="section-title">Latest analysis job</div>', unsafe_allow_html=True)
+        results_slot = st.empty()
 
-        st.markdown(
-            f'<p class="result-file">Submitted file: {filename}</p>',
-            unsafe_allow_html=True,
-        )
-
-        show_result(st.session_state["last_job"])
-    
-    # Findings
-
-    st.markdown(
-        '<div id="findings"></div>'
-        '<div class="section-title">Findings</div>',
-        unsafe_allow_html=True,
-    )
-
-    job = st.session_state.get("last_job")
-
-    if job:
-        status = job.get("status")
-        findings = job.get("findings")
-
-        if status == "clean":
-            st.success("Clean — no findings detected.")
-        elif status == "rejected":
-            st.error(
-                f"The file was rejected: "
-                f"{extract_reason(job) or 'no reason provided.'}"
-            )
-        elif isinstance(findings, list) and findings:
-            render_findings(
-                findings,
-                job.get("filename")
-                or st.session_state.get("last_filename", "-"),
-            )
+        if pending_id:
+            poll_and_render(pending_id, results_slot)
         else:
-            st.info(f"Job status: {status}")
+            draw_results(results_slot, last_job, last_error)
+
 
 # FOOTER 
 
