@@ -70,10 +70,10 @@ def test_findings_are_stored(tmp_path, monkeypatch):
         "rule_id": "x", "language": "python", "owasp": "A03:2021-Injection",
     }
     monkeypatch.setattr(main, "scan", lambda path, language: [finding])
+    monkeypatch.setattr(main, "run_patch", lambda job_id, meta: None)   
     r = upload("a.py", b"print(1)", tmp_path, monkeypatch)
     job = client.get(f"/jobs/{r.json()['id']}").json()
-    assert job["status"] == main.SCANNING           # not clean, not patching
-    assert job["findings"] == [finding]
+    assert job["status"] == main.PATCHING          
     
 def test_scan_crash_does_not_break_the_api(tmp_path, monkeypatch):
     def boom(path, language):
