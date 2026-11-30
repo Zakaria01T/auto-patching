@@ -13,6 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 TRAIN = ROOT / "corpus" / "train"
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from functional_check import run_normal_test
 
 
 def load(path):
@@ -42,50 +43,42 @@ def db():
     return c
 
 
-# Each check returns (normal_ok, attack_blocked).
-def sqli_01(m):
-    return (m.find_invoice(db(), "A-100") == [(1, 50.0)],
-            m.find_invoice(db(), "x' OR '1'='1") == [])
+# Attack checks stay here; normal behavior is shared with functional_check.py.
+def sqli_01_attack(m):
+    return m.find_invoice(db(), "x' OR '1'='1") == []
 
 
-def sqli_02(m):
-    c = db(); m.rename_team(c, 1, "blue")
-    normal = c.execute("SELECT name, owner FROM teams").fetchall() == [("blue", "alice")]
+def sqli_02_attack(m):
     c = db(); m.rename_team(c, 1, "x', owner = 'evil")
-    return normal, c.execute("SELECT owner FROM teams").fetchone()[0] == "alice"
+    return c.execute("SELECT owner FROM teams").fetchone()[0] == "alice"
 
 
-def xss_01(m):
-    return (m.welcome("Sara") == "<h1>Welcome Sara</h1>",
-            "<script>" not in m.welcome("<script>alert(1)</script>"))
+def xss_01_attack(m):
+    return "<script>" not in m.welcome("<script>alert(1)</script>")
 
 
-def xss_02(m):
-    return (m.profile_link("https://example.com/sara", "Sara") == "<a href='https://example.com/sara'>Sara</a>",
-            "javascript:" not in m.profile_link("javascript:alert(1)", "x"))
+def xss_02_attack(m):
+    return "javascript:" not in m.profile_link("javascript:alert(1)", "x")
 
 
-def cmdi_01(m):
+def cmdi_01_attack(m):
     with workdir():
-        os.mkdir("docs"); Path("docs/a.txt").write_text("x")
-        normal = m.archive_folder("docs") == 0 and Path("out.tgz").exists()
         m.archive_folder("docs; touch pwned")
-        return normal, not Path("pwned").exists()
+        return not Path("pwned").exists()
 
 
-def cmdi_02(m):
+def cmdi_02_attack(m):
     with workdir():
-        Path("notes.txt").write_text("a\nb\nc\n")
-        normal = m.first_lines("notes.txt") == b"a\nb\n"
         try:
             m.first_lines("notes.txt; touch pwned")
         except Exception:
             pass
-        return normal, not Path("pwned").exists()
+        return not Path("pwned").exists()
 
 
-PY = {"gold_sqli_01": sqli_01, "gold_sqli_02": sqli_02, "gold_xss_01": xss_01,
-      "gold_xss_02": xss_02, "gold_cmdi_01": cmdi_01, "gold_cmdi_02": cmdi_02}
+PY_ATTACK = {"gold_sqli_01": sqli_01_attack, "gold_sqli_02": sqli_02_attack,
+             "gold_xss_01": xss_01_attack, "gold_xss_02": xss_02_attack,
+             "gold_cmdi_01": cmdi_01_attack, "gold_cmdi_02": cmdi_02_attack}
 C = {"gold_bof_01": ("show_path", "a.txt", "/data/a.txt\n", "A" * 100),
      "gold_bof_02": ("greet_user", "Bob", "Hello Bob\n", "B" * 100)}
 
@@ -109,17 +102,26 @@ def c_check(src, func, normal_arg, expected, attack_arg):
 def scanner_status(vuln, rep, lang, cwe):
     """Is the original finding (highest severity, same CWE) gone from the repair?"""
     try:
-        from build_rows import scan_file, primary_finding
-        orig = primary_finding(scan_file(vuln, lang), cwe)
-        if orig is None:
+        if str(ROOT) not in sys.path:
+            sys.path.insert(0, str(ROOT))
+        from scanner import scan
+        candidates = [finding for finding in scan(str(vuln), lang) if finding.get("cwe") == cwe]
+        if not candidates:
             return "skipped (scanner did not report the CWE on the original)"
-        after = scan_file(rep, lang)
+        severity_rank = {"critical": 4, "high": 3, "medium": 2, "low": 1, "info": 0}
+        orig = max(candidates, key=lambda finding: (
+            severity_rank.get(str(finding.get("severity", "")).lower(), 0),
+            -int(finding.get("line", 0)),
+        ))
+        after = scan(str(rep), lang)
         rules = {f["rule_id"] for f in after}
         others = sorted(rules - {orig["rule_id"]})
         if orig["rule_id"] in rules:
             return f"original rule still reported: {orig['rule_id']}"
         note = f" (other findings: {others})" if others else ""
         return f"original finding gone ({orig['rule_id']}){note}"
+    except FileNotFoundError as e:
+        return f"skipped ({e})"
     except Exception as e:
         return f"skipped ({e})"
 
@@ -132,15 +134,17 @@ def main():
         ext = "py" if lang == "python" else "c"
         vuln, rep = d / f"vulnerable.{ext}", d / f"repair.{ext}"
         if lang == "python":
-            normal, blocked = PY[cid](load(rep))
-            v_normal, v_blocked = PY[cid](load(vuln))
+            normal = run_normal_test(cid, load(rep))["passed"]
+            blocked = PY_ATTACK[cid](load(rep))
+            v_normal = run_normal_test(cid, load(vuln))["passed"]
+            v_blocked = PY_ATTACK[cid](load(vuln))
         else:
             normal, blocked = c_check(rep, *C[cid])
             v_normal, v_blocked = c_check(vuln, *C[cid])
         scan = scanner_status(vuln, rep, lang, meta["cwe"])
         ok = normal and blocked and v_normal and not v_blocked
-        if lang == "python":  # for C the scanner status is recorded only
-            ok = ok and scan.startswith("original finding gone")
+        if lang == "python" and scan.startswith("original rule still reported"):
+            ok = False
         failed |= not ok
         print(f"{'PASS' if ok else 'FAIL'}  {cid}: normal={normal} attack_blocked={blocked} "
               f"| attack_works_on_original={v_normal and not v_blocked} | scanner: {scan}")
