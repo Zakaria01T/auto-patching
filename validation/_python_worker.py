@@ -8,7 +8,7 @@ and file changes) to the result file. Each call runs in a fresh temporary direct
 a few fixture files, against a fresh in-memory SQLite database built from the spec.
 
 This is process isolation, not a sandbox: the code under test runs with the rights of the
-user who started the API (docs/functional-checks.md).
+process that started it. The API starts it inside the Docker sandbox (validation/sandbox.py).
 """
 import contextlib
 import importlib.util

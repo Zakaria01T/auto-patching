@@ -208,9 +208,14 @@ to do, so a behaviour change on an input it did not try goes unseen. Against
 the corpus: every Dev source gets a usable test, and every Gold repair behaves
 like its vulnerable source (`tests/test_functional_generic.py`).
 
-The candidate runs in a timed child process with its own temporary directory.
-This is not a sandbox (functional-checks.md): run the API in a container, not
-on a shared machine with code from strangers.
+The whole functional step (this generated test, or P4's check for a corpus case)
+runs in a throwaway Docker container: no network, read-only, user nobody,
+resource limits, only `validation/`, `training/` and `corpus/` mounted read-only
+([validation/sandbox.py](../validation/sandbox.py), details in
+[validation/README.md](../validation/README.md)). If the sandbox is unavailable,
+the step fails with "no functional test available"; it never falls back to the
+host. `VALIDATION_SANDBOX=off` runs it on the host, for a machine where every
+upload is your own.
 
 ## Step 3: scanner (re-run on the patched file)
 
