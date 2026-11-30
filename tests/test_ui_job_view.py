@@ -447,3 +447,18 @@ def test_a_patch_with_several_fixes_shows_each_one_before_and_after():
 def test_a_patch_with_one_fix_keeps_the_single_pair_view():
     out = jv.repair_html(view(job()))
     assert "separate fixes" not in out and "Generated corrected function" in out
+
+
+@pytest.mark.parametrize("exploit_output, note", [
+    ("attack test: passed: the patch blocks all 7 attack(s) that work on the original (XSS: 7 of 7 blocked)\n"
+     "  blocked: ...", "Attack test passed: the patch blocks all 7 attack(s)"),
+    ("attack test: not tested: none of the 10 XSS payload(s) tried on page() worked on the original file",
+     "Attack test not run on this file: none of the 10 XSS payload(s)"),
+    ("", "Attack test not run."),
+])
+def test_an_accepted_job_says_what_the_attack_test_did(exploit_output, note):
+    result = {"ok": True, "failed_step": None, "apply_log": "", "test_output": "", "scanner_findings": [],
+              "exploit_output": exploit_output}
+    v = view(job("accepted", decision="accepted", attempts=[attempt(validation_result=result)]))
+    assert v["banner"][0] == "success" and v["banner"][1].startswith("The patch passed validation. ")
+    assert note in v["banner"][1]
