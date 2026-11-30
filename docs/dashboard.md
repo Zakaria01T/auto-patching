@@ -1,24 +1,12 @@
 # Sprint 5 dashboard metrics and per-run results contract
 
-**Freeze candidate — owner review pending.** This document defines the proposed Sprint 5 reporting interface. It does not describe a deployed dashboard, change Sprint 4, authorize sealed evaluation, or record any approvals.
+**Freeze candidate — owner review pending.** This reporting projection does not alter the [Sprint 4 job contract](job.md), authorize sealed evaluation, or imply that operational checks exist.
 
-## 1. Purpose and scope
+## 1. Scope and successful fix
 
-Use one per-run record and one set of calculation rules across logging, the dashboard, and benchmark reporting. The four primary dashboard metrics are Fix Rate, Regressions, Retries, and Time per Fix. Coverage counts and scanner outcomes explain those metrics; they are not additional primary metrics. The inspected repository has generation logs and a job result view, but no existing Sprint 5 dashboard or per-run logging contract was found. Sections 16–17 specify the proposed integration requirements, not an existing agreement.
+Use one record per remediation execution, not per retry: one eligible production job or one assigned evaluation case under one condition. Logging, dashboard, and benchmark reporting use the same formulas. See [Appendix A](#appendix-a-run-identity-and-job-mapping) for identities and mappings.
 
-## 2. Relationship with the Sprint 4 job contract
-
-[docs/job.md](job.md) is authoritative for the job wire shape, attempt history, P3 validation object and lifecycle. This record is an internal, versioned reporting projection, not a replacement for the nine-key job response. Keep `attempts[].validation_result` nested and preserve all existing types. [P1 methodology](../model-compare/docs/evaluation-methodology.md) and its [metric implementation](../model-compare/evaluation.py) are authoritative for evaluation success and all-assigned-case scoring. Both the Sprint 4 document and this Sprint 5 proposal show outstanding approvals; API behavior alone is not evidence of agreement.
-
-## 3. Definition of a remediation run
-
-- **Operational:** one admitted job with an identified vulnerable remediation target, through its terminal decision. The run's `id` is the job UUID. Every model invocation for that job is an attempt within the same run; polling, re-delivery, and human review do not create another record. Sprint 4 says terminal history is final. A separately requested execution must use a new job and UUID; replaying a worker delivery is not a new execution. Re-executing a terminal job under the same job ID is not supported by this proposal.
-- **Development and benchmark:** one assigned case evaluated under one model/configuration condition within one evaluation execution. P1's native `run_id` identifies an evaluation **batch**, not an individual case execution. Assign an immutable reporting UUID per (dataset split, upstream evaluation execution, model/configuration condition, case ID) in the reporting import index; re-imports reuse it. If a producer has no native batch ID, use its immutable execution manifest/reservation identity. A genuinely separate authorized execution has a different identity. Do not derive IDs from case ID alone. Preserve all assigned cases, including those that never reach inference.
-- **Multiple findings:** the current [API](../api/main.py) selects the first original finding. For the proposed operational policy, capture the target at selection and classify the run once using that target's CWE and [the documented class mapping](findings.md). A reviewed mapping is required for additional CWE variants; otherwise use null and show an Unclassified bucket. Do not classify by post-patch findings, duplicate a run across classes, or claim all findings in the upload were repaired. Evaluation uses the assigned case's existing `vulnerability_class` from case metadata, preserving P1's case unit. A future multi-target orchestrator needs a separate granularity and identity decision before using these aggregates.
-
-## 4. Definition of a successful fix
-
-Use these three outcomes for the same evaluated attempt, original source, target and candidate:
+[P1 methodology](../model-compare/docs/evaluation-methodology.md) and its [implementation](../model-compare/evaluation.py) define fix success (`fix_success` in native reports). All three outcomes must refer to the same evaluated candidate:
 
 ```python
 is_fix = (
@@ -28,49 +16,37 @@ is_fix = (
 )
 ```
 
-| Concept | What it establishes |
-| --- | --- |
-| Successful generation | The model call returned a response; that response may still be empty, malformed, or unusable. |
-| Valid output (`valid_output`) | P1 accepted a single applicable diff targeting the original source with a substantive change to the intended function. No empty/unchanged, malformed, unrelated-only, or extra-file changes. For function responses, evaluate after the approved strict function-to-diff adapter; raw format acceptance is separate. |
-| Applicable patch | An exact diff can be applied against the original. A generated diff or successful `git apply --check` alone does not establish P1 valid output or a fix. |
-| Functional correctness (`functional_test_pass`) | Required executable functional checks passed on that candidate; this does not prove all behavior is preserved. |
-| Original attack blocked (`attack_blocked`) | The required check verified the candidate blocked the previously demonstrated attack. This is not proof of general vulnerability absence. |
-| Scanner outcome (`scanner_execution`, `scanner_cleared`) | Records completion and target-rule clearance separately. Findings may remain; scanner clearance is **not** in the fix predicate. |
-| Final job status (`status`) | An operational decision: a conforming patched `accepted` job passed all required P3 stages, including scanner clearance. A no-findings scan can also be `accepted` with no remediation. |
-| Successful fix (derived `is_fix`; P1 calls it `fix_success`) | All three explicit evaluation outcomes are true. An eligible `needs_human` run can count if those conditions hold but scanner clearance failed or could not be verified. Never infer a fix from `accepted` or from P3 `ok` alone. |
+- **Confirmed fix:** all three outcomes are true. **Known unsuccessful remediation:** at least one outcome is definitively false (e.g. an observed generation failure, invalid patch, or failed required test). **Indeterminate remediation:** no outcome is definitively false and at least one is null. Both latter cases derive `is_fix: false`; only the known failure is an observed negative result. A fixture pass confirms only the behavior exercised, not general correctness or absence of vulnerabilities.
+- Generation can return an unusable response. A generated diff or successful `git apply --check` alone proves neither P1-valid output nor a fix. P1 valid output is a single applicable diff for the original source that substantively changes the target function, after the approved strict function-to-diff adapter where applicable. Empty, unchanged, malformed, unrelated-only and extra-file changes are not valid output.
+- Scanner execution and target-rule clearance are separate from fix success. An eligible `needs_human` run can be a confirmed fix when trusted evidence establishes all three outcomes even though operational acceptance was withheld. Neither `accepted` nor P3 `ok` alone proves a fix.
 
-## 5. Fix rate formula and 80% target
+> Fix Rate measures valid output, functional correctness, and attack blocking. Product acceptance may require additional validation conditions.
 
-**Metric:** `fix_rate` · **Label:** Fix Rate · **Unit:** percent.
+**Proposed supporting statistic, pending team agreement:** Product Acceptance Rate (%) = 100 × eligible completed operational remediation runs with `status: accepted` ÷ all eligible completed operational remediation runs. Use the same operational eligibility rules, exclude no-findings acceptances, return N/A for an empty denominator, and keep it separate from Fix Rate. Stub acceptance is not evidence of real validation and must not be presented as production performance.
 
-```text
-Fix Rate (%) = 100 × Successful Fixes / Total Eligible Remediation Runs
-```
+## 2. Primary metrics
 
-The numerator is the count of eligible rows satisfying §4. The denominator is the complete eligible population in §13, not rows with non-null tests or a returned patch. Source: run identity, cohort/eligibility information, terminal/assignment evidence, and the three predicate fields. Include generation failures, retry exhaustion and eligible human-review runs; they count in the numerator only if the predicate holds. Null, skipped or unavailable checks cannot satisfy it; report missing evidence alongside the rate. Active operational work is separate. P1 cohort incompleteness suppresses official rates rather than shrinking the denominator. A verified empty eligible population gives null (N/A), not 0%. Example: 84/100 = 84%. **Target: Fix Rate >= 80%.** Compare the unrounded value with the target; do not judge an unpublished or missing rate.
+There are exactly four primary metrics. Supporting statistics do not add primary metrics.
 
-## 6. Regression definition and formula
+### Fix Rate
 
-**Metric:** `regression_count` · **Label:** Regressions · **Primary unit:** runs (proposed); show `regression_rate` (%) as supporting information.
+**`fix_rate` (percent)** = 100 × successful fixes ÷ total eligible remediation runs. **Target: ≥80%** on the unrounded publishable value. Source: the three §1 outcomes and the eligible cohort.
 
-```text
-Regression Count = number of eligible runs with regression = true
-Regression Rate (%) = 100 × Regression Count / number of eligible runs with regression in {true, false}
-```
+**Operational Fix Rate: “Not measurable yet.”** Ordinary uploads do not provide the functional and exploit test fixtures required by P1. `functional_test_pass` and `attack_blocked` may remain null; a generated patch is not proof. A numerical rate from these incomplete results must not be presented as measured model performance, including as 0%. Enable the operational rate only once P3 supplies real functional and exploit checks for uploads and the cohort meets the evidence and publication rules below. Show confirmed, known unsuccessful, and indeterminate counts separately when available.
 
-**Provisional:** no separate Sprint 5 regression task or security-regression criteria were located in the repository or its searchable issues. The [DEV reporting code](../evaluation/scripts/reporting.py) describes observed functional failures as regressions in an archive with passing, calibrated functional baselines; its [development report](../evaluation/reports/development_comparison.md) explicitly excludes skips from observed regressions. Reuse that observed before/after distinction, not a bare post-patch failure on an arbitrary upload.
+DEV and benchmark Fix Rate are measurable using the existing P1 methodology on publishable cohorts. Failed generations, difficult cases and missing case-level results cannot improve a score by being dropped.
 
-- `true`: at least one matched functional test that passed on the original demonstrably fails on the evaluated candidate (same test, input, expected behavior and comparable environment). Count the run once. A check failure due only to an unavailable runner, timeout without a definitive test verdict, or unmatched evidence is not a confirmed regression.
-- `false`: all required baseline/candidate comparisons for the agreed scope are evaluable and no new regression is detected. A test already failing before patching does not itself count. If it still fails, the candidate may be functionally unsuccessful without introducing a new failure.
-- `null`: no comparison applies, or evidence is incomplete/unavailable with no confirmed regression. A positively confirmed regression remains true even if other comparisons are missing; surface partial coverage.
+### Regressions
 
-An unsuccessful fix, a still-exploitable original weakness, and a persistent scanner finding are not automatically newly introduced regressions. Retain all original/post-patch findings, including new findings. Whether newly introduced **security** findings qualify, and their matching, severity and confirmation rules, is blocked on obtaining the regression task and owner approval; if required, include them in the agreed scope before freeze and require coverage for `false`. Do not certify a historical run as regression-free if that coverage is missing.
+**`regression_count` (runs, proposed primary display)** = number of eligible runs with `regression: true`. Supporting **`regression_rate` (%)** = 100 × that count ÷ eligible runs with a non-null regression flag.
 
-Source: eligible run identity, baseline and matching evaluated-attempt evidence, and `regression`. Include failed terminal runs with comparable evidence; generation failures without a testable patch ordinarily have null. Exclude active/incomplete operational runs from aggregation and show null evidence separately for eligible terminal runs. The count is the number **confirmed**, so its empty sum is 0 in a known cohort; show “0 confirmed; no evaluable runs” when applicable, not “no regressions.” Rate is null for zero evaluable runs. If the cohort itself is not available, do not display a measured zero. Example: 5 confirmed out of 100 evaluable = 5 regressions, 5%.
+**Provisional functional scope:** `true` if a matched test that passed on the original definitively fails on the evaluated candidate (same test, input, expectations and comparable environment). Count each run once, even if other checks are missing; show partial coverage. `false` only if all required comparisons are evaluable and no new regression is found. An existing baseline failure is not new. `null` means unavailable, incomplete or inapplicable without a confirmed regression, including a skipped check or a timeout without a definitive verdict. A failed remediation, persisting original weakness, or scanner finding is not automatically a new regression. Retain original and candidate findings; whether newly introduced security findings qualify, and how to confirm them, requires the regression tracking contract and owner approval. See [DEV reporting code](../evaluation/scripts/reporting.py) and the [development report](../evaluation/reports/development_comparison.md) for the existing calibrated-baseline precedent.
 
-## 7. Attempts and retries formula
+**Operational Regression Rate: “Not measurable yet”** when ordinary uploads lack a comparable passing baseline and post-patch test evidence. Do not show a missing result as regression-free. P3 needs real upload baseline and candidate regression checks before publishing this rate. In a known, measurable cohort the count is confirmed only: zero evaluable runs gives a null rate, and any displayed count of zero must say “0 confirmed; no evaluable runs.” An unavailable cohort is not a measured zero.
 
-**Metric:** `average_retries_per_run` · **Label:** Retries · **Unit:** additional model invocations per eligible run. `total_retries` (invocations) may be shown alongside it.
+### Retries
+
+**`average_retries_per_run` (additional invocations per eligible run):**
 
 ```text
 Attempt Count = length(attempts)
@@ -79,139 +55,98 @@ Total Retries = sum(Retry Count over eligible remediation runs)
 Average Retries Per Run = Total Retries / Total Eligible Remediation Runs
 ```
 
-| Attempts | Retries |
-| ---: | ---: |
-| 0 | 0 |
-| 1 | 0 |
-| 2 | 1 |
-| 3 | 2 |
+Count actual invocations including failures, timeouts, malformed/empty replies and unchanged outputs. Exclude pre-call failures, redirects within a call, validation-only retries and duplicate deliveries. Verified lengths 0, 1, 2, 3 yield 0, 0, 1, 2 retries. Omit `attempts` when history is missing or unreconciled, not when verified empty. If any eligible history is missing, total and mean are null; label any known subtotal and show coverage. For a verified empty population the total is 0 and the average is null. Failed terminal runs remain eligible. For a successful fix, attempts to fix is the one-based `evaluated_attempt_number` if known; otherwise null.
 
-Source: the complete canonical `attempts` history for each eligible run. Count every actual model generation invocation, including failures, timeouts, malformed/empty responses and unchanged outputs. Do not count input/configuration failures before invocation, HTTP redirects within one call, validation retries without a new generation, or duplicate delivery of the same invocation. A fresh generation call is a retry even if it returns no candidate. Attempts required for a successful fix is the one-based `evaluated_attempt_number` for a true fix (otherwise null), not the number of retries; if its identity is unknown, report null even if the evaluation predicate is known.
+### Time per Fix
 
-Include terminal failures and exhausted attempts; exclude active operational runs from finalized metrics. An explicit `[]` means zero invocations verified. Missing/unreconciled history means the record omits `attempts` and its derived counts are null (see §10). Do not impute zero or divide known totals by only the known runs. If any eligible history is missing, publish coverage and optionally a separately labeled known subtotal; exact total and average are null. An empty verified eligible population has total 0 and average null. Example: 32 retries across 100 runs with complete histories = 0.32.
-
-**Current gap:** `run_patch` appends a public attempt before config lookup and input construction, so legacy length can overcount. Private `attempt_records` store generation diagnostics but are not conclusive proof of invocation. The generator's `generation.jsonl` records completed call handling (including errors) with `latency_seconds` but has no canonical attempt ID, and a process can stop before it persists. Do not reconcile by timestamp alone. P2/logging must agree on recording the job/attempt identity at the actual invocation boundary and on how to treat legacy rows before using length for metrics.
-
-## 8. Time per fix formula and timing boundaries
-
-**Metric:** `average_time_per_fix` · **Label:** Time per Fix · **Unit:** seconds (fractional, not rounded per run).
+**`average_time_per_fix` (seconds)** is the mean; `median_time_per_fix` is supporting, not a fifth metric.
 
 ```text
-Average Time Per Fix = sum(duration_seconds over successful fixes) / number of successful fixes
+Mean Time per Fix = sum(duration_seconds for successful fixes) / number of successful fixes
+Median Time per Fix = median(duration_seconds for successful fixes)
 ```
 
-**Proposed boundary:** start when the worker begins remediation after initial scanning/required original-source calibration and initial dispatch, immediately before model input construction. Stop at the final automated remediation decision after required in-run validation; for evaluation, stop when the final per-case validation result is determined. Use one monotonic elapsed timer across retries, including internal gaps and backoff. Use UTC wall time only for reporting windows, not elapsed arithmetic.
+Use the same eligible successful-fix population for both. Sort the durations: for odd counts use the middle value; for even counts average the two middle values. With no successful fixes or any successful fix missing a comparable duration, both statistics are null (N/A); show timing coverage and do not calculate on a timed-only subset. Retain failed-run timings for diagnostics, not either statistic.
 
-| Stage | Included? |
-| --- | --- |
-| Initial vulnerability scan and original-source baseline/calibration | No. |
-| Model input and prompt construction, model inference | Yes. |
-| Function reinsertion, diff generation, applicability checks | Yes. |
-| Candidate functional, attack and scanner validation, including timeouts | Yes, when performed. |
-| Retry attempts and in-run waits/backoff between them | Yes. |
-| Artifact writes required to assemble, hand off or validate the candidate before the decision | Yes, as part of elapsed time. |
-| Terminal result publication, archival, PR handling, async export, upload and initial queue waiting | No. |
+Measure monotonic elapsed time from just before model-input construction after initial scanning, original-source calibration and dispatch, through the final automated remediation decision (for evaluation, the final per-case result). Include prompt construction, inference, reinsertion, diff and applicability checks, candidate functional/attack/scanner validation, all retries, in-run waits/backoff, and pre-decision artifact writes required for assembly, handoff or validation. Exclude upload, initial scan/calibration and queue time, terminal publication, archival, PR handling and async export. Wall times are for reporting windows, not elapsed arithmetic. See [Appendix C](#appendix-c-aggregation-and-timing-compatibility) for legacy timing.
 
-Use eligible-run membership, §4 outcomes and boundary-compatible `duration_seconds`. Only successful fixes contribute; failed durations may be retained for diagnostics even when non-null. Active runs do not contribute. If there are no successful fixes, or any successful fix lacks comparable duration, report null and timing coverage; never use zero or a timed-only average as the all-fix metric. Example: 1260 seconds across 84 fixes = 15 seconds.
+Keep Modal cold-start latency when it occurs inside the interval. P6 reported calls of about 172 and 301 seconds versus 4–6 seconds warm; these are observations, not benchmark results or representative full-run durations. **Synthetic full-run durations:** `[4, 5, 5, 6, 172, 301]` seconds give **mean 82.17 seconds**, **median 5.5 seconds**. The mean reflects actual average end-to-end latency; the median describes the typical successful run. Do not discard cold starts or subtract an assumed warm duration. Separate cold-start or queue measurements may be added only with reliable instrumentation.
 
-The private `created_at`, attempt UTC timestamps, generator `latency_seconds`, and UI polling timer do not measure this interval. P1's existing `duration_seconds` starts before baseline calibration and includes evaluator overhead; some infrastructure placeholders are 0. Final CSV `latency_seconds` is inference only. Archived or replay-only data cannot be substituted for comparable live remediation time. Keep native timings in their original reports; map to this field only with verified matching boundaries and provenance. If timing spans a process boundary without a trustworthy common elapsed clock, record null rather than subtracting wall timestamps.
+## 3. Eligibility and publication
 
-## 9. Canonical per-run results schema
+- **Operational (proposed):** include eligible terminal jobs with positive target/enrollment evidence, including `needs_human`, exhausted retries, pre-invocation failures and missing outcome evidence. Exclude rejected admissions, verified no-findings uploads and active jobs. Report unknown eligibility, missing records and legacy/unreconciled rows separately; do not call an incomplete scan clean.
+- **DEV and benchmark (P1):** include every assigned case per condition, including failed generations, unsupported/skipped checks and cases that never invoke a model. Reconcile with the assignment ledger. Suppress official rates for incomplete assignment or infrastructure failure; retain counts and coverage. Never substitute an evaluable-only denominator for Fix Rate.
+- Use one split and compatible cohort per comparison. Count each eligible run once. A verified empty denominator gives N/A; missing evidence never becomes a pass or silently changes a denominator. Cohort exclusions concern compatibility, not remediation eligibility; show excluded/unattributed counts and withhold a finalized aggregate when its eligible population cannot be reconciled. See [Appendix C](#appendix-c-aggregation-and-timing-compatibility) for filters and deduplication.
 
-One JSON object per remediation execution. This is a **proposed reporting projection**; version 1 is identified by the enclosing store/export schema version, not by additions to the job payload. One `id` per run, with many attempts nested. The reporting outcomes are a projection for the evaluated attempt, not extra keys in any P3 object. Counts and the fix result are derived, not stored. Preserve original producer artifacts and scope/eligibility metadata by reference rather than copying whole jobs and manifests. This record may be updated during a run; only its terminal projection enters finalized operational aggregates.
+**Synthetic aggregate:** 100 eligible runs, 84 fixes, 5 confirmed regressions out of 100 evaluable, 32 retries and 1,260 seconds across the 84 fixes yield **84% Fix Rate, 5 regressions (5%), 0.32 retries/run, and a 15-second mean Time per Fix**. A median cannot be recovered from the sum alone.
 
-## 10. Field types and nullability
+## 4. Canonical per-run results record
 
-“Required” below means on every row unless a dataset rule is stated. “None” in the default column means the producer must supply the value, not JSON null. Strict JSON booleans are not interchangeable with numbers or strings.
+The producer writes `schema_version: 1` at record creation. It versions the reporting projection only, not the Sprint 4 API. Consumers must validate it before interpreting other fields and reject or explicitly report missing/unsupported versions. Update a single row as evidence arrives; finalize operational metrics only from terminal rows. Reference source evidence and enrollment metadata rather than copying entire jobs or manifests.
 
-| Field | JSON type / presence | Meaning and allowed values | Source and population time | Default / constraints |
-| --- | --- | --- | --- | --- |
-| `id` | string, required, non-null | Run identity; API job ID for operational, stable projected UUID for evaluation (§3). | API at creation; reporting index at assignment/import. | None; valid UUID, immutable, globally unique. |
-| `dataset_split` | string, required, non-null | `operational`, `dev`, or `benchmark`. | API/logger or evaluation manifest at enrollment. | None; immutable; never infer from a filename. |
-| `cohort_id` | string, required, non-null | Opaque ID of the population/condition manifest (§13). | Reporting enrollment or authorized import. | None; nonempty and resolvable to one split and compatible protocol/condition. |
-| `vulnerability_class` | string or null, required | `sql_injection`, `xss`, `command_injection`, `buffer_overflow`, or null if unclassified. | Operational target finding mapping or assigned P1 class at enrollment/selection. | null until known; one class per run, valid P1 class required for evaluation assignments. |
-| `status` | string, required for operational, absent for evaluation, non-null if present | Canonical Sprint 4 job status (§11). Offline evaluation has no job lifecycle. | API snapshot, updated whenever the job transitions. | `scanning` at conforming job creation; do not invent a job status for an offline case. |
-| `attempts` | array of attempt objects, optional, non-null if present | Complete, ordered, six-key [job attempt history](job.md#4-attempt-log-schema); each element includes its nested `validation_result`. | P2 invocation and validation writes; authorized importer only when original attempt evidence can be faithfully projected. | Omit if absent/ambiguous/partial; `[]` only for verified zero invocations to date. Contiguous numbering from 1. |
-| `evaluated_attempt_number` | integer or null, required | The one-based invocation whose output is scored (§12); null if none or not verifiably numbered. | P2 terminal candidate selection or evaluator native case evidence. | null; if `attempts` is present and this is non-null, it must name an entry in it. |
-| `duration_seconds` | number or null, required | End-to-end elapsed time under §8, successful or not. | Remediation orchestrator/evaluator at final automated decision. | null; finite, nonnegative JSON number, no legacy placeholder or incompatible timing. |
-| `ended_at` | string or null, required | UTC instant of the terminal decision or actual per-case completion. | Orchestrator at terminal transition or authoritative evaluator completion event. | null; ISO 8601 UTC (`Z` or `+00:00`, optional fractions); null while active or if not recorded; no batch/start-time substitution. |
-| `valid_output` | boolean or null, required | P1 valid output: true accepted, false known output/model failure, null unavailable/unassessed. | P1 or equivalent P2/P3 evidence adapter after output validation. | null; true requires P1 target and application evidence. |
-| `functional_test_pass` | boolean or null, required | True passed, false established test failure (including P1-defined candidate timeout), null unverified. | P3 / P1 functional checker when evidence is available. | null; never derive from log text or from empty output. |
-| `attack_blocked` | boolean or null, required | True verified blocked, false required check failed (including P1-defined candidate timeout), null unverified. | P3 / P1 attack checker when evidence is available. | null; true requires trusted verification against the original attack. |
-| `scanner_execution` | boolean or null, required | True all configured candidate scans completed successfully, false observed execution failure/incomplete execution, null skipped/unavailable without a definitive execution outcome. | P3 scanner or P1 scanner evidence on candidate completion. | null; target findings do not make a successful execution false. |
-| `scanner_cleared` | boolean or null, required | True original target-rule pairs cleared, false at least one persisted, null not evaluable. | P3 or P1, after baseline/post-patch comparison. | null; non-null requires `scanner_execution: true` and a nonempty trusted original target pair set. |
-| `regression` | boolean or null, required | Confirmed, evaluated with none, or unavailable/incomplete/not applicable (§6). | Regression evidence owner after matched comparisons. | null; never turn an untested case into false. |
-| `pr_link` | string or null, required | Link to a PR actually associated with this run. | Future authorized integration after a PR URL is known; no producer required now. | null; if present, absolute HTTP(S) PR URL without credentials; no placeholder. |
+All fields are required unless noted. Nullable fields start at null until known; null is not false. Booleans must be JSON booleans, not numbers or strings. `attempt_count`, `retries`, `attempts_to_fix` and the non-null boolean `is_fix` are derived, not serialized.
 
-**Nested attempt fields** (P2/P3 or faithful evaluator import; all keys required when object exists):
-
-| Field | Type / allowed values | Default and population constraints |
+| Field | Type and constraints | Producer and timing |
 | --- | --- | --- |
-| `attempt_number` | integer ≥ 1 | None; allocate once in sequence at invocation. |
-| `timestamp` | UTC ISO 8601 string | None; invocation start, stable across updates, same formatting as `ended_at`. |
-| `raw_model_answer` | string or null | null until a reply; retain empty/malformed text if received, subject to redaction. |
-| `corrected_function` | string or null | null until extraction succeeds; complete replacement function when present. |
-| `diff` | string or null | null until a candidate exists; nonempty unified diff against the original. |
-| `validation_result` | object or null | null until a trustworthy P3 result exists; exactly the six keys in §12 when populated. |
+| `schema_version` | Positive integer, non-null; current value `1`. | Results producer at creation. |
+| `id` | Non-null UUID string; stable and globally unique. | API at job creation; reporting index at evaluation assignment/import (Appendix A). |
+| `dataset_split` | Non-null string: `operational`, `dev`, `benchmark`; immutable. | Logger/evaluation manifest at enrollment. |
+| `cohort_id` | String or null; resolvable compatibility ID (§5). | Evaluation runner/manifest before execution; operational logger at effective config resolution. |
+| `model_tag` | Nonempty string or null; identifier used for generation, not an inferred display label. | Logger from `generate()` invocation evidence, or evaluator from native generation provenance (§5). |
+| `api` | String or null: `ollama` or `openai`; Modal’s OpenAI-compatible transport is `openai`. Null for offline generation with no such API. | Same invocation evidence as `model_tag` (§5). |
+| `model_config_hash` | String or null; 64 lowercase hex digits (SHA-256). | Logger/evaluation producer from the effective non-secret invocation configuration (§5). |
+| `vulnerability_class` | String or null: `sql_injection`, `xss`, `command_injection`, `buffer_overflow`; non-null on evaluation assignments. | Target selection or assigned P1 class. |
+| `status` | Non-null canonical job status for operational; absent for evaluation. | API snapshot; `scanning` at conforming job creation, updated on transition (Appendix A). |
+| `attempts` | Optional, non-null array when present; complete, ordered, unchanged six-key attempt objects. `[]` only for verified zero invocations; omit if partial or unknown. | P2 at invocation and validation writes, or faithful evaluation import. |
+| `evaluated_attempt_number` | Positive integer or null; must identify an entry if `attempts` is present. | Orchestrator or evaluator when the scored attempt is known (Appendix B). |
+| `duration_seconds` | Finite nonnegative JSON number or null; §2 boundary, including for failed runs. | Orchestrator/evaluator at the final decision. |
+| `ended_at` | ISO 8601 UTC string or null; `Z` or `+00:00` with optional fractions; no start/batch-time substitution. | Orchestrator at terminal transition or authoritative per-case completion event. |
+| `valid_output` | Boolean or null; P1-valid output, known invalid output/model failure, or unavailable. | P1 or equivalent P2/P3 evidence adapter after checking the candidate. |
+| `functional_test_pass`, `attack_blocked` | Each boolean or null; pass, established check failure (including P1-defined candidate timeout), or unverified. | P1/P3 checker evidence when available (Appendix B). |
+| `scanner_execution` | Boolean or null; all required candidate scans completed, observed execution failure/incompletion, or skipped/unverified. | P1/P3 scanner when execution evidence is available. |
+| `scanner_cleared` | Boolean or null; target rules cleared, a target rule persisted, or not evaluable. Non-null requires verified scan completion and a nonempty trusted original target pair set. | P1/P3 after comparing original and candidate findings. |
+| `regression` | Boolean or null per §2. | Regression evidence producer after matched before/after checks. |
+| `pr_link` | String or null; real associated absolute HTTP(S) PR URL, no credentials or placeholder. | Future authorized integration once a PR URL is known. |
 
-**Derived fields (not serialized):** `attempt_count` and `retries` are nonnegative integers or null (§7); `is_fix` is a non-null Boolean computed by §4. It is not a completeness signal. `attempts_to_fix` is a positive integer or null (§7).
+## 5. Model identity and cohort ownership
 
-## 11. Job status compatibility
+**Capture, do not reconstruct.** [`generate()`](../patcher/generate.py) resolves the explicit config path, else `MODEL_CONFIG`, else `configs/model.yaml`; the explicit base URL, else `MODEL_BASE_URL`, else the Ollama default. Its transport log already records strings `model_tag` and `api` and effective `generation_parameters`. Modal base and adapter deployments can both use `openai`; API and tag alone are not enough to identify the configuration. The [model configuration guide](model.md) describes both transports. The logger must bind the resolved configuration at the actual invocation boundary (including failed calls), outside the six-key job attempt, using `(id, attempt_number)`. For evaluation, use native generation and locked manifest provenance, including original generation evidence for replay. Do not read current environment variables or trust `run_patch()`’s early config read to attribute an old attempt. If no invocation occurred (including configuration-load failure), all three run-level model fields stay null; a known assigned cohort is not proof of invocation.
 
-The only allowed job statuses are `scanning`, `patching`, `validating`, `accepted`, and `needs_human`. The first three are active; the last two are terminal. The job's separate `decision` is null while active and matches terminal status when present in the source job. No new job states or independent dashboard lifecycle. Dataset-level publication/completeness and native evaluation execution statuses are metadata, not job statuses.
+**Fingerprint.** Hash the UTF-8 bytes of the allowlisted effective configuration using SHA-256 and [RFC 8785 JSON Canonicalization Scheme](https://www.rfc-editor.org/rfc/rfc8785.html); encode digests as lowercase hex. The version-1 object contains `model_tag`, `api`, `endpoint`, `base_revision`, `checkpoint_identity`, `adapter_identity`, `generation_parameters` and `timeout_seconds`. Use typed, resolved settings (including temperature and effective generation options); the last value is the effective inference timeout or null if not applicable.
 
-At base revision `de33f0d`, [API projection](../api/main.py) still allows legacy `uploaded`, `clean`, and `rejected`. It creates legacy admission snapshots (with absent workflow keys projected as null), emits `clean` for a zero-finding scan, leaves a scan exception in `scanning`, and can reach `validating` with a candidate but does not dispatch P3 or implement the canonical acceptance/retry path. It can end patching errors in `needs_human`. The Sprint 4 comparison table describes an earlier revision; the discrepancies above are from the inspected checkout. `clean` is **not** canonical; a verified zero-finding completion should be `accepted` without a patch. Do not coerce legacy records into conforming results. P2/P7 must approve a migration or keep affected records out of canonical reporting with a visible legacy/incomplete count.
+For HTTP use the resolved `scheme://host[:port][/path]` base URL with no trailing slash, lowercased scheme/host and omitted default port, only if the retained components are approved non-secret. Use a verified non-secret deployment ID instead if the route cannot be represented safely. For offline execution use the verified evaluator runtime/profile ID as `endpoint` and `api: null`. Use trusted serving/artifact metadata for model revisions and checkpoint/adapter IDs or digests, not inferred names; use `adapter_identity: "none"` only for a known base model. Use null for unavailable or inapplicable revision/checkpoint/adapter details; if missing material information prevents distinguishing configurations (e.g. a route could silently switch adapters), the **hash is null** and the row is not a comparable model identity.
 
-## 12. Validation result mapping
+Never hash raw config files, a raw environment/URL, request bodies, credentials, API keys, auth headers, tokens, signed URL parts, query strings, fragments, prompts or user data. If an excluded value controls routing, require a verified non-secret deployment identifier to distinguish it; never hash or derive that identifier from the secret. Use a non-null hash only when the retained evidence can discriminate relevant configurations.
 
-Use the terminal decision's attempt (accepted candidate on operational acceptance, otherwise the last actual invocation belonging to the decision, including a generation failure). Evaluation uses the assigned invocation scored by P1. Do not combine a valid output from one retry with test/scanner evidence from another, or choose the best historical attempt after seeing its score. A pre-invocation failure without any invocation has no evaluated attempt. For offline sources an authoritative case outcome can be known even when a faithful normalized attempt record/number cannot be reconstructed; retain the original case evidence and leave the projected attempt fields unavailable.
+**Mixed or unverified identity.** Retain the source attribution evidence. If actual attempts use different model identities, set all three run-level model fields and the comparable `cohort_id` to null, preserve any original assignment reference out of band, and exclude and flag the run in single-model comparisons. With incomplete evidence, preserve only independently verified fields; if comparability cannot be established, flag the row and do not publish it as single-model evidence. A failed call can still have a known routing identity; contradictory evidence about the model that served it must not be reported as a verified identity.
 
-The P3 body at `attempts[].validation_result` is null until a trustworthy result is attached. For a non-null object **all six keys are required**, with no added fields:
+**Cohort ID.** The manifest/source index stores the cohort compatibility descriptor. For both producers below, hash the descriptor with the same canonical serialization as above. Its keys are `dataset_split`, `execution_environment`, `model_config_hash`, `prompt_version` (include format mode in the protocol where relevant), `validation_protocol_version`, `retry_policy_version`, and `timing_policy_version`. Use stable, versioned non-secret identifiers; do not substitute placeholders for unknown required dimensions.
 
-| Key | Type and constraints | P3 source / population |
-| --- | --- | --- |
-| `ok` | boolean; true only when all required checks ran and passed | Stage verdicts at completion. No default. |
-| `failed_step` | string or null; null iff `ok` is true; otherwise `git_apply`, `functional`, `attack`, or `scanner` per Sprint 4's stage proposal | First failed/unverified required stage in order. No default. |
-| `apply_log` | non-null string | Application output; `""` if absent. |
-| `test_output` | non-null string | Functional runner output; `""` if absent. |
-| `scanner_findings` | non-null array of [finding objects](findings.md) | All returned candidate findings; `[]` if absent or none returned. |
-| `exploit_output` | non-null string | Attack runner output; `""` if absent. |
+- **DEV/benchmark:** the runner or cohort manifest assigns `eval-v1:<digest>` **before execution**, adding `dataset_identity` (pinned dataset/assignment revision) and `evaluation_execution_id` (batch/manifest or reservation ID) to the descriptor. One cohort per assigned condition. The results producer copies that ID into every row, including cases that never invoke the model. Native `run_id` and freeze manifests are provenance, not per-case/cohort aliases. For legacy imports, derive this ID only from sufficient authoritative pre-execution provenance; otherwise retain the source report and mark projection attribution unavailable. Never open sealed data to recover an ID.
+- **Operational:** the logging/results producer assigns `ops-v1:<digest>` when effective configuration and other required dimensions are known. The descriptor excludes job IDs, timestamps and upload identity. Persist the assignment and reconcile actual invocations to it at finalization. Compatible uploads share the same ID; model, prompt or validation-policy changes change it. A pre-call failure after a proven assignment can retain that cohort with null model fields. Without resolved assignment data (for example, an early config-load failure), store `cohort_id: null` and the reason for audit, never a guessed or per-upload cohort.
 
-| Projection | Trustworthy evidence / gap |
-| --- | --- |
-| `valid_output` | Use P1's result (including its strict function-to-diff path), or an equivalent verified P2/P3 check on the same candidate. A response, parsed function, stored diff, P2 `candidate_ready`, or P3 success alone does not prove P1's constraints. Confirmed generation/format rejection is false; missing evidence or pre-invocation failure on an operational job is null. |
-| `functional_test_pass`, `attack_blocked` | Prefer structured checker verdicts. If the producer demonstrably implements Sprint 4's required ordered stages, `ok: true` proves these required checks passed, and a stage preceding a later `failed_step` passed (e.g., a first failure at `scanner` proves both). The named failing stage otherwise conflates definitive failure and unavailable/skipped/error; do not turn that alone into false. Later or unverified outcomes stay null without explicit evidence. |
-| `scanner_execution`, `scanner_cleared` | Use structured completion and original-vs-candidate target `(cwe, rule_id)` comparison, ignoring line movement. A conforming `ok: true` certifies both, not a globally empty findings set. A first failure at `scanner` is not proof that scanning completed or findings remained. An empty findings array alone proves neither. |
-| `regression` | Use separate before/after evidence for the same evaluated candidate. Neither `attack_blocked` nor P3's `exploit_output` is a newly introduced regression result. A functional stage verdict alone does not compare the original. |
+Consumers must split or reject incompatible, mixed or unidentified configurations. Keep eligible failures in reconciled assigned denominators; do not prune official P1 populations when historical projection metadata is missing.
 
-**Smallest compatible extension proposed:** persist explicit verdicts and evidence references outside the six-key attempt and six-key P3 objects, keyed by `(id, attempt_number)`; project the fields in §10. Reuse native P1 structured checks when trustworthy; keep skip/timeout/unsupported/unavailable diagnostics in source evidence, not free-text parsing. Add baseline comparison evidence for regression and invocation/timing events where missing. No job JSON changes are needed for this proposal. P2/P3 and the logging/evaluation owners must agree on evidence availability, stage semantics, provenance and where this metadata lives.
+## 6. Example run
 
-## 13. Aggregation and denominator rules
-
-Select one `dataset_split` and one comparable `cohort_id` per aggregate. The cohort manifest/source index identifies the protocol and data/assignment set (or operational enrollment policy), model/checkpoint, prompt/format mode, retry policy, validation environment and timing policy when known. Do not pool strict with lenient, distinct model conditions, live with replay timings, or DEV, benchmark and operational rows. Synthetic examples are never ingested. Compute overall by pooling rows; compute per class with the same formulas, including Unclassified operational rows in the overall figure. Do not use a macro average of class percentages as the overall rate.
-
-- **Operational denominator (proposed):** include all terminal canonical runs with positive remediation eligibility anchored in the original target/enrollment evidence, including `needs_human`, failures before a model invocation, and missing outcome evidence. Exclude rejected admissions, verified no-findings uploads and active runs. If a scan failed and eligibility cannot be established, surface it as eligibility unknown, not as clean. Separate legacy/in-progress/unreconciled runs from finalized metrics and show the coverage and reason. If a known eligible terminal identity has missing outcomes, retain it with null outcomes; if terminal identity or cohort reconciliation is missing, mark the aggregate incomplete rather than silently lowering its population.
-- **DEV and benchmark denominator (P1):** all assigned cases per condition, including format failures, inference errors, unsupported/skipped checks and assignments never reaching generation. Use the manifest/assignment ledger to reconcile missing rows; do not substitute an “evaluable tests” denominator for Fix Rate. Distinguish terminal model failure from missing assignments and infrastructure failure: retain counts/coverage for the latter and suppress publishable evaluation rates when the cohort is incomplete, as P1 does. Do not publish finalized dashboard figures from a partial evaluation batch. Preserve historical report modes and evidence semantics; a replay is not a new live generation trial.
-- **Reporting periods (proposed):** operational dashboard filters on completion UTC in a half-open interval `[start, end)`. Report terminal rows missing completion time separately; do not guess from `created_at` or attempt start, and label period coverage incomplete. Evaluate DEV/benchmark as whole assignment cohorts; date selection, if exposed, selects whole cohorts from recorded evaluation metadata and must not slice cases out of the official denominator.
-- **Deduplication:** use the canonical UUID and the source identity index (§3). Repeated snapshots update their one row. Identical terminal re-imports are idempotent; quarantine conflicting payloads for the same identity (or two IDs for one source identity) and report incomplete coverage rather than taking either silently. Preserve immutable terminal job evidence; auditable enrichment of the reporting projection must be versioned and cannot create another run.
-- **Contribution:** one eligible row adds one to Fix Rate's denominator and at most one fix; it adds at most one confirmed regression and one evaluable row. It adds its additional invocation count when known, and only a confirmed fix adds a duration to Time per Fix. Missing evidence rules in §§5–8 apply at every grouping level. Counts, exact numerators/denominators, unknown counts and publishability accompany display values.
-
-## 14. Example JSON record
-
-**Synthetic documentation data; not measured results or benchmark evidence.** This is a successful P1 fix in an operational run sent to human review because an original scanner rule persisted. The first invocation timed out; the second is evaluated. The selected regression checks compared the baseline and candidate and found no new functional failures under the provisional policy.
+**Synthetic documentation data, not operational or benchmark results.** Both calls used the same pinned Ollama base configuration. The first returned an empty reply (not a timeout; `generate()` defaults to 300 seconds). The second received genuine functional and baseline checks in this synthetic fixture. Scanner clearance blocked acceptance; P3 stopped before attack, so its `exploit_output` is empty. For this example only, a separate authorized evaluator supplied trustworthy attack evidence for the exact same candidate. This is not a capability of ordinary uploads.
 
 ```json
 {
+  "schema_version": 1,
   "id": "eb42f5eb-b9e7-4bd2-9479-1388a9e799de",
   "dataset_split": "operational",
-  "cohort_id": "synthetic-ops-01",
+  "cohort_id": "ops-v1:e14116f835919047d2350f33f6bb41beb0a2dd68b6ba652cbcb29d7d1ea303ca",
+  "model_tag": "qwen2.5-coder:7b",
+  "api": "ollama",
+  "model_config_hash": "96cb6d538fa1ad2efd3024bf08d89e7d2de1964138493128c7ee8d9e1c21e2c4",
   "vulnerability_class": "xss",
   "status": "needs_human",
   "attempts": [
     {
       "attempt_number": 1,
       "timestamp": "2026-11-23T20:00:01Z",
-      "raw_model_answer": null,
+      "raw_model_answer": "",
       "corrected_function": null,
       "diff": null,
       "validation_result": null
@@ -238,7 +173,7 @@ Select one `dataset_split` and one comparable `cohort_id` per aggregate. The coh
             "owasp": "A03:2021-Injection"
           }
         ],
-        "exploit_output": "Required check verified the original attack was blocked."
+        "exploit_output": ""
       }
     }
   ],
@@ -255,53 +190,9 @@ Select one `dataset_split` and one comparable `cohort_id` per aggregate. The coh
 }
 ```
 
-The original finding with the same CWE/rule pair is retained in the source job, not duplicated here. Derived: two attempts, one retry, two attempts to fix, `is_fix: true`. The matched scanner rule prevents operational acceptance, not P1 success.
+Derived: **2 attempts, 1 retry, 2 attempts to fix, `is_fix: true`**. A fixture preserving the original target-rule pair and matched before/after tests backs the scanner and regression outcomes; this evidence is not duplicated in the projection.
 
-## 15. Example metric calculations
-
-**Synthetic aggregate, not measured project results.** All 100 eligible rows have complete attempt histories; all 84 fixes have compatible timing.
-
-| Input | Value |
-| --- | ---: |
-| Eligible remediation runs | 100 |
-| Successful fixes | 84 |
-| Confirmed regression runs | 5 |
-| Regression-evaluable runs | 100 |
-| Total retries | 32 |
-| Total duration of successful fixes | 1260 seconds |
-
-| Metric | Calculation |
-| --- | --- |
-| Fix Rate | 84 / 100 × 100 = **84%** |
-| Regressions | **5** confirmed; 5 / 100 × 100 = **5%** supporting rate |
-| Retries | 32 / 100 = **0.32** additional invocations/run |
-| Time per Fix | 1260 / 84 = **15 seconds** |
-
-## 16. Logging integration requirements
-
-- Correlate source identity, selected target, invocation, candidate, checks and terminal decision. Write invocation evidence at the call boundary, attach check results only to the dispatched attempt, and publish the terminal snapshot and evidence references together. Preserve partial source history for diagnostics; do not pass it off as a complete attempt array.
-- Keep the original P2/P3 evidence and immutable cohort/assignment metadata available for audit. Record explicit skip, timeout, inapplicable and unavailable reasons (and cohort reconciliation failures) out of band. Do not reconstruct verdicts by parsing logs, assuming no error, or counting polling snapshots.
-- Apply Sprint 4 redaction and artifact access controls to attempt history and evidence. Default dashboards and exports must not expose raw replies, source, fixtures, diagnostic secrets, or sealed evidence to unauthorized readers. This contract does not create a storage subsystem.
-
-## 17. Dashboard integration requirements
-
-Consume the versioned projection, not raw generation logs or status as a substitute for outcomes. Show exactly the four primary metrics in §§5–8; label the regression rate and total retries as supporting details if displayed. Show the cohort, reporting period, counts/denominators and evidence coverage. Distinguish N/A, incomplete and zero (including zero confirmed regressions with no evaluable runs). Use the same pooled calculations for all views. Show operational status and independent evaluation/scanner outcomes as separate fields, and show no PR link when null. Do not treat a green status badge as a fix count.
-
-## 18. Benchmark reporting requirements
-
-Read only authorized, emitted evaluation artifacts. The [selected-only protocol](../evaluation/README.md) and [reporting interface](../evaluation/scripts/evaluate_benchmark.py) use one assigned row per case, no retries, all-case/scoped summaries, case JSON/CSV, and a separate publication gate. Preserve P1's five evaluation metrics in native reports; Sprint 5's four dashboard metrics do not replace them. In particular, report scanner clearance separately and keep the official all-assigned Fix Rate rather than the supplementary applicable or macro rate. Preserve run/manifest identity, model/configuration, check coverage and publication gate; no benchmark case discovery or scoring on dashboard import.
-
-Project native `vulnerability_class`, the explicit P1 evidence fields and original assigned case identity. Honor P1 state distinctions and keep the underlying native values/artifacts (including infrastructure errors). Validate Fix Rate parity against the source report when publishable. A no-retry policy does not itself prove invocation history; only report exact retry metrics under §7 when histories are known. If before/after regression evidence or comparable durations are missing, report the corresponding coverage and N/A as defined above. Do not relax frozen policy, rerun a final cohort, or alter a benchmark score to fill a dashboard gap.
-
-## 19. Compatibility constraints
-
-- No changes to the Sprint 4 response, attempt/P3 field shapes, status vocabulary, APIs, prompts, training, validation runners, or benchmark freeze/reporting behavior in this task.
-- Only the internal reporting projection and out-of-band evidence are proposed. Consumers must reject unknown projection versions rather than guess field meanings. Any future change to metric definitions, cohort policy or field semantics needs a new reviewed contract version with comparability/migration notes.
-- Do not promote partial P3 integration or incomplete historical reports to full Sprint 5 coverage. Establish producer conformance and validate null, zero and known-false independently before enabling metrics.
-
-## 20. Contract freeze and owner sign-off
-
-No named Sprint 5 assignees were found in the inspected repository documentation or the scoped issue search. Sprint 4 identifies P2 (producer), P3 (validation) and P7 (integration/UI) by module; these are review dependencies, not evidence of named Sprint 5 owners or approvals.
+## 7. Freeze and owner sign-off
 
 | Owner | Responsibility | Approval |
 | --- | --- | --- |
@@ -309,16 +200,57 @@ No named Sprint 5 assignees were found in the inspected repository documentation
 | Dashboard owner | Consumes records and calculates metrics | Pending |
 | Benchmark owner | Reuses evaluation definitions and reporting | Pending |
 
-Decisions requiring recorded approval:
+Before freeze, obtain agreement on:
+- Operational “Not measurable yet” presentation, real P3 upload checks, regression tracking scope (including new security findings), and the proposed Acceptance Rate.
+- Invocation boundary, retry history migration, run/target granularity and classification, eligibility and missing-evidence treatment.
+- Schema version and producer ownership, fingerprint inputs and attribution, cohort grouping and legacy migration; structured outcome and baseline evidence from P2/P3.
+- Mean and median presentation, existing timing boundary, persistence split and incompatible historical timings.
 
-| Decision | Review needed |
-| --- | --- |
-| Regression definition, security-finding scope, count as primary and coverage for false | Obtain the Sprint 5 regression task and confirm the provisional policy with its owner and dashboard owner. DEV evidence does not establish the full Sprint 5 definition. |
-| Retry counting, call boundary and migration of pre-call attempt rows | Logging/P2 and benchmark owner. Confirm that failed actual calls count and non-invocations do not. |
-| Timing boundaries and legacy treatment | Logging, dashboard and benchmark owners. Confirm monotonic boundary, persistence split, and handling of incompatible timing. |
-| Run granularity, class mapping and re-execution identity | Logging/P2, P7 and benchmark owner. Confirm single target per job and per-condition case identity. |
-| Eligibility and missing records | All three sign-off owners. Confirm operational denominator and coverage rules; preserve P1 all-assigned denominators and publication gates. |
-| Missing validation evidence and schema extensions | P2/P3 and all sign-off owners. Agree on structured check, invocation, regression and attribution metadata and where it is retained. |
-| Status and historical compatibility | P2/P7 and dashboard owner. Confirm legacy migration/exclusion and validate terminal evidence before trusting operational data. |
+P2, P3 and P7 are Sprint 4 integration dependencies. Record explicit owner approvals on the reviewed revision and request P6 re-review; an approval on a prior revision is not approval of these changes. Freeze and merge are separate.
 
-Record explicit approvals against the reviewed revision in the PR before marking the contract frozen. Merge is separate and remains pending until verified. Neither documentation, CI, nor a local commit constitutes owner agreement or merge.
+## Appendix A. Run identity and job mapping
+
+- **Operational:** retain the admitted job UUID for the execution and every retry. Polls, duplicate worker deliveries and human review do not create another run. Terminal job history is final; a separately requested execution requires a new job and UUID. Select and persist one target: [the API](../api/main.py) chooses the first finding with a prompt example, falling back to the first finding. Classify once from the selected target CWE using the [findings mapping](findings.md), or report Unclassified for unmapped variants pending approval. Do not count one run across classes or claim all upload findings were repaired. Multi-target orchestration requires an explicit granularity decision.
+- **Evaluation:** use one persistent reporting UUID per (split, upstream execution/batch or immutable reservation identity, condition, case ID), not P1's batch `run_id` or case ID alone. Re-imports reuse that UUID. Project the assigned `vulnerability_class`.
+- **Status:** only `scanning`, `patching`, `validating`, `accepted`, and `needs_human`. The last two are terminal; the separate wire `decision` is null while active and matches terminal status at the decision. Preserve the nine-key job response; the dashboard has no independent job lifecycle. Evaluation execution state and publication state are not job statuses.
+- **Migration:** legacy `uploaded`, `clean` and `rejected`, missing workflow keys, and exceptions left in `scanning` are not conforming terminal results. Canonical no-findings completion is `accepted` without a diff. An opt-in `VALIDATE_PATCHES=1` job can reach an apparent acceptance via stubs, not verified remediation; validation wiring does not implement the retry loop. Require P2/P7 migration approval rather than coercing legacy rows into canonical outcomes, and show coverage.
+- **Attempt objects:** preserve the [six-key job shape](job.md#4-attempt-log-schema) exactly: `attempt_number` (contiguous integer from 1), `timestamp` (stable ISO 8601 UTC invocation start, optional fractional seconds; `Z` or `+00:00`), `raw_model_answer`, `corrected_function`, and `diff` (strings or null), and `validation_result` (object or null). Null means no response/extraction/candidate/result as applicable; preserve empty/malformed replies subject to redaction. A populated function is complete and a populated diff is nonempty and relative to the original.
+
+## Appendix B. P3 validation mapping
+
+Score the terminal decision's candidate (or the last actual invocation belonging to an unsuccessful terminal decision, including generation failure). No invocation means no evaluated attempt. P1 scores the assigned invocation. Never combine evidence across attempts or choose the best prior retry. A trustworthy native result can be known even if history or numbering cannot be reconstructed; preserve native evidence and leave unverified attempt fields unavailable.
+
+Keep `attempts[].validation_result` null until a trustworthy result is attached. When present, all six keys are required, with no extras. Use [the current Sprint 4 stage order](job.md#5-validation-result-schema): `git_apply → functional → scanner → attack`.
+
+| Key | Type and constraints | P3 source / population |
+| --- | --- | --- |
+| `ok` | boolean; true only when all required checks ran and passed | Stage verdicts at completion. No default. |
+| `failed_step` | string or null; null iff `ok` is true; otherwise `git_apply`, `functional`, `attack`, or `scanner` per Sprint 4's stage proposal | First failed/unverified required stage in order. No default. |
+| `apply_log` | non-null string | Application output; `""` if absent. |
+| `test_output` | non-null string | Functional runner output; `""` if absent. |
+| `scanner_findings` | non-null array of [finding objects](findings.md) | All returned candidate findings; `[]` if absent or none returned. |
+| `exploit_output` | non-null string | Attack runner output; `""` if absent. |
+
+- **`valid_output`:** use the native P1 check or equivalent substantive target and application evidence for the exact candidate. A confirmed model/format rejection is false; an operational pre-invocation failure or unavailable validity assessment is null.
+- **`functional_test_pass`, `attack_blocked`:** prefer structured verdicts. Only a producer proven to run real, ordered checks can certify passing stages via `ok: true` or a later first `failed_step`. A real first failure at `scanner` can establish functional pass, but not attack blocking; stages at or after a first failure need independent evidence to produce a definitive verdict. The failing step alone conflates check failure, skip, timeout and unavailable evidence. Never infer a pass from empty text.
+- **Scanner:** verify completion, then compare original and candidate target `(cwe, rule_id)` pairs, ignoring line moves. Keep all findings, including newly reported ones. Empty `scanner_findings` alone proves neither execution nor clearance; a scanner failure can mean unavailable execution rather than persisting findings.
+- **Regression:** use separate matched baseline/candidate evidence. `exploit_output`/attack blocking is not a new-regression flag, and a functional stage verdict alone has no baseline.
+
+The [P3 runner](../validation/runner.py) really applies the patch but currently stubs functional, scanner and attack stages ([P3 interface](validation.md)); stub logs or `ok` cannot establish those verdicts or a regression baseline. The proposed compatible extension stores explicit verdicts and evidence references outside the job/P3 wire bodies by `(id, attempt_number)`; agree on this with P2/P3 and logging/evaluation owners.
+
+## Appendix C. Aggregation and timing compatibility
+
+- Report overall by pooling eligible rows, never averaging class percentages; use the same formulas per class and include Unclassified operational rows in the overall. Never mix splits, incompatible cohort/model conditions, format modes, or live and replay timings. Preserve native publication states and report coverage and exact numerators/denominators. One eligible row adds at most one fix and one confirmed regression; it adds retries only when known and duration only for a confirmed fix.
+- Operational period filters use completion UTC `[start, end)`. Report terminal runs without a completion instant separately and mark coverage incomplete. Evaluation period filters select whole assignment cohorts, never slices of official case denominators.
+- Deduplicate by source identity and UUID. Repeated snapshots update one row; identical re-imports are idempotent. Quarantine conflicting terminal payloads or multiple IDs for one source identity; surface incomplete coverage rather than picking a winner. Version auditable enrichment without rewriting original job evidence or creating another run.
+- Private `created_at`, attempt timestamps, UI polling and generator/CSV `latency_seconds` are not end-to-end timings. [P1's existing duration](../model-compare/run.py) starts before baseline calibration and can include evaluator overhead or use a zero infrastructure placeholder. Preserve native values but project a duration only with verified matching boundaries and provenance. Replay-only timings are not comparable to live execution. If no common monotonic interval is trustworthy, use null rather than a wall-clock difference.
+
+## Appendix D. Integration and compatibility
+
+**Logging.** `run_patch()` appends an attempt before `read_config` and input construction. Private `attempt_records` are not invocation proof; `generation.jsonl` is written after call handling without a canonical attempt ID and can be absent after interruption. Do not join by timestamps alone. Correlate invocation identity, resolved config, exact candidate, target, checks and decision, and publish the terminal snapshot with evidence references. Preserve partial source history and record skip, timeout, inapplicable, unavailable and reconciliation reasons out of band. Maintain Sprint 4 redaction and access controls; never expose raw replies, source, fixtures, secrets or sealed evidence by default.
+
+**Dashboard.** Use the versioned projection, not status or log parsing as metric evidence. Show cohort, period, counts/denominators, outcome and attribution coverage. Distinguish “Not measurable yet,” N/A, incomplete and measured zero. Show job status, evaluation and scanner outcomes independently; hide a null PR link.
+
+**Benchmark.** Import only authorized emitted artifacts from the [selected-only protocol](../evaluation/README.md) and its [reporting interface](../evaluation/scripts/evaluate_benchmark.py). Keep one row per assigned case, no evaluation retries, and preserve locks, model/condition provenance, check states, CSV/JSON and the publication gate. Keep P1's five native metrics (including scanner clearance) and check parity with the official all-assigned Fix Rate, not supplementary applicable or macro rates. A no-retry policy is not invocation evidence. Do not rediscover cases, rerun the evaluation, or change scoring to fill dashboard gaps.
+
+**Compatibility.** No changes to APIs, the Sprint 4 wire shapes, prompts, training, validation or benchmark execution are specified here. Require verified producer conformance before enabling metrics. Changes to projection semantics, cohort policy or field definitions require a reviewed version and migration/comparability notes.
