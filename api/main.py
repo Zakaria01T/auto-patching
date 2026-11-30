@@ -10,7 +10,7 @@ from patcher.model_input.builder import build_model_input
 from patcher.model_input.errors import AmbiguousTarget
 from patcher.patch_service import (EmptyReplyError, MalformedReplyError, ModelTimeoutError,
                                    PatchError, UnchangedFunctionError, generate_patch)
-from patcher.prompts import PROMPT_VERSION, ROOT, driver_from_source
+from patcher.prompts import PROMPT_VERSION, ROOT, driver_from_source, select_example
 from patcher.reinsertion import (FunctionReinsertionError, PatchAssemblyError,
                                  assemble_candidate, source_text)
 from datetime import datetime, timezone
@@ -18,6 +18,7 @@ from pathlib import Path
 
 from fastapi import BackgroundTasks, FastAPI, File, HTTPException, UploadFile
 from scanner import scan
+from validation import check_result, validate
 
 
 app = FastAPI(title="Auto-patching")
@@ -97,10 +98,27 @@ def expected_behavior(target) -> str:
     return FALLBACK_BEHAVIOR
 
 
+def pick_finding(meta: dict) -> dict:
+    """The first finding a prompt can be built for.
+
+    One bug can raise several findings, and the scanner may list one first that has no
+    training example (a C buffer overflow gives CWE-119 on the declaration, then CWE-120
+    on the copy). If none qualifies, return the first so run_patch reports why.
+    """
+    findings = [{**f, "file": meta["filename"]} for f in meta["findings"]]
+    for finding in findings:
+        try:
+            select_example(finding)
+        except ValueError:
+            continue
+        return finding
+    return findings[0]
+
+
 def run_patch(job_id: str, meta: dict) -> None:
-    """Ask the model for a fix for the first finding and store the candidate on the job."""
+    """Ask the model for a fix for one finding and store the candidate on the job."""
     folder = UPLOAD_DIR / job_id
-    finding = {**meta["findings"][0], "file": meta["filename"]}
+    finding = pick_finding(meta)
     attempts = meta.setdefault("attempts", [])
     attempt = {
         "attempt_number": len(attempts) + 1, "raw_model_answer": None, "corrected_function": None,
@@ -142,6 +160,33 @@ def run_patch(job_id: str, meta: dict) -> None:
                 attempts=candidate["attempt_log"])
     write_meta(job_id, meta)
 
+def run_validation(job_id: str, meta: dict) -> None:
+    """Validate the current candidate once and end the job. Opt-in: VALIDATE_PATCHES=1.
+
+    Test wiring, not the retry loop (P2): a failed validation ends in needs_human, it does
+    not go back to patching. Until the functional, scanner and attack steps are real,
+    VALIDATION_STUB decides their outcome (docs/validation.md).
+    """
+    attempt = meta["attempts"][-1]
+    patch = UPLOAD_DIR / job_id / f"patch_attempt_{attempt['attempt_number']}.diff"
+    try:
+        result = validate(job_id, patch, uploads_dir=UPLOAD_DIR)
+        check_result(result)
+    except Exception:
+        logger.exception("validation failed for job %s", job_id)
+        meta.update(status=NEEDS_HUMAN, decision=NEEDS_HUMAN, error="validation_error",
+                    explanation="Validation could not run, so the patch needs a human review.")
+        write_meta(job_id, meta)
+        return
+    attempt["validation_result"] = result
+    if result["ok"]:
+        meta.update(status=ACCEPTED, decision=ACCEPTED)
+    else:
+        meta.update(status=NEEDS_HUMAN, decision=NEEDS_HUMAN,
+                    explanation=f"The patch failed validation at {result['failed_step']}.")
+    write_meta(job_id, meta)
+
+
 def run_scan(job_id: str) -> None:
     """Background task: scan the saved upload and record the result."""
     meta = read_meta(job_id)
@@ -165,6 +210,8 @@ def run_scan(job_id: str) -> None:
     meta["status"] = PATCHING
     write_meta(job_id, meta)
     run_patch(job_id, meta)
+    if meta["status"] == VALIDATING and os.environ.get("VALIDATE_PATCHES") == "1":
+        run_validation(job_id, meta)
 
 
 @app.get("/health")

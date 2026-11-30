@@ -10,6 +10,7 @@ ui/          Streamlit upload and result page
 scanner/     SAST tools and the finding format
 patcher/     Prompt builder and the Ollama call
 sandbox/     Docker image and validation loop
+validation/  Patch validation entry point (stub, see docs/validation.md)
 corpus/dev/  32 development cases for experimentation
 benchmark/   Sealed final evaluation cases (currently empty)
 model-compare/ Shared model evaluation harness and methodology
