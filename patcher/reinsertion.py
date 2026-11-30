@@ -367,11 +367,19 @@ def assemble_candidate(
     *,
     uploads_dir: Path = UPLOAD_DIR,
     source_path: str | None = None,
+    fixes: list[tuple[ModelInput, str]] | None = None,
 ) -> Candidate:
     """Publish a checked P2 candidate and return a snapshot for P3.
 
     The default reads API storage (original + meta.json). A caller with an
     already-staged nested upload can supply its upload-relative source_path.
+
+    fixes: several corrected functions for one candidate, as (target, corrected_function)
+    in the order they are applied. Each target must have been built from the source as
+    it is after the fixes before it (the upload's own source for the first). The diff
+    is still one diff against the original upload. Without fixes, target and
+    result.corrected_function are the one fix. result is then the combined result of
+    all fixes (its corrected_function is what the attempt log holds).
     """
     if not hasattr(os, "O_NOFOLLOW") or not hasattr(os, "O_DIRECTORY"):
         raise PatchAssemblyError("storage", "safe patch publication requires POSIX directory descriptors")
@@ -413,7 +421,8 @@ def assemble_candidate(
                 raise PatchAssemblyError("path", "invalid upload metadata") from None
         else:
             logical = physical = _relative(source_path)
-        if target.file not in {"original", logical.as_posix()}:
+        steps = list(fixes) if fixes else [(target, result.corrected_function)]
+        if any(step.file not in {"original", logical.as_posix()} for step, _ in steps):
             raise FunctionReinsertionError("function reinsertion failed: finding does not identify this source")
         original = _read_upload(folder, physical)
         sha = hashlib.sha256(original).digest()
@@ -431,7 +440,9 @@ def assemble_candidate(
                 existing = set(re.findall(r"(?m)^[ \t]*#[ \t]*include[ \t]+(<[A-Za-z0-9_]+\.h>)[ \t]*\r?$", source))
                 if target.language != "c" or not set(result.includes) <= existing:
                     raise FunctionReinsertionError("candidate requires header edits outside the function")
-            preview = reinsert_function(source, target, result.corrected_function)
+            preview = source
+            for step, code in steps:
+                preview = reinsert_function(preview, step, code)
             encoded = preview.encode("utf-8")
             diff = generate_unified_diff(original, encoded, logical.as_posix())
             check_patch(original, encoded, logical.as_posix(), diff)

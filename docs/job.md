@@ -71,6 +71,8 @@ P3 returns one completed result with exactly six required keys. The job represen
 3. `scanner` — all configured scanners for the language complete successfully. Compare the original and post-patch sets of `(cwe, rule_id)` pairs for the target CWE. The original set must contain at least one pair, and the two sets must have an empty intersection. A matching pair still blocks clearance after a line move. Return **all** post-patch findings in `scanner_findings`, including those outside the target CWE or from a new rule. Those other findings do not fail this stage on their own. [Harness comparison](../model-compare/run.py)
 4. `attack` — the required regression check runs and verifies the patch blocks the previously demonstrated behavior. It runs after the static scanner, so a finding that persists is caught without executing the candidate.
 
+   **Sprint decision (needs P2, P3 and P7 sign-off):** the attack stage is not built and is not one of the required checks P2 hands to P3 (`git_apply`, `functional`, `scanner`). A job is accepted without it, with `exploit_output` empty. If a caller does require it, it fails as an unavailable check.
+
 A failed, skipped, unavailable, timed-out or indeterminate required check yields `ok: false` and the affected stage. P3 may stop at the first failure. Preserve output already available. Use an empty string for absent text and `[]` for absent scanner output. These empty values alone say nothing about success. Record a safe diagnostic in the affected text field where possible. For a scanner execution error, keep only real findings in the array and convey available diagnostic detail in the job explanation through the orchestration context. The section 5 object has no extra diagnostic key.
 
 ## 6. P2/P3 module boundary

@@ -577,6 +577,25 @@ def show_result(data: dict) -> None:
     )
 
 
+def draw_download(job) -> None:
+    """Download button for the patched file of an accepted job (fetched once per job)."""
+    cache = st.session_state.setdefault("fixed_files", {})
+    job_id = job["id"]
+    if job_id not in cache:
+        try:
+            cache[job_id] = jv.fetch_fixed_file(job_id, API_URL, timeout=REQUEST_TIMEOUT_S)
+        except jv.JobError as exc:
+            st.caption(f"The fixed file is not available: {exc}")
+            return
+    st.download_button(
+        "Download fixed file",
+        data=cache[job_id],
+        file_name=jv.fixed_file_name(job),
+        mime="application/octet-stream",
+        key=f"download_fixed_{job_id}",
+    )
+
+
 def draw_results(slot, job, error=None) -> None:
     """Draw one job snapshot (and/or an error) into the results placeholder."""
     with slot.container():
@@ -586,12 +605,15 @@ def draw_results(slot, job, error=None) -> None:
             if view["banner"]:
                 st.markdown(jv.banner_html(*view["banner"]), unsafe_allow_html=True)
             if view["findings"]:
-                st.markdown('<div class="job-h">Original finding</div>', unsafe_allow_html=True)
+                st.markdown('<div class="job-h">Original findings</div>', unsafe_allow_html=True)
                 if view["multiple_findings"] and view["repair"]:
-                    st.caption("The repair below addresses the first finding.")
+                    st.caption("The repair below covers every finding in the vulnerable function(s). "
+                               "A finding the model cannot fix automatically is named in the explanation.")
                 st.dataframe(view["findings"], hide_index=True, use_container_width=True)
             if view["repair"]:
                 st.markdown(jv.repair_html(view), unsafe_allow_html=True)
+                if job["status"] == "accepted" and job["id"]:
+                    draw_download(job)
         if error:
             st.markdown(jv.banner_html("error", error), unsafe_allow_html=True)
 

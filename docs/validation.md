@@ -2,17 +2,25 @@
 
 `validation/runner.py` checks one candidate patch and returns the validation
 result defined in [docs/job.md section 5](job.md#5-validation-result-schema).
-Step 1, `git_apply`, runs for real, for a single uploaded file and for a
-repository. The other steps are still a **stub**, so P2 can wire the retry loop
-before they exist. The per-case tables at the end are a draft for P4 to
-confirm.
+Every required step really runs, with no stub and no switch to turn it off:
+
+1. `git_apply`: the patch applies to a copy of the upload.
+2. `functional`: the patched file still behaves like the original, for **any**
+   uploaded file ([Step 2](#step-2-functional-any-uploaded-file)).
+3. `scanner`: the original finding is gone.
+
+The attack (exploit) step is not built: the team decided to skip it, so it is
+not required. A required step that cannot run fails with a message, never
+passes. The per-case tables at the end are a draft for P4 to confirm.
 
 ## Call
 
 ```python
-from validation import check_result, validate
+from validation import check_result, validate, validate_detailed
 
-result = validate(job_id, patch_path, uploads_dir=UPLOAD_DIR)
+result = validate(job_id, patch_path, uploads_dir=UPLOAD_DIR, target_cwe="CWE-120")
+result, details = validate_detailed(job_id, patch_path, target_cwe="CWE-120")   # plus details, below
+result = validate(job_id, patch_path, required=("git_apply",))                  # apply check only
 ```
 
 | Argument | Type | Value |
@@ -20,6 +28,24 @@ result = validate(job_id, patch_path, uploads_dir=UPLOAD_DIR)
 | `job_id` | string | The job's canonical UUID. |
 | `patch_path` | string or `Path` | The candidate diff P2 published: `<uploads_dir>/<job_id>/patch_attempt_<n>.diff`. |
 | `uploads_dir` | `Path` | Optional. Defaults to `data/uploads`. Pass the API's `UPLOAD_DIR`, as P2 does for `assemble_candidate`. |
+| `required` | tuple | The steps that must run and pass. Default `("git_apply", "functional", "scanner")`. Must include `git_apply` and only use `git_apply`, `functional`, `scanner`, `attack`. |
+| `case_id` | string | Optional. Force a corpus case for the functional step. Without it, the case is found from the file's content, and any other file gets the generated test. |
+| `target_cwe` | string or list of strings | The CWE(s) the patch should fix, such as `CWE-120` or `["CWE-89", "CWE-78"]`. The scanner step checks every one of them. It needs at least one: without it the step fails ("no target CWE was given"). |
+
+Any step besides `git_apply` needs a single-file upload for now: for a
+repository, `validate` raises `ValueError` unless `required=("git_apply",)`.
+
+`validate_detailed` takes the same arguments and returns `(result, details)`.
+`result` is the six-key result. `details` holds what the contract has no key
+for:
+
+| Key | Meaning |
+| --- | --- |
+| `scanner` | The scanner report ([Step 3](#step-3-scanner-re-run-on-the-patched-file)), or `None` if that step did not run |
+| `functional` | `{"passed", "mode", "output"}` of the functional step, or `None`. `mode` is `corpus` (P4's test), `generated` or `none` (no usable test) |
+| `patch_sha256` | SHA-256 of the patch file that was validated. The status rules use it to tie a result to one exact diff |
+| `feedback` | `""` for a pass, else `failed at <step>: <that step's log>`. This is the text for the retry loop ([below](#feedback-for-the-retry-loop)) |
+| `actionable` | Whether another attempt could fix the failure. False when the cause is not the patch (no functional test, a scanner that did not run) |
 
 `validate` reads the upload from `<uploads_dir>/<job_id>/original`. It tells the
 two kinds of upload apart by what `original` is:
@@ -35,7 +61,7 @@ unusable patch file, comes back as a result with `ok: false`. `validate` raises
 only when the job cannot be validated:
 
 - `ValueError` for a job id that is not a canonical UUID, an unsafe file name
-  in `meta.json`, a bad `VALIDATION_STUB` value, an `original` that is a
+  in `meta.json`, a `required` that is not a list of steps with `git_apply`, an `original` that is a
   symbolic link, or a repository holding a special file such as a named pipe.
 - `OSError` when `original` is missing, or `meta.json` is missing for a
   single-file upload, or Git is not installed.
@@ -50,7 +76,7 @@ trustworthy result" (docs/job.md section 9): the attempt keeps a null
 
 | Key | Type | Written by |
 | --- | --- | --- |
-| `ok` | boolean | True only if all four steps ran on this patch and passed. |
+| `ok` | boolean | True only if every required step ran on this patch and passed. |
 | `failed_step` | string or null | First failing or unverified step: `git_apply`, `functional`, `scanner` or `attack`. Null exactly when `ok` is true. |
 | `apply_log` | string | Step 1, `git_apply` |
 | `test_output` | string | Step 2, `functional` |
@@ -65,24 +91,23 @@ empty value never means a step passed.
 1. **`git_apply` (apply the patch).** See [Step 1](#step-1-git_apply) below.
    Passes when the patch applies cleanly to a copy of the upload and changes
    only that file.
-2. **`functional` (functional test).** Run the case's normal-input check on the
-   patched file in the sandbox. Passes when it gives the expected result in the
-   per-case tables below. This is what catches a patch that breaks or empties
-   the function.
+2. **`functional` (functional test).** Run the file's normal-input check on the
+   patched file. Passes when it behaves like the original. This is what
+   catches a patch that breaks or empties the function.
 3. **`scanner` (re-run the scanners).** Run every configured scanner for the
    language on the patched file. Passes when all scanners complete and none of
    the original `(cwe, rule_id)` pairs for the target CWE remain. All post-patch
    findings go in `scanner_findings`. Findings for other CWEs do not fail the
    step on their own.
-4. **`attack` (exploit test).** Run the case's attack input on the patched file
-   in the sandbox. Passes when the attack is blocked as described in the
-   per-case tables below.
+4. **`attack` (exploit test).** Not built. It is not in the default `required`
+   steps; if a caller requires it, it fails with `exploit_output` saying the
+   check is not available.
 
 The scanner is a static check, so it runs before the exploit: a finding that is
-still there is caught without executing the candidate. A step that fails, is
-skipped, is unavailable, times out or gives an unclear answer stops validation
-with `ok: false` at that step. An uploaded file with no corpus case has no
-functional or attack input, so its result stops at `functional`.
+still there is caught without executing the candidate. A required step that
+fails, is skipped, is unavailable, times out or gives an unclear answer stops
+validation with `ok: false` at that step. Steps run in this order whatever the
+order of `required`.
 
 ## Step 1: git_apply
 
@@ -132,62 +157,254 @@ as docs/job.md section 5 defines it.
 Comparing the patched copy with P2's `patched_preview` waits on the open item
 below.
 
-## Stub
+## Step 2: functional (any uploaded file)
 
-The functional, scanner and attack steps still run nothing. After a successful
-apply, the `VALIDATION_STUB` environment variable picks their result.
+The functional step asks one question: does the patched file still do what the
+original did on normal input? Two ways to answer, in this order.
 
-| `VALIDATION_STUB` | Result after a successful apply |
+**1. A corpus file.** If the upload is byte-for-byte one of the corpus sources
+(`corpus/dev/*/source.*`, the Gold `vulnerable.*` files; line endings are
+ignored) or a `case_id` is given, P4's hand-written test runs:
+`run_functional(case_id, patched_source, timeout=10)` is a thin wrapper around
+`functional_check` in `training/functional_check.py` (see
+[functional-checks.md](functional-checks.md)). It returns
+`{"passed", "reason", "test_output"}`; only `test_output` is kept. A patched
+file that is not valid UTF-8 fails the step without running it.
+
+**2. Any other file: a generated differential test**
+(`validation/functional.py`). The original and the patched file run on the
+same benign inputs and must behave the same.
+
+| | Python | C |
+| --- | --- | --- |
+| Which functions | Top-level functions; the ones the patch changed (all of them for a comment-only patch), at most 6 | Functions the patch changed (all if none), at most 6; a file with `main` has `main` renamed and its changed functions called directly; only if none can be called is the program run, with and without an argument |
+| Inputs | From the parameter names and type hints: `conn`/`db` get an in-memory SQLite database, `id`/`count`... a number (also tried as text), `path`/`file` a fixture file, `dir` a folder, `host` an address, `pattern` a log word, anything else a name. Two text parameters get different values in some calls | Strings and whole numbers only; a number named `len`/`size`/`n` gets the length of the text. Other parameter types: the function is skipped |
+| Database | Tables and columns are read from the function's SQL strings (`SELECT`, `INSERT`, `UPDATE`, `DELETE`) and filled with sample rows | none |
+| Run | A child process (`validation/_python_worker.py`), a fresh temporary directory per call, 3 s per call | `gcc` with AddressSanitizer, a small generated `main`, 5 s per run |
+| Compared | return value, printed text, database after the call, files written, the exception type | exit code, stdout, a memory error report |
+
+A call only counts if it is informative: it runs without an exception on the
+original, does something observable (a non-empty return, printed text, a data
+or file change), and gives the same answer on two runs of the original.
+Anything that differs run to run (time, random numbers) is left out; a file
+whose bytes change each run (an archive with a time stamp) is compared by name
+and size. The step **passes** when at least one call counts and all counted
+calls behave the same on the patched file. It **fails** when a counted call
+differs, the patched file does not compile or import, a function was removed,
+renamed or got other parameters, or the patched file raises or hangs where the
+original did not.
+
+If no call counts, there is no usable test and the step fails with
+`no functional test available: ...`. That is never a pass (docs/job.md), and
+it is not the patch's fault, so `details["actionable"]` is false: the job ends
+in `needs_human`. Typical causes: a file with no function to call, a function
+that needs a network, an environment variable or a parameter type we cannot
+generate, a file that cannot be imported. The fix is a hand-written test in
+`training/functional_check.py`.
+
+**Limits.** This is a weak oracle. It catches a patch that breaks normal
+behaviour on the inputs it can guess. It cannot know what the function is meant
+to do, so a behaviour change on an input it did not try goes unseen. Against
+the corpus: every Dev source gets a usable test, and every Gold repair behaves
+like its vulnerable source (`tests/test_functional_generic.py`).
+
+The candidate runs in a timed child process with its own temporary directory.
+This is not a sandbox (functional-checks.md): run the API in a container, not
+on a shared machine with code from strangers.
+
+## Step 3: scanner (re-run on the patched file)
+
+`run_scanner(patched_file, language, original_findings, target_cwe)` runs
+`scanner.scan` on the patched copy, never on the original. The step follows
+[docs/job.md section 5](job.md#5-validation-result-schema):
+
+- The original findings are the upload's findings in `meta.json`. If `meta.json`
+  has none, the original upload is scanned once with the same scanner.
+- The original **pairs** are the `(cwe, rule_id)` of the original findings for
+  `target_cwe`. There must be at least one, or the step fails with
+  `no_original_finding`: there is nothing to clear.
+- The step **passes** when none of those pairs is reported after the patch. A
+  finding that only moved to another line is the same pair, so it still fails.
+- **All** post-patch findings go in `scanner_findings`, including other CWEs and
+  new rules. Only the target pairs can fail the step.
+- A scanner that is missing, crashes or times out is `error`: the step fails
+  with `scanner_findings: []`, and the report's `detail` says why.
+
+The report that `validate_detailed` returns under `details["scanner"]`:
+
+| Key | Meaning |
 | --- | --- |
-| unset, or `fail` | `ok: false`, `failed_step: "functional"`. Nothing after the apply was verified. |
-| `fail:<step>` | `ok: false` at `functional`, `scanner` or `attack`. Earlier steps report passed and later ones stay empty. |
-| `pass` | `ok: true` |
+| `passed` | True when no original target pair is left |
+| `status` | `cleared`, `persisted`, `no_original_finding` or `error` |
+| `findings` | Every post-patch finding (the result's `scanner_findings`) |
+| `remaining` | The post-patch findings that match an original target pair |
+| `introduced` | Post-patch findings whose `(cwe, rule_id)` was not in the original scan. Reported on their own: they never fail the step |
+| `detail` | One safe line for the job's explanation |
 
-A failed apply always wins: the result is `git_apply` whatever the stub says.
-Any other value, including `fail:git_apply`, raises `ValueError`. Every text
-the stub writes starts with `[stub]`, so stub results are easy to spot in the
-attempt log and the UI.
+Findings introduced by a patch can also be worked out from the result alone:
+compare `scanner_findings` with the job's original `findings`.
 
-```bash
-VALIDATION_STUB=pass uvicorn api.main:app --reload
-```
+**C.** Flawfinder can still flag a correct fix (`docs/training.md`: it keeps
+reporting `strncpy`, `memcpy` and fixed-size arrays). For C the report says so
+in `detail` when a target finding persists, so the scanner status is read
+separately from the fix. The step still gates on the original rule being gone,
+as the harness does (`scanner_keys` in `model-compare/run.py`). A persisting C
+finding fails the step: whether it should only be advisory is a team decision.
 
-In tests, use `monkeypatch.setenv("VALIDATION_STUB", "fail:attack")`.
-Never set `pass` on a deployment people use: it accepts patches nobody checked.
+Seen with the real scanners (`tests/test_validation.py`):
 
-## Trying it in the running API
+| Patch | Target | Result |
+| --- | --- | --- |
+| `gold_sqli_01` repair | CWE-89 | passes, `scanner_findings: []` |
+| `gold_sqli_01` plus a comment, nothing fixed | CWE-89 | fails, the CWE-89 finding is returned one line lower (Semgrep's rule or Bandit `B608`, depending on the machine) |
+| `gold_bof_02` repair | CWE-120 | passes, `CWE-119 FF1013` returned (it was there before) |
+| `gold_bof_01` repair | CWE-120 | passes (`FF1005` gone), `FF1010` and `FF1022` reported as introduced |
+| `snprintf` patch the hosted model wrote for `bof_02` | CWE-120 | passes |
 
-`api/main.py` can call `validate` once per job, to test the whole flow. It is
-off unless `VALIDATE_PATCHES=1` is set when the API starts:
+## Required steps and failures
 
-```bash
-VALIDATE_PATCHES=1 VALIDATION_STUB=pass uvicorn api.main:app --port 8000
-```
+`ok` is true only if every step in `required` ran and passed. A step that
+cannot run fails, with its reason in that step's field:
 
-After the model's candidate is stored, the job ends as `accepted` when
-`validate` says `ok`, and as `needs_human` otherwise, with the failed step in
-`explanation` and the result on the attempt. There is no retry: that is P2's
-loop below. With `VALIDATION_STUB` unset the stub fails at `functional`, so
-every job ends in `needs_human`.
+| Required step | Cannot run because | Result |
+| --- | --- | --- |
+| `functional` | no case and no usable generated test | `failed_step: "functional"`, `test_output` starts `no functional test available` |
+| `scanner` | no `target_cwe`, no original finding for it, a scanner that fails | `failed_step: "scanner"`, the report's `detail` says why |
+| `attack` | not built | `failed_step: "attack"`, `exploit_output`: `no attack check is available...` |
+
+## Feedback for the retry loop
+
+`details["feedback"]` is `failed at <step>: <log>`, built from the failed step:
+
+| Step | Log |
+| --- | --- |
+| `git_apply` | Git's `apply_log` |
+| `functional` | `test_output`: what was expected and what came back, or the generated test's differences |
+| `scanner` | the report's `detail`, e.g. `CWE-89 is still reported (B608 at line 6)` |
+
+P4's `test_output` is capped at 800 characters. That is enough today: the
+longest output over all 31 Dev cases is 140 characters, and
+`tests/test_validation.py` fails if any Dev case reaches 800. The generated test
+caps its output at 1500.
+
+## Status rules
+
+`validation/status.py` applies docs/job.md sections 6 and 8 to the job dict.
+`finish_validation(meta, attempt_number, result, details)` and
+`crash_validation(meta, attempt_number)` change the dict in memory and return
+whether they did; the caller writes `meta.json` once, so status, decision and
+result are published together.
+
+- A result belongs to one attempt and is attached once. A replay (the same
+  call again, or a late callback) changes nothing; it never overwrites a result
+  or adds an attempt.
+- Only the newest attempt of a job that is still `validating` can be finished. A
+  result for an older attempt never moves a newer candidate.
+- **Accepted** only if the attempt has a diff, the job's `diff` is that diff, the
+  validated patch file is that diff (`patch_sha256`), and `ok` is true. Status
+  and decision are both `accepted`.
+- Any other result: `needs_human` for both status and decision, with an
+  explanation naming the failed step and its log. `decision` is only set by this
+  terminal write. P2 may choose another attempt instead of `needs_human` for an
+  actionable failure ([retry loop](#calling-it-from-the-retry-loop-p2)).
+- A validator crash, an invalid result, or a result for a different patch file:
+  `validation_result` stays `null`, the job ends in `needs_human`, with `error`
+  set to `validation_error` or `patch_mismatch`.
+
+The private `attempt_records` entry of the attempt gets `validation_feedback`
+and `validation_actionable` for P2's retry loop.
+
+## In the running API
+
+`run_scan` in `api/main.py` calls `run_validation` after every stored
+candidate. There is no flag and no stub: restart the API and an upload with a
+finding goes upload, scan, model, validate, `accepted` or `needs_human`.
+`target_cwe` is the list of CWEs of the findings the model was asked to fix. A failure
+shows in the explanation, for example `The patch failed validation at scanner.
+CWE-120 is still reported (FF1015 at line 5)`. An upload with no usable
+functional test ends in `needs_human` with `no functional test available`. The
+retry is not built: the generator takes no feedback, so a retry would repeat the
+same prompt.
+
+**Corpus files and SQL.** The corpus SQL sources have no `import sqlite3` line,
+so P2's prompt builder cannot name the database driver and refuses them
+(`SQL requires an explicit supported database driver`). A real upload has an
+import, so this only matters when feeding corpus files to the API.
+
+### Several vulnerabilities in one file
+
+One upload can have several findings. `run_patch` fixes all of them it can:
+
+1. Findings are grouped by the function that contains them (`locate`). Two
+   findings in one function are one fix.
+2. The model is called once per function. Functions are fixed from the bottom
+   of the file up, so a fix that changes the line count does not move the
+   lines of the functions still to do. Each call sees the file with the earlier
+   fixes already applied.
+3. The fixes become one candidate: one combined diff against the original,
+   one attempt, one validation. The functional test runs every changed
+   function, and the scanner step must clear every targeted `(cwe, rule_id)`
+   pair for every targeted CWE.
+4. Generation is all or nothing: if any function fails to generate, parse or
+   reinsert, the job ends in `needs_human` with no candidate.
+5. At most `MAX_FIXES` (5) functions are fixed per job.
+
+Findings that cannot be fixed are not sent to the model: a CWE with no fix
+prompt (for example CWE-119) or a function over the `MAX_FIXES` limit. They are
+listed in the explanation ("Not fixed automatically: CWE-119 (FF1013) at line
+4.") and in the private attempt record as `unfixed`. They do not block
+acceptance, because the scanner gate only covers the findings that were
+targeted (the record's `targets`). For a multi-function attempt, `corrected_function`
+and `raw_model_answer` in the attempt hold the replies of all functions, joined.
+
+The scanner gate compares `(cwe, rule_id)` pairs, not lines, so a fix that
+trades one rule of the same CWE for another (FF1001 for FF1008) still fails.
+
+## The fixed file
+
+`export_fixed(job_id, patch_path, dest, uploads_dir=UPLOAD_DIR)` writes the
+patched upload into the folder `dest` and returns the paths it wrote. It uses
+the same copy-and-apply as `validate`, so the original is never touched, its
+bytes are hashed before and after, and the temp copy is removed. If the patch
+does not apply it raises `PatchNotApplied`, and `apply_log` says why.
+
+| Upload | What `dest` gets |
+| --- | --- |
+| Single file | One file, `dest/<upload name>` |
+| Repository | The patched tree, without `.git` (the download for a repository will build on this) |
+
+The API serves it for single-file uploads: `GET /jobs/{id}/fixed` returns the
+patched file as a download named `fixed_<upload name>`. Only an `accepted` job
+has one (`409` otherwise, and `404` for an unknown job). Nothing is stored: the
+file is rebuilt from `original` and the accepted attempt's diff on each call. The
+UI shows a **Download fixed file** button for an accepted job.
+
+`accepted` means the patch applied, behaves like the original on the generated
+(or hand-written) test and cleared the scanner finding. It does not mean the
+fix was tested against an attack: that step is not built.
 
 ## Calling it from the retry loop (P2)
 
 `run_patch` in `api/main.py` ends with the job in `validating` and the
-candidate published. The validation call goes right after that.
+candidate published. `run_validation` follows it:
 
 ```python
-from validation import check_result, validate
+from validation import check_result, crash_validation, finish_validation, validate_detailed
 
-patch_path = UPLOAD_DIR / job_id / f"patch_attempt_{attempt['attempt_number']}.diff"
 try:
-    result = validate(job_id, patch_path, uploads_dir=UPLOAD_DIR)
+    result, details = validate_detailed(job_id, patch_path, uploads_dir=UPLOAD_DIR, target_cwe=cwe)
     check_result(result)
 except Exception:
-    result = None                 # no trustworthy result: end in needs_human
-attempt["validation_result"] = result
-# ok: accepted. Actionable failure with budget left: back to patching, with
-# result passed to the next attempt as feedback. Otherwise: needs_human.
+    crash_validation(meta, number)                  # result null, needs_human
+else:
+    finish_validation(meta, number, result, details)
+write_meta(job_id, meta)                            # one write
 ```
+
+For a retry, P2 reads `details["actionable"]` and `details["feedback"]` (also
+stored as `validation_feedback` in the attempt record) and, with budget left,
+starts the next attempt with the feedback in the prompt instead of ending in
+`needs_human`. The generator does not accept feedback yet.
 
 ## Per-case functional and exploit tests (draft for P4)
 
@@ -305,8 +522,12 @@ and on stdin.
   P3 drops that comparison.
 - **P2 and P4:** how a job is linked to its corpus case (`evaluation.json`),
   so the real checks can find the attack input.
-- **P2 and P3:** the attempt budget and which failed steps count as actionable
-  (docs/job.md section 12).
+- **P2 and P3:** the attempt budget (docs/job.md section 12). `actionable` is
+  P3's proposal: a failure is actionable unless the cause is the setup (no
+  usable functional test, a scanner that did not run, the attack step).
+- **P2, P3 and P7: the attack step.** docs/job.md section 5 still lists
+  `attack` as the last stage of a successful run. This sprint it is not
+  required; the doc needs the team's sign-off to say so.
 - **P5:** docs/prompting.md lists the stages as `git_apply`, `functional`,
   `attack`, `scanner`. This module runs `scanner` before `attack`. The retry
   appendix does not depend on the order, but the doc should match.
