@@ -83,7 +83,8 @@ Command injection cases need `tar` and `head`; run on Linux or in Docker. C
 cases need `gcc`. The runner invokes candidate code in a timed child process with a temporary working directory. This is
 process isolation, not a filesystem or network sandbox. The runner makes no
 network requests; `cmdi_01` uses a local stub instead of sending a ping. Use
-Docker with `--network none` when network isolation is required.
+Docker with `--network none` when network isolation is required. In the API,
+this check runs inside the validation sandbox ([validation/sandbox.py](../validation/sandbox.py)).
 
 ## Results and P3 integration
 

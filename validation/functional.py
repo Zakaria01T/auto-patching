@@ -19,7 +19,8 @@ required step that cannot run fails (docs/job.md).
 Limits: this is a weak oracle. It catches a patch that breaks normal behaviour on the
 inputs it can guess. It cannot know what the function is meant to do. The code under test
 runs in a timed child process with its own temporary directory: this is process isolation,
-not a sandbox (docs/functional-checks.md).
+not a sandbox (docs/functional-checks.md). The API runs this module inside the Docker
+sandbox (validation/sandbox.py); call it directly only on code you trust.
 """
 import ast
 import functools

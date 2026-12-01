@@ -19,7 +19,7 @@ Validation runs three required steps on the candidate diff. All three must pass:
 | Step | What it checks | Where |
 |---|---|---|
 | `git_apply` | The diff applies to the uploaded file with `git apply --check`, then for real in a temporary copy | `runner.py` |
-| `functional` | The patched code still behaves like the original | `functional.py`, `_python_worker.py` |
+| `functional` | The patched code still behaves like the original, run in a Docker sandbox | `functional.py`, `_python_worker.py`, `sandbox.py` |
 | `scanner` | The scanner no longer reports the findings the patch was meant to fix | `runner.py` |
 
 The `attack` step (running an exploit) is **not required**, by team decision for
@@ -55,6 +55,35 @@ corpus files. Now `functional.py` does this:
    (the determinism filter) and does something observable.
 4. If no call qualifies, the step fails with "no functional test available".
    It never passes by default.
+
+### 4. The sandbox
+The functional step runs code from the upload: Python is imported and called, C
+is compiled and run, and P4's corpus check runs the patched source. On the API
+machine, that would let anyone who uploads a file run commands with the API's
+rights. So `sandbox.py` runs the whole step in **one throwaway container per
+validation**, using the same rules as the evaluation harness (`docker_base` in
+`model-compare/run.py`):
+
+- `--network=none`, `--read-only`, `--cap-drop=ALL`,
+  `--security-opt=no-new-privileges`, user `65534` (nobody);
+- memory 1 GB, 1 CPU, 128 processes, 16 MB file size, a 256 MB `/tmp`;
+- only `validation/`, `training/` and `corpus/` are mounted, read-only.
+  `data/uploads` (other jobs' files) is never mounted;
+- the two files go in on stdin and the result comes back on stdout
+  (`sandbox_entry.py` runs inside the container);
+- after 240 seconds the container is removed.
+
+If the sandbox cannot run (no `docker` command, daemon stopped, image missing),
+the step fails with "no functional test available: the validation sandbox is
+unavailable (...)". It never falls back to running the upload on the host.
+
+`VALIDATION_SANDBOX=off` runs the step on the host instead. Use it only on a
+machine where every upload is your own. The test suite does this
+(`tests/conftest.py`), except in `tests/test_validation_sandbox.py`.
+
+Limit: the code under test and the step's own process share the container, so a
+hostile upload could fake its own job's functional result. It cannot reach the
+host, the network or other jobs.
 
 The generated test is a weak oracle: it can say "behaves the same on these
 inputs", not "is correct". It does catch wrong outputs, crashes and
@@ -123,15 +152,23 @@ The pipeline used to fix only the first finding. Now (`api/main.py`):
 
 ## Run it
 
+Build the sandbox image once, and keep Docker running:
+
 ```bash
-export MODEL_BASE_URL=https://melodic-n--qwen-lora-serve.us-east-1.modal.run
+docker build -t repair-eval:dev -f model-compare/Dockerfile .
+```
+
+Then:
+
+```bash
+export MODEL_BASE_URL=<the Modal URL, shared privately; never commit it>
 export MODEL_CONFIG=configs/model.modal.yaml
 uvicorn api.main:app --port 8000
 streamlit run ui/app.py
 ```
 
-No validation flags are needed. `VALIDATE_PATCHES` and `VALIDATION_STUB` are
-ignored.
+`VALIDATION_IMAGE` picks another image (for example a pinned `sha256:` id).
+`VALIDATE_PATCHES` and `VALIDATION_STUB` are ignored.
 
 To check that validation really ran, read the job:
 `apply_log` ("Applied patch ... cleanly."), `test_output` (starts with
@@ -147,7 +184,10 @@ To check that validation really ran, read the job:
 `tests/test_functional_generic.py`, `tests/test_validation_status.py`,
 `tests/test_job_validation.py` (the API end to end with the mock model),
 `tests/test_reinsertion.py` and `tests/test_ui_job_view.py`. The C tests need
-`gcc`.
+`gcc`. `tests/test_validation_sandbox.py` tests the sandbox; its last four tests
+run real containers and are skipped without Docker and the `repair-eval:dev`
+image. One of them checks that an upload sees no network, a read-only code
+folder, no `data/uploads` and user 65534.
 
 ## For review
 

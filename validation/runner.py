@@ -17,7 +17,7 @@ import tempfile
 from uuid import UUID
 
 from scanner import scan
-from validation import functional
+from validation import functional, sandbox
 
 UPLOAD_DIR = Path(__file__).resolve().parents[1] / "data" / "uploads"
 GIT_TIMEOUT = 10  # seconds
@@ -43,7 +43,8 @@ def run_functional(case_id, patched_source, timeout=FUNCTIONAL_TIMEOUT):
     Returns {"passed": bool, "reason": str or None, "test_output": str}. The reason is
     functional_test_failed, timeout, compile_error, import_error or unknown_case.
     The candidate code runs in a timed child process: this is not a sandbox
-    (docs/functional-checks.md), so do not run untrusted code outside a container.
+    (docs/functional-checks.md). validate() runs it in the Docker sandbox instead
+    (validation/sandbox.py); call this directly only on code you trust.
     """
     from training.functional_check import functional_check   # P4's module; loaded only when used
     return functional_check(case_id, patched_source, timeout=timeout)
@@ -245,9 +246,13 @@ def _functional_step(original, patched_file, language, case_id):
     """Step 2 on the patched file. Return {"passed", "mode", "output"} (and case_id for a corpus case).
 
     A corpus case (given, or found by the original's content) uses P4's hand-written test.
-    Any other file gets the generated differential test.
+    Any other file gets the generated differential test. Both run the upload's code, so they
+    run in the Docker sandbox (validation/sandbox.py) unless VALIDATION_SANDBOX=off.
     """
     case = case_id or functional.find_case(Path(original).read_bytes())
+    if sandbox.enabled():
+        return sandbox.functional_step(Path(original).read_bytes(), Path(patched_file).read_bytes(),
+                                       language, case)
     if case:
         try:
             source = patched_file.read_text(encoding="utf-8")
