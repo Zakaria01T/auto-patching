@@ -9,9 +9,10 @@ Every required step really runs, with no stub and no switch to turn it off:
    uploaded file ([Step 2](#step-2-functional-any-uploaded-file)).
 3. `scanner`: the original finding is gone.
 
-The attack (exploit) step is not built: the team decided to skip it, so it is
-not required. A required step that cannot run fails with a message, never
-passes. The per-case tables at the end are a draft for P4 to confirm.
+Then the attack test runs in the Docker sandbox
+([Step 4](#step-4-attack-test)). It is not a required step, but a patch that an
+attack still gets through fails at `attack`. A required step that cannot run
+fails with a message, never passes. The per-case tables at the end are a draft for P4 to confirm.
 
 ## Call
 
@@ -99,9 +100,11 @@ empty value never means a step passed.
    the original `(cwe, rule_id)` pairs for the target CWE remain. All post-patch
    findings go in `scanner_findings`. Findings for other CWEs do not fail the
    step on their own.
-4. **`attack` (exploit test).** Not built. It is not in the default `required`
-   steps; if a caller requires it, it fails with `exploit_output` saying the
-   check is not available.
+4. **`attack` (attack test).** See [Step 4](#step-4-attack-test). It is not in
+   the default `required` steps, but it runs after them whenever the sandbox is
+   on. Its result is `passed`, `failed` or `not_tested`, and the first line of
+   `exploit_output` says which. Only `failed` (a bypass) fails the validation.
+   If a caller requires `attack`, `not_tested` fails too.
 
 The scanner is a static check, so it runs before the exploit: a finding that is
 still there is caught without executing the candidate. A required step that
@@ -275,7 +278,7 @@ cannot run fails, with its reason in that step's field:
 | --- | --- | --- |
 | `functional` | no case and no usable generated test | `failed_step: "functional"`, `test_output` starts `no functional test available` |
 | `scanner` | no `target_cwe`, no original finding for it, a scanner that fails | `failed_step: "scanner"`, the report's `detail` says why |
-| `attack` | not built | `failed_step: "attack"`, `exploit_output`: `no attack check is available...` |
+| `attack` | the sandbox is off or unavailable, no target CWE, no payloads for the CWE, or no attack works on the original | `failed_step: "attack"`, `exploit_output` starts `attack test: not tested` |
 
 ## Feedback for the retry loop
 
@@ -385,8 +388,48 @@ file is rebuilt from `original` and the accepted attempt's diff on each call. Th
 UI shows a **Download fixed file** button for an accepted job.
 
 `accepted` means the patch applied, behaves like the original on the generated
-(or hand-written) test and cleared the scanner finding. It does not mean the
-fix was tested against an attack: that step is not built.
+(or hand-written) test and cleared the scanner finding, and that no attack that
+works on the original gets through it. If the attack test was `not_tested`, the
+fix was not tested against an attack at all: the job page says so next to the
+accepted banner.
+
+## Step 4: attack test
+
+[validation/attack.py](../validation/attack.py), payloads in
+[validation/payloads.json](../validation/payloads.json).
+
+1. **Which attacks.** The target CWE picks a class: CWE-78 command injection,
+   CWE-89 SQL injection, CWE-79 XSS (Python), CWE-120 buffer overflow (C).
+2. **Where they go.** The same generated call as the functional test, with one
+   text parameter at a time replaced by each payload of the class. For C, the
+   payloads are strings of `A` whose lengths come from the function's own
+   `char buf[N]` (N, N+1, 2N, 4N, 64, 256, 1024), as an argument and on stdin.
+3. **Control run.** Every attack runs twice on the original. It is
+   *demonstrated* only if its oracle fires both times:
+
+   | Class | Oracle |
+   | --- | --- |
+   | command injection | the payload's marker file is created |
+   | SQL injection | the secret of a hidden `autopatch_canary` table comes out, or the call reads or changes more rows than the same call with a harmless value |
+   | XSS | the returned or printed HTML, parsed, has a `<script>`, an `on*` attribute or a `javascript:` link that runs the marker (text inside `<title>` or `<textarea>` is not markup) |
+   | buffer overflow | AddressSanitizer reports a memory error, or a signal kills the program |
+
+4. **The patch.** The demonstrated attacks run on the patched file.
+
+| Status | When | Effect on the job |
+| --- | --- | --- |
+| `passed` | at least one attack was demonstrated and the patch blocks them all | none |
+| `failed` | a demonstrated attack still works on the patch (a bypass) | `failed_step: "attack"`, actionable: the retry feedback names the bypass |
+| `not_tested` | nothing could be demonstrated, or the test could not run | none, unless `attack` is required |
+
+The payloads really run, so the test **only runs in the sandbox**: with
+`VALIDATION_SANDBOX=off` it does not run (and a required `attack` fails).
+
+Limits: a pass means "these attacks are blocked", not "the code is secure". The
+library is finite, one parameter changes at a time, and input that does not
+come from a parameter (a Flask or Django `request`, a file, the environment) is
+not reached, so those files are `not_tested`. Only the four classes above have
+payloads.
 
 ## Calling it from the retry loop (P2)
 
@@ -530,9 +573,10 @@ and on stdin.
 - **P2 and P3:** the attempt budget (docs/job.md section 12). `actionable` is
   P3's proposal: a failure is actionable unless the cause is the setup (no
   usable functional test, a scanner that did not run, the attack step).
-- **P2, P3 and P7: the attack step.** docs/job.md section 5 still lists
-  `attack` as the last stage of a successful run. This sprint it is not
-  required; the doc needs the team's sign-off to say so.
+- **P2, P3 and P7: the attack step.** It runs on every validation in the
+  sandbox, and a bypass fails the job, but `attack` is still not in the
+  default `required` steps, so `not_tested` does not block. docs/job.md
+  section 5 says so; it needs the team's sign-off.
 - **P5:** docs/prompting.md lists the stages as `git_apply`, `functional`,
   `attack`, `scanner`. This module runs `scanner` before `attack`. The retry
   appendix does not depend on the order, but the doc should match.

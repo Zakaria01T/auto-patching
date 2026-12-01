@@ -1,9 +1,14 @@
 """P3 patch validation: the docs/job.md section 5 result for one candidate patch.
 
 Every required step really runs, in this order, and the run stops at the first failure:
-git_apply, functional (validation/functional.py), scanner. The attack step is not built
-yet; it is only run if a caller lists it as required, and then it fails: a required step
-that cannot run is never a pass (docs/job.md).
+git_apply, functional (validation/functional.py), scanner. Then the attack test
+(validation/attack.py) runs in the Docker sandbox:
+- "failed" (an attack that works on the original still works on the patch) fails the
+  validation at the attack step, even though attack is not a required step;
+- "passed" and "not_tested" are reported in exploit_output and do not change the result,
+  unless a caller lists attack as required: then only "passed" passes.
+The attack test sends real payloads into the upload's code, so it never runs on the host:
+with VALIDATION_SANDBOX=off it does not run (or is "not tested" if it is required).
 """
 import contextlib
 import hashlib
@@ -28,7 +33,7 @@ STEPS = ("git_apply", "functional", "scanner", "attack")
 REQUIRED_STEPS = ("git_apply", "functional", "scanner")   # the checks a job needs to be accepted
 RESULT_KEYS = ("ok", "failed_step", "apply_log", "test_output", "scanner_findings", "exploit_output")
 FINDING_KEYS = frozenset({"file", "line", "cwe", "severity", "rule_id", "language", "owasp"})
-NO_ATTACK = "no attack check is available: the exploit step is not built yet"
+NO_SANDBOX_ATTACK = "the attack test only runs in the validation sandbox (VALIDATION_SANDBOX is off)"
 
 
 class OriginalChangedError(RuntimeError):
@@ -146,6 +151,8 @@ def validate_detailed(job_id, patch_path, uploads_dir=UPLOAD_DIR, required=REQUI
 
     result is the six-key result. details holds what the contract has no key for:
       scanner:    the run_scanner report, or None if that step did not run
+      attack:     the attack test result ({"status": "passed", "failed" or "not_tested",
+                  "output", "demonstrated", "bypasses", ...}), or None if it did not run
       functional: {"passed", "mode", "output"} of the functional step, or None. The mode is
                   "corpus" (P4's hand-written test), "generated" or "none" (no usable test).
       patch_sha256: SHA-256 of the patch file that was validated (the job's rules use it to
@@ -163,7 +170,7 @@ def validate_detailed(job_id, patch_path, uploads_dir=UPLOAD_DIR, required=REQUI
         raise ValueError("only git_apply can check a repository upload for now: the other steps "
                          "check one source file. Use required=('git_apply',)")
     before = tree_sha256(snapshot(original))
-    details = {"scanner": None, "functional": None, "feedback": "", "actionable": False,
+    details = {"scanner": None, "functional": None, "attack": None, "feedback": "", "actionable": False,
                "patch_sha256": _patch_sha256(patch_path)}
 
     with patched_copy(original, filename, patch_path) as (work, applied, apply_log):
@@ -172,7 +179,9 @@ def validate_detailed(job_id, patch_path, uploads_dir=UPLOAD_DIR, required=REQUI
         if applied:
             failed = None
             for step in STEPS[1:]:           # functional, scanner, attack: the order they run
-                if step not in required:
+                optional_attack = (step == "attack" and filename is not None and sandbox.enabled()
+                                   and set(REQUIRED_STEPS) <= set(required))
+                if step not in required and not optional_attack:
                     continue
                 if step == "functional":
                     check = details["functional"] = _functional_step(
@@ -184,9 +193,12 @@ def validate_detailed(job_id, patch_path, uploads_dir=UPLOAD_DIR, required=REQUI
                         Path(uploads_dir) / job_id, original, work / filename, target_cwe)
                     result["scanner_findings"] = report["findings"]
                     passed = report["passed"]
-                else:                        # attack: not built yet, so a required attack fails
-                    result["exploit_output"] = NO_ATTACK
-                    passed = False
+                else:                        # attack: only "failed" blocks, unless it is required
+                    check = details["attack"] = _attack_step(
+                        original, work / filename, _language(Path(uploads_dir) / job_id, filename), target_cwe)
+                    result["exploit_output"] = check["output"]
+                    passed = check["status"] == "passed" or (
+                        "attack" not in required and check["status"] == "not_tested")
                 if not passed:
                     failed = step
                     break
@@ -225,8 +237,10 @@ def build_feedback(result, details):
 def is_actionable(result, details):
     """True when a new attempt could fix the failure. A failure that comes from the setup is not."""
     step = result["failed_step"]
-    if step is None or step == "attack":
+    if step is None:
         return False
+    if step == "attack":
+        return (details.get("attack") or {}).get("status") == "failed"   # a bypass the model can fix
     if step == "functional":
         return (details.get("functional") or {}).get("mode") != "none"
     if step == "scanner":
@@ -263,6 +277,16 @@ def _functional_step(original, patched_file, language, case_id):
         return {"passed": bool(check["passed"]), "mode": "corpus", "case_id": case,
                 "output": check["test_output"]}
     return functional.differential_check(original, patched_file, language)
+
+
+def _attack_step(original, patched_file, language, target_cwe):
+    """Step 4: the attack test in the sandbox. Never on the host: it runs real payloads."""
+    if not sandbox.enabled():
+        return sandbox.attack_not_tested(NO_SANDBOX_ATTACK)
+    cwes = _cwes(target_cwe)
+    if not cwes:
+        return sandbox.attack_not_tested("no target CWE was given, so the test cannot pick the attacks")
+    return sandbox.attack_step(Path(original).read_bytes(), Path(patched_file).read_bytes(), language, cwes)
 
 
 def _scanner_step(folder, original, patched_file, target_cwe):
