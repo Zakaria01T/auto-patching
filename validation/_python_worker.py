@@ -30,7 +30,8 @@ FIXTURES = {
     "old.log": "old\n",
 }
 NAMES = ["alice", "Bob Smith", "carol", "1", "3"]
-CANARY_TABLE = "autopatch_canary"     # attack test only (validation/attack.py)
+CANARY_TABLE = "autopatch_canary"
+FIXTURE_TIME = 946684800              # 2000-01-01, the modification time of every fixture     # attack test only (validation/attack.py)
 
 
 class CallTimeout(BaseException):
@@ -127,6 +128,10 @@ def run_call(module, call, schema):
             os.makedirs(os.path.dirname(relative) or ".", exist_ok=True)
             with open(relative, "w", encoding="utf-8") as stream:
                 stream.write(text)
+        # The same times on every run: an archive of the fixtures (tar) then has the same bytes.
+        for folder, dirs, names in os.walk(workdir):
+            for name in names + dirs:
+                os.utime(os.path.join(folder, name), (FIXTURE_TIME, FIXTURE_TIME))
         needs_db = any(a["kind"] == "db" for a in call["args"] + list(call["kwargs"].values()))
         conn = build_db(schema) if needs_db and schema else None
         args = [real_value(a, conn) for a in call["args"]]
