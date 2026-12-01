@@ -3,22 +3,27 @@ import logging
 import uuid
 import ast
 import os
+import tempfile
 import textwrap
+from urllib.parse import quote
 
 from patcher.generate import read_config
 from patcher.model_input.builder import build_model_input
 from patcher.model_input.errors import AmbiguousTarget
+from patcher.model_input.locator import locate
 from patcher.patch_service import (EmptyReplyError, MalformedReplyError, ModelTimeoutError,
-                                   PatchError, UnchangedFunctionError, generate_patch)
+                                   PatchError, PatchResult, UnchangedFunctionError,
+                                   generate_patch)
 from patcher.prompts import PROMPT_VERSION, ROOT, driver_from_source, select_example
 from patcher.reinsertion import (FunctionReinsertionError, PatchAssemblyError,
-                                 assemble_candidate, source_text)
+                                 assemble_candidate, reinsert_function, source_text)
 from datetime import datetime, timezone
 from pathlib import Path
 
-from fastapi import BackgroundTasks, FastAPI, File, HTTPException, UploadFile
+from fastapi import BackgroundTasks, FastAPI, File, HTTPException, Response, UploadFile
 from scanner import scan
-from validation import check_result, validate
+from validation import (PatchNotApplied, check_result, crash_validation, export_fixed,
+                        finish_validation, is_pending, validate_detailed)
 
 
 app = FastAPI(title="Auto-patching")
@@ -27,6 +32,7 @@ logger = logging.getLogger(__name__)
 UPLOAD_DIR = Path(__file__).resolve().parent.parent / "data" / "uploads"
 LANGUAGES = {".py": "python",".c": "c"}
 MAX_BYTES = 1_000_000 
+MAX_FIXES = 5      # vulnerable functions fixed in one candidate
 
 CONTRACT_FIELDS = [
     "id", "status", "language", "filename",
@@ -115,10 +121,67 @@ def pick_finding(meta: dict) -> dict:
     return findings[0]
 
 
+def plan_fixes(meta: dict, source: str) -> tuple[list[dict], list[dict]]:
+    """Choose what the model is asked to fix: one finding for each vulnerable function.
+
+    Returns (plan, unfixed). plan holds the findings to send to the model, ordered from
+    the bottom of the file up: fixing a lower function does not move the lines of the
+    ones above it, so every finding's line is still right when its turn comes. Two
+    findings in one function share one model call; the re-scan after the patch checks the
+    rest. unfixed lists the findings the model is not asked about, each with a reason: a
+    class with no fix prompt (CWE-119 from Flawfinder), a function that cannot be located,
+    or more functions than MAX_FIXES.
+
+    When nothing can be sent, plan is the one finding pick_finding gives, so run_patch
+    reports why it cannot be fixed.
+    """
+    findings = [{**f, "file": meta["filename"]} for f in meta["findings"]]
+    chosen, unfixed = {}, []
+    for finding in findings:
+        try:
+            select_example(finding)
+            located = locate(meta["language"], source, finding["file"], int(finding["line"]))
+        except (ValueError, AmbiguousTarget) as exc:
+            unfixed.append({"finding": finding, "reason": f"no fix was attempted: {exc}"})
+            continue
+        chosen.setdefault((located.class_name, located.name), (located.start_line, finding))
+    if not chosen:
+        return [pick_finding(meta)], []
+    ordered = sorted(chosen.values(), key=lambda item: item[0], reverse=True)
+    for _, finding in ordered[MAX_FIXES:]:
+        unfixed.append({"finding": finding, "reason": f"more than {MAX_FIXES} vulnerable functions in one file"})
+    return [finding for _, finding in ordered[:MAX_FIXES]], unfixed
+
+
+def combine(results: list[PatchResult]) -> PatchResult:
+    """One result for the attempt log from the results of several fixes (in file order)."""
+    if len(results) == 1:
+        return results[0]
+    return PatchResult(
+        corrected_function="\n\n".join(r.corrected_function for r in results),
+        explanation=" ".join(r.explanation.strip() for r in results),
+        includes=tuple(dict.fromkeys(h for r in results for h in r.includes)),
+        raw_answer="\n\n".join(r.raw_answer for r in results),
+    )
+
+
+def unfixed_note(unfixed: list[dict]) -> str:
+    """The sentence that lists the findings the model was not asked to fix."""
+    if not unfixed:
+        return ""
+    names = ", ".join(f"{u['finding']['cwe']} ({u['finding']['rule_id']}) at line {u['finding']['line']}"
+                      for u in unfixed)
+    return f" Not fixed automatically: {names}."
+
+
 def run_patch(job_id: str, meta: dict) -> None:
-    """Ask the model for a fix for one finding and store the candidate on the job."""
+    """Ask the model for a fix for every vulnerable function and store ONE candidate on the job.
+
+    Each vulnerable function gets its own model call. The corrected functions are put back
+    one after the other (bottom of the file first) and the candidate is a single diff
+    against the original upload, so validation checks all of them together.
+    """
     folder = UPLOAD_DIR / job_id
-    finding = pick_finding(meta)
     attempts = meta.setdefault("attempts", [])
     attempt = {
         "attempt_number": len(attempts) + 1, "raw_model_answer": None, "corrected_function": None,
@@ -135,14 +198,25 @@ def run_patch(job_id: str, meta: dict) -> None:
     try:
         record["model_tag"] = read_config(ROOT / os.environ.get("MODEL_CONFIG", "configs/model.yaml"))["tag"]
         source = source_text((folder / "original").read_bytes(), meta["language"])
-        target = build_model_input(finding, source)
-        driver = driver_from_source(target.context + "\n" + target.function_source)
-        db_driver, evidence = driver if driver else (None, None)
-        result = generate_patch(finding, target.function_source, expected_behavior(target), db_driver,
-                                driver_evidence=evidence, log_path=folder / "generation.jsonl")
-        attempt["raw_model_answer"] = result.raw_answer
-        attempt["corrected_function"] = result.corrected_function
-        candidate = assemble_candidate(job_id, target, result, attempts, uploads_dir=UPLOAD_DIR)
+        plan, unfixed = plan_fixes(meta, source)
+        record["targets"] = [{"cwe": f["cwe"], "rule_id": f["rule_id"], "line": f["line"]} for f in plan]
+        record["unfixed"] = [{"cwe": u["finding"]["cwe"], "rule_id": u["finding"]["rule_id"],
+                              "line": u["finding"]["line"], "reason": u["reason"]} for u in unfixed]
+        steps, results, current = [], [], source
+        for finding in plan:
+            target = build_model_input(finding, current)     # built on the file as the earlier fixes left it
+            driver = driver_from_source(target.context + "\n" + target.function_source)
+            db_driver, evidence = driver if driver else (None, None)
+            result = generate_patch(finding, target.function_source, expected_behavior(target), db_driver,
+                                    driver_evidence=evidence, log_path=folder / "generation.jsonl")
+            current = reinsert_function(current, target, result.corrected_function)
+            steps.append((target, result.corrected_function))
+            results.append(result)
+        combined = combine(results[::-1])                     # the attempt log reads top of the file first
+        attempt["raw_model_answer"] = combined.raw_answer
+        attempt["corrected_function"] = combined.corrected_function
+        candidate = assemble_candidate(job_id, steps[-1][0], combined, attempts, uploads_dir=UPLOAD_DIR,
+                                       fixes=steps if len(steps) > 1 else None)
     except Exception as exc:
         code, message = describe_failure(exc)
         if code == "model_error":
@@ -155,36 +229,39 @@ def run_patch(job_id: str, meta: dict) -> None:
         write_meta(job_id, meta)
         return
 
-    record.update(generation_status="candidate_ready", explanation=result.explanation)
-    meta.update(status=VALIDATING, diff=candidate["diff"], explanation=result.explanation,
+    explanation = combined.explanation + unfixed_note(unfixed)
+    record.update(generation_status="candidate_ready", explanation=explanation)
+    meta.update(status=VALIDATING, diff=candidate["diff"], explanation=explanation,
                 attempts=candidate["attempt_log"])
     write_meta(job_id, meta)
 
 def run_validation(job_id: str, meta: dict) -> None:
-    """Validate the current candidate once and end the job. Opt-in: VALIDATE_PATCHES=1.
+    """Validate the current candidate once and publish the outcome (docs/job.md sections 6 and 8).
 
-    Test wiring, not the retry loop (P2): a failed validation ends in needs_human, it does
-    not go back to patching. Until the functional, scanner and attack steps are real,
-    VALIDATION_STUB decides their outcome (docs/validation.md).
+    The required checks are git_apply, functional and scanner, all real; the scanner step
+    uses the CWE of the finding the model was asked to fix. The result is bound to the
+    attempt it was started for and attached once. Status, decision and result reach
+    meta.json in one write. A failed validation ends in needs_human; going back to
+    patching with the stored feedback is P2's retry loop, which the generator cannot
+    serve yet. A validator crash leaves the result null and also ends in needs_human.
     """
     attempt = meta["attempts"][-1]
-    patch = UPLOAD_DIR / job_id / f"patch_attempt_{attempt['attempt_number']}.diff"
+    number = attempt["attempt_number"]
+    if not is_pending(meta, number):
+        return                                  # a replay: this attempt is already finished
+    patch = UPLOAD_DIR / job_id / f"patch_attempt_{number}.diff"
     try:
-        result = validate(job_id, patch, uploads_dir=UPLOAD_DIR)
+        record = meta["attempt_records"][-1]
+        cwes = sorted({t["cwe"] for t in record.get("targets") or []}) or [pick_finding(meta)["cwe"]]
+        result, details = validate_detailed(job_id, patch, uploads_dir=UPLOAD_DIR, target_cwe=cwes)
         check_result(result)
     except Exception:
         logger.exception("validation failed for job %s", job_id)
-        meta.update(status=NEEDS_HUMAN, decision=NEEDS_HUMAN, error="validation_error",
-                    explanation="Validation could not run, so the patch needs a human review.")
-        write_meta(job_id, meta)
-        return
-    attempt["validation_result"] = result
-    if result["ok"]:
-        meta.update(status=ACCEPTED, decision=ACCEPTED)
+        changed = crash_validation(meta, number)
     else:
-        meta.update(status=NEEDS_HUMAN, decision=NEEDS_HUMAN,
-                    explanation=f"The patch failed validation at {result['failed_step']}.")
-    write_meta(job_id, meta)
+        changed = finish_validation(meta, number, result, details)
+    if changed:
+        write_meta(job_id, meta)
 
 
 def run_scan(job_id: str) -> None:
@@ -210,7 +287,7 @@ def run_scan(job_id: str) -> None:
     meta["status"] = PATCHING
     write_meta(job_id, meta)
     run_patch(job_id, meta)
-    if meta["status"] == VALIDATING and os.environ.get("VALIDATE_PATCHES") == "1":
+    if meta["status"] == VALIDATING:
         run_validation(job_id, meta)
 
 
@@ -262,3 +339,38 @@ def get_job(job_id:str):
   if not meta_file.exists():
     raise HTTPException(status_code=404, detail="job ID not found")
   return to_contract(read_meta(job_id))
+
+
+def download_headers(filename: str) -> dict:
+    """Content-Disposition for a download named fixed_<filename>, safe for any upload name."""
+    name = f"fixed_{filename}"
+    plain = "".join(c if c.isascii() and (c.isalnum() or c in "._-") else "_" for c in name)
+    return {"Content-Disposition": f"attachment; filename=\"{plain}\"; filename*=UTF-8''{quote(name)}",
+            "X-Content-Type-Options": "nosniff"}
+
+
+@app.get("/jobs/{job_id}/fixed")
+def get_fixed_file(job_id: str):
+    """The patched file of an accepted single-file job, rebuilt from the original and the diff.
+
+    Nothing is stored: the patch is applied to a temporary copy, so the original upload
+    stays untouched. Only an accepted job has a fixed file.
+    """
+    try:
+        uuid.UUID(job_id)
+    except ValueError:
+        raise HTTPException(status_code=404, detail="job ID not found")
+    if not (UPLOAD_DIR / job_id / "meta.json").exists():
+        raise HTTPException(status_code=404, detail="job ID not found")
+    meta = read_meta(job_id)
+    if meta.get("status") != ACCEPTED or not meta.get("attempts"):
+        raise HTTPException(status_code=409, detail="Only an accepted job has a fixed file.")
+    patch = UPLOAD_DIR / job_id / f"patch_attempt_{meta['attempts'][-1]['attempt_number']}.diff"
+    with tempfile.TemporaryDirectory(prefix="fixed-download-") as tmp:
+        try:
+            export_fixed(job_id, patch, Path(tmp), uploads_dir=UPLOAD_DIR)
+        except PatchNotApplied:
+            raise HTTPException(status_code=409, detail="The patch no longer applies to the original file.")
+        content = (Path(tmp) / meta["filename"]).read_bytes()
+    return Response(content, media_type="application/octet-stream",
+                    headers=download_headers(meta["filename"]))

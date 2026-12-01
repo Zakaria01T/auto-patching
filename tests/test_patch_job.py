@@ -30,6 +30,9 @@ posix_only = pytest.mark.skipif(not hasattr(os, "O_NOFOLLOW"), reason="needs POS
 
 
 def run_job(tmp_path, monkeypatch, modes="good", finding=FINDING, content=SQL):
+    # These tests are about the patching step: stop at the candidate, before validation
+    # (tests/test_job_validation.py covers the validation that follows).
+    monkeypatch.setattr(main, "run_validation", lambda job_id, meta: None)
     monkeypatch.setattr(main, "UPLOAD_DIR", tmp_path)
     monkeypatch.setattr(main, "scan", lambda path, language: [finding])
     with serve(modes, replies={"get_user": GOOD}) as (base_url, model):

@@ -100,6 +100,28 @@ def fetch_job(job_id: str, api_url: str, get=requests.get, timeout: float = 15) 
     return parse_job(data)
 
 
+def fixed_file_name(job: dict) -> str:
+    """Name of the downloaded file: the upload's name with a fixed_ prefix."""
+    name = (job.get("filename") or "source").replace("\\", "/").rsplit("/", 1)[-1] or "source"
+    return f"fixed_{name}"
+
+
+def fetch_fixed_file(job_id: str, api_url: str, get=requests.get, timeout: float = 15) -> bytes:
+    """GET /jobs/{id}/fixed once. Return the patched file's bytes or raise JobError."""
+    url = f"{api_url.rstrip('/')}/jobs/{job_id}/fixed"
+    try:
+        resp = get(url, timeout=timeout)
+    except requests.exceptions.ConnectionError:
+        raise JobError(f"Cannot reach the API at {api_url}. Check that FastAPI is running.") from None
+    except requests.exceptions.Timeout:
+        raise JobError("The API did not answer in time. Try again.") from None
+    except requests.exceptions.RequestException as exc:
+        raise JobError(f"Download request failed: {exc}") from None
+    if not resp.ok:
+        raise JobError(f"Job API error {resp.status_code}: {error_detail(resp)}")
+    return resp.content
+
+
 def should_stop_polling(job: dict, validating_seconds: float = 0) -> bool:
     """True when the polling loop can stop."""
     status = job["status"]
@@ -157,6 +179,50 @@ def old_side_of_diff(diff: str):
         cur += 1
         prev_end = cur
     return "\n".join(parts) if parts else None
+
+
+CHANGE_CONTEXT = 3        # unchanged lines shown around a change
+
+
+def diff_changes(diff: str) -> list[dict]:
+    """One entry per separate change in a unified diff: first line, code before, code after.
+
+    Git joins changes that are less than two context blocks apart into one hunk, so a patch that
+    fixes two nearby functions can be a single hunk. Changes with more than CHANGE_CONTEXT
+    unchanged lines between them are split again here, each with a few lines of context.
+    """
+    hunks, current = [], None
+    for raw in (diff or "").splitlines():
+        m = HUNK_RE.match(raw)
+        if m:
+            current = {"start": int(m.group(1)), "lines": []}
+            hunks.append(current)
+        elif current is not None and not raw.startswith("\\"):
+            tag = raw[:1] if raw[:1] in ("+", "-", " ") else " "
+            current["lines"].append((tag, raw[1:] if raw[:1] in ("+", "-", " ") else raw))
+
+    changes = []
+    for hunk in hunks:
+        lines, old_no, old_numbers = hunk["lines"], hunk["start"], []
+        for tag, _ in lines:                       # the old-file line number of each entry
+            old_numbers.append(old_no)
+            old_no += tag != "+"
+        changed = [i for i, (tag, _) in enumerate(lines) if tag != " "]
+        groups = []
+        for i in changed:
+            if groups and i - groups[-1][1] - 1 <= CHANGE_CONTEXT:
+                groups[-1][1] = i
+            else:
+                groups.append([i, i])
+        for first, last in groups or [[0, max(len(lines) - 1, 0)]]:
+            lo, hi = max(0, first - CHANGE_CONTEXT), min(len(lines), last + CHANGE_CONTEXT + 1)
+            piece = lines[lo:hi]
+            changes.append({
+                "line": old_numbers[lo] if old_numbers else hunk["start"],
+                "before": "\n".join(t for tag, t in piece if tag != "+"),
+                "after": "\n".join(t for tag, t in piece if tag != "-"),
+            })
+    return changes
 
 
 def vulnerable_function(job: dict):
@@ -230,6 +296,7 @@ def describe_job(job: dict) -> dict:
         "vulnerable": vulnerable_function(job) if has_repair else None,
         "fixed": fixed,
         "diff": diff,
+        "changes": diff_changes(diff) if diff else [],
         # For human review the explanation is the failure reason, shown in the banner.
         "explanation": None if status == "needs_human" else explanation,
         "multiple_findings": len(job["findings"]) > 1,
@@ -283,6 +350,19 @@ def repair_html(view: dict) -> str:
     pill = "pill-ok" if label == LABEL_VALIDATED else "pill-warn"
     out = [f'<div class="job-h">Generated repair <span class="pill {pill}">{html.escape(label)}</span></div>']
 
+    changes = view.get("changes") or []
+    if len(changes) > 1:
+        out.append(f'<div class="pane-note">This patch makes {len(changes)} separate fixes in the file.</div>')
+        for number, change in enumerate(changes, 1):
+            out.append(f'<div class="fix-h">Fix {number} of {len(changes)} (line {change["line"]})</div>'
+                       '<div class="code-grid">'
+                       '<div class="code-pane"><div class="pane-title">Before</div>'
+                       f'{code_html(change["before"], f"Before, fix {number}")}</div>'
+                       '<div class="code-pane"><div class="pane-title">After</div>'
+                       f'{code_html(change["after"], f"After, fix {number}")}</div>'
+                       '</div>')
+        return _repair_tail(view, out)
+
     vuln, fixed = view["vulnerable"], view["fixed"]
     if vuln:
         note = "" if vuln[1] == "job" else '<div class="pane-note">Rebuilt from the diff; context may be partial.</div>'
@@ -298,6 +378,11 @@ def repair_html(view: dict) -> str:
                f'<div class="code-pane"><div class="pane-title">Generated corrected function</div>{right}</div>'
                '</div>')
 
+    return _repair_tail(view, out)
+
+
+def _repair_tail(view: dict, out: list) -> str:
+    """The explanation and the unified diff, shown under the code panes."""
     text = view["explanation"]
     out.append('<div class="job-h">Explanation</div>')
     out.append(f'<div class="explain">{html.escape(text)}</div>' if text
@@ -324,6 +409,7 @@ JOB_CSS = """
 .spin { width:16px; height:16px; flex:none; border:2px solid #34445D; border-top-color:#78ABFF;
         border-radius:50%; animation:jobspin .8s linear infinite; }
 @keyframes jobspin { to { transform:rotate(360deg); } }
+.fix-h { color:#C6DEFF; font-weight:600; margin:1.1rem 0 .4rem; text-align:left; }
 .code-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
 @media (max-width:900px) { .code-grid { grid-template-columns:minmax(0,1fr); } }
 .code-pane { min-width:0; text-align:left; }

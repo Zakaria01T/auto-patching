@@ -365,3 +365,85 @@ def test_streamlit_listens_on_all_interfaces_for_other_machines():
 
 def html_has_class(markup, name):
     return re.search(rf'class="[^"]*\b{name}\b', markup) is not None
+
+# ------------------------------------------------------------ fixed file download
+
+class FileResponse(FakeResponse):
+    def __init__(self, content=b"", **kw):
+        super().__init__(**kw)
+        self.content = content
+
+
+def fetch_fixed(response=None, exc=None):
+    calls = []
+
+    def get(url, timeout):
+        calls.append(url)
+        if exc:
+            raise exc
+        return response
+    try:
+        return jv.fetch_fixed_file("abc", "http://api:8000/", get=get), calls
+    except jv.JobError as error:
+        return error, calls
+
+
+def test_fixed_file_is_read_from_the_fixed_endpoint():
+    content, calls = fetch_fixed(FileResponse(b"int x;\n"))
+    assert content == b"int x;\n" and calls == ["http://api:8000/jobs/abc/fixed"]
+
+
+def test_fixed_file_not_available_shows_the_backend_detail():
+    error, _ = fetch_fixed(FileResponse(status_code=409, payload={"detail": "Only an accepted job has a fixed file."}))
+    assert isinstance(error, jv.JobError) and "409" in str(error) and "Only an accepted job" in str(error)
+
+
+@pytest.mark.parametrize("exc, words", [
+    (requests.exceptions.ConnectionError(), "Cannot reach the API"),
+    (requests.exceptions.Timeout(), "did not answer in time"),
+    (requests.exceptions.RequestException("boom"), "Download request failed"),
+])
+def test_fixed_file_request_errors_are_reported(exc, words):
+    error, _ = fetch_fixed(exc=exc)
+    assert isinstance(error, jv.JobError) and words in str(error)
+
+
+@pytest.mark.parametrize("filename, expected", [
+    ("source.c", "fixed_source.c"), (None, "fixed_source"), ("", "fixed_source"),
+    ("dir/page.py", "fixed_page.py"), ("..\\evil.py", "fixed_evil.py"),
+])
+def test_downloaded_file_name_has_the_fixed_prefix_and_no_folder(filename, expected):
+    assert jv.fixed_file_name({"filename": filename}) == expected
+
+
+def test_page_offers_the_download_only_for_an_accepted_job():
+    text = (UI_DIR / "app.py").read_text(encoding="utf-8")
+    assert 'job["status"] == "accepted"' in text and "st.download_button(" in text
+
+
+# ------------------------------------------------------- several fixes in one patch
+
+TWO_FIXES = ("--- a/f.py\n+++ b/f.py\n@@ -1,3 +1,3 @@\n def a(x):\n-    return x + 1\n+    return x + 2\n \n"
+             "@@ -10,3 +10,3 @@\n def b(y):\n-    return y + '<'\n+    return y + '>'\n \n")
+
+
+def test_diff_changes_gives_one_entry_for_each_hunk():
+    changes = jv.diff_changes(TWO_FIXES)
+    assert [c["line"] for c in changes] == [1, 10]
+    assert changes[0]["before"] == "def a(x):\n    return x + 1\n" and changes[0]["after"] == "def a(x):\n    return x + 2\n"
+    assert "y + '<'" in changes[1]["before"] and "y + '>'" in changes[1]["after"] and "'<'" not in changes[1]["after"]
+    assert jv.diff_changes("") == [] and jv.diff_changes(None) == []
+
+
+def test_a_patch_with_several_fixes_shows_each_one_before_and_after():
+    v = view(job(diff=TWO_FIXES, attempts=[attempt(diff=TWO_FIXES)]))
+    out = jv.repair_html(v)
+    assert "2 separate fixes" in out and "Fix 1 of 2 (line 1)" in out and "Fix 2 of 2 (line 10)" in out
+    assert out.count('pane-title">Before') == 2 and out.count('pane-title">After') == 2
+    assert "return x + 1" in out and "return x + 2" in out and "y + &#x27;&lt;&#x27;" in out
+    assert "Unified diff" in out and "\n" not in out
+
+
+def test_a_patch_with_one_fix_keeps_the_single_pair_view():
+    out = jv.repair_html(view(job()))
+    assert "separate fixes" not in out and "Generated corrected function" in out

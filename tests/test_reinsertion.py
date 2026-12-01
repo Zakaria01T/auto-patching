@@ -265,3 +265,43 @@ def test_integrity_change_during_publication_removes_artifact(tmp_path, monkeypa
     assert exc.value.code == "integrity"
     assert original.read_bytes() == b"external change during publication"
     assert set(folder.iterdir()) == {original, folder / "meta.json"}
+
+
+TWO = '''import sqlite3
+
+
+def first(conn, name):
+    return conn.execute("SELECT 1 WHERE n = '" + name + "'").fetchall()
+
+
+def second(conn, name):
+    return conn.execute("SELECT 2 WHERE n = '" + name + "'").fetchall()
+'''
+FIRST_FIXED = '''def first(conn, name):
+    return conn.execute("SELECT 1 WHERE n = ?", (name,)).fetchall()'''
+SECOND_FIXED = '''def second(conn, name):
+    return conn.execute("SELECT 2 WHERE n = ?", (name,)).fetchall()'''
+
+
+def test_several_fixes_make_one_diff_applied_bottom_up(tmp_path):
+    uid, folder, original = setup_upload(tmp_path, TWO.encode())
+    t_first, t_second = target(TWO, line=5), target(TWO, line=9)
+    # the second function is fixed first, so the line numbers of the first one stay valid
+    after_second = p.reinsert_function(TWO, t_second, SECOND_FIXED)
+    t_first_now = target(after_second, line=5)
+    result, log = parsed(t_first_now, FIRST_FIXED)
+    candidate = p.assemble_candidate(uid, t_first_now, result, log, uploads_dir=tmp_path,
+                                     fixes=[(t_second, SECOND_FIXED), (t_first_now, FIRST_FIXED)])
+    preview = candidate["patched_preview"]
+    assert "(name,)" in preview and preview.count("?") == 2 and "+ name +" not in preview
+    assert candidate["diff"].count("@@") >= 2 and candidate["diff"].startswith("--- a/app.py\n+++ b/app.py\n")
+    assert original.read_bytes() == TWO.encode()
+    assert (folder / "patch_attempt_1.diff").read_bytes() == candidate["diff"].encode()
+
+
+def test_fixes_for_a_different_file_are_refused(tmp_path):
+    uid, _, _ = setup_upload(tmp_path, TWO.encode())
+    other = target(TWO, line=5, file="other.py")
+    result, log = parsed(other, FIRST_FIXED)
+    with pytest.raises(p.FunctionReinsertionError, match="does not identify this source"):
+        p.assemble_candidate(uid, other, result, log, uploads_dir=tmp_path, fixes=[(other, FIRST_FIXED)])
