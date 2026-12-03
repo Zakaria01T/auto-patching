@@ -26,6 +26,23 @@ streamlit run ui/app.py
 Then open **Metrics Dashboard**. With another file:
 `DASHBOARD_RESULTS_PATH=<file> streamlit run ui/app.py`.
 
+## Why JSON Lines, not SQLite
+
+- **It is the agreed format.** The dashboard contract and the dashboard's
+  loader already read JSON Lines, so the producer writes exactly what is read,
+  with no conversion step.
+- **Nothing to install or migrate.** Appending a line needs only the standard
+  library: no database file, no schema migrations, no new dependency in the API
+  or in CI.
+- **Readable by anyone.** One run is one line of JSON. A second person can open
+  the file in any editor, `grep` it or load it with `jq` or pandas.
+- **Safe enough for this load.** Each record is one write under a lock, so a
+  reader never sees half a record. There is one API process and a few jobs at a
+  time, far from what a file can handle.
+- **When SQLite would be worth it:** many processes writing at once, records
+  that must be updated in place, or queries over a large history. None of these
+  applies today; the records are append-only and the dashboard reads them all.
+
 ## Where each field comes from
 
 | Field | Source |
