@@ -3,10 +3,13 @@
 import json
 from pathlib import Path
 
+from streamlit.testing.v1 import AppTest
+
 from ui import dashboard_metrics as dm
 
 
 FIXTURE = Path(__file__).parent / "fixtures" / "dashboard_sample.jsonl"
+PAGE = Path(__file__).resolve().parents[1] / "ui" / "pages" / "2_Metrics_Dashboard.py"
 
 
 def record(run_id, vclass, status=None, *, valid, functional, attack, regression,
@@ -91,6 +94,15 @@ def test_fix_chart_has_measured_cumulative_rate_and_80_percent_target():
     assert [row["fix_rate_pct"] for row in chart] == [100, 50, 200 / 3, 50]
 
 
+def test_operational_chart_is_suppressed_when_required_evidence_is_unknown():
+    row = record("r1", "xss", "needs_human", valid=True, functional=False, attack=None,
+                 regression=None, duration=None, attempts=attempts(1),
+                 ended_at="2026-12-01T10:00:00Z", dataset_split="operational")
+    view = dm.calculate_dashboard([row])
+    assert view["overall"]["fix_rate_pct"] is None
+    assert view["fix_rate_chart"] == []
+
+
 def test_empty_store_and_division_by_zero(tmp_path):
     records, malformed, errors = dm.load_results(tmp_path / "missing.jsonl")
     assert records == [] and malformed == 0 and errors == []
@@ -146,6 +158,42 @@ def test_run_details_expose_diff_validation_and_pr_link():
     assert details[0]["diff"].startswith("--- a/app.py")
     assert details[0]["validation_result"]["test_output"] == "Passed"
     assert row["pr_link"] == "https://github.com/example/project/pull/1"
+
+
+def test_streamlit_page_renders_kpis_chart_and_run_drilldown(monkeypatch):
+    monkeypatch.setenv("DASHBOARD_RESULTS_PATH", str(FIXTURE))
+    app = AppTest.from_file(str(PAGE)).run()
+    assert not app.exception
+    values = {metric.label: metric.value for metric in app.metric}
+    assert values == {
+        "Fix rate": "50.00%",
+        "Regressions": "1",
+        "Average retries per run": "0.75",
+        "Time per fix": "20.00 s",
+    }
+    assert len(app.get("vega_lite_chart")) == 1
+    assert "By vulnerability type" in [heading.value for heading in app.subheader]
+    assert app.selectbox[-1].label == "Select a run"
+    assert app.expander[0].label == "Attempt 1"
+    assert any("--- a/app.py" in item.value for item in app.expander[0].code)
+    assert any("test_output" in item.value for item in app.expander[0].json)
+    assert [(link.label, link.url) for link in app.get("link_button")] == [
+        ("Open pull request", "https://github.com/example/project/pull/1")
+    ]
+
+
+def test_streamlit_page_does_not_render_operational_chart_with_unknown_evidence(monkeypatch, tmp_path):
+    row = json.loads(FIXTURE.read_text(encoding="utf-8").splitlines()[0])
+    row["id"] = "00000000-0000-4000-8000-000000000099"
+    row["status"] = "needs_human"
+    row["functional_test_pass"] = None
+    path = tmp_path / "incomplete-operational.jsonl"
+    path.write_text(json.dumps(row) + "\n", encoding="utf-8")
+    monkeypatch.setenv("DASHBOARD_RESULTS_PATH", str(path))
+    app = AppTest.from_file(str(PAGE)).run()
+    assert not app.exception
+    assert len(app.get("vega_lite_chart")) == 0
+    assert any("Fix-rate chart unavailable" in message.value for message in app.info)
 
 
 def test_needs_human_runs_are_a_separate_view():

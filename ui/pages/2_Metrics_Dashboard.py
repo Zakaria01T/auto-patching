@@ -82,10 +82,12 @@ regression_text = _display(metrics["regression_count"])
 regression_delta = (f"{_display(metrics['regression_rate_pct'], '%')} of "
                     f"{metrics['regressions_evaluable']} evaluable")
 columns[1].metric("Regressions", regression_text, regression_delta)
-retry_text = _display(metrics["retry_total"])
-retry_delta = (_display(metrics["retry_average"]) + " retries/run"
-               if metrics["retry_average"] is not None else "history incomplete or no eligible runs")
-columns[2].metric("Retries", retry_text, retry_delta)
+retry_average = _display(metrics["retry_average"])
+retry_delta = (f"{_display(metrics['retry_total'])} total retries · "
+               f"{metrics['retry_histories_known']}/{metrics['eligible_runs']} histories complete"
+               if metrics["retry_history_complete"]
+               else f"{metrics['retry_histories_known']}/{metrics['eligible_runs']} histories complete")
+columns[2].metric("Average retries per run", retry_average, retry_delta)
 if not metrics["retry_history_complete"]:
     st.caption(
         f"Known-history subtotal: {metrics['retry_known_subtotal']} retries across "
@@ -101,7 +103,10 @@ if view["fix_rate_chart"]:
     st.line_chart(view["fix_rate_chart"], x="run", y=["fix_rate_pct", "target_pct"])
     st.caption("The flat target series marks the 80% fix-rate threshold; values are cumulative over eligible runs.")
 else:
-    st.info("No eligible runs to chart.")
+    if metrics["eligible_runs"] and metrics["fix_rate_pct"] is None:
+        st.info("Fix-rate chart unavailable: this cohort lacks required outcome evidence.")
+    else:
+        st.info("No eligible runs to chart.")
 
 st.subheader("By vulnerability type")
 class_rows = []

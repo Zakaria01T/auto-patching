@@ -288,20 +288,23 @@ def calculate_dashboard(records: list[dict]) -> dict:
     if len(splits) > 1 or len(cohorts) > 1:
         raise ValueError("Select exactly one dataset split and one cohort before aggregation.")
     eligible = [record for record in records if is_eligible(record)]
+    overall_metrics = _metrics(records)
     per_class = {}
     for vclass in VULNERABILITY_CLASSES:
         per_class[vclass] = _metrics([row for row in eligible if row["vulnerability_class"] == vclass])
     ordered = sorted(eligible, key=lambda row: (row["ended_at"] or "", row["id"]))
     chart, fixes_so_far = [], 0
-    for index, row in enumerate(ordered, 1):
-        fixes_so_far += is_fix(row)
-        chart.append({
-            "run": f"{index}: {row['id'][:8]}",
-            "fix_rate_pct": 100.0 * fixes_so_far / index,
-            "target_pct": 80.0,
-        })
+    # Do not publish a numeric line when the overall KPI itself is not measurable.
+    if overall_metrics["fix_rate_pct"] is not None:
+        for index, row in enumerate(ordered, 1):
+            fixes_so_far += is_fix(row)
+            chart.append({
+                "run": f"{index}: {row['id'][:8]}",
+                "fix_rate_pct": 100.0 * fixes_so_far / index,
+                "target_pct": 80.0,
+            })
     return {
-        "overall": _metrics(records), "per_class": per_class,
+        "overall": overall_metrics, "per_class": per_class,
         "fix_rate_chart": chart, "runs": eligible,
         "needs_human": [row for row in eligible if row.get("status") == "needs_human"],
     }
