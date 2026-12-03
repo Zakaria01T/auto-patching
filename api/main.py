@@ -240,15 +240,15 @@ def run_patch(job_id: str, meta: dict, retry_appendix: str | None = None) -> Non
                 attempts=candidate["attempt_log"])
     write_meta(job_id, meta)
 
-def run_validation(job_id: str, meta: dict) -> None:
+def run_validation(job_id: str, meta: dict, *, retry_on_actionable: bool = False) -> None:
     """Validate the current candidate once and publish the outcome (docs/job.md sections 6 and 8).
 
     The required checks are git_apply, functional and scanner, all real; the scanner step
     uses the CWE of the finding the model was asked to fix. The result is bound to the
     attempt it was started for and attached once. Status, decision and result reach
-    meta.json in one write. A failed validation ends in needs_human; going back to
-    patching with the stored feedback is P2's retry loop, which the generator cannot
-    serve yet. A validator crash leaves the result null and also ends in needs_human.
+    meta.json in one write. When called by run_scan, an actionable failed result below the
+    attempt budget transitions directly to patching, avoiding a transient terminal state.
+    A validator crash leaves the result null and is never retried.
     """
     attempt = meta["attempts"][-1]
     number = attempt["attempt_number"]
@@ -265,6 +265,11 @@ def run_validation(job_id: str, meta: dict) -> None:
         changed = crash_validation(meta, number)
     else:
         changed = finish_validation(meta, number, result, details)
+        if (changed and retry_on_actionable and result.get("ok") is False
+                and details.get("actionable") and number < MAX_ATTEMPTS):
+            # Publish validating -> patching atomically; needs_human is reserved for
+            # exhausted, non-actionable, or untrustworthy validation outcomes.
+            meta.update(status=PATCHING, decision=None, diff=None, explanation=None)
     if changed:
         write_meta(job_id, meta)
 
@@ -310,19 +315,20 @@ def run_scan(job_id: str) -> None:
         if meta.get("status") != VALIDATING:
             return
 
-        run_validation(job_id, meta)
+        run_validation(job_id, meta, retry_on_actionable=True)
         meta = read_meta(job_id)
         if meta.get("status") == ACCEPTED:
             return
-        if meta.get("status") != NEEDS_HUMAN:
-            return
-        if attempt_index + 1 >= MAX_ATTEMPTS:
+        if meta.get("status") != PATCHING:
             return
 
         # Only a completed, actionable P3 failure is safe to feed back to the model.
         attempts = meta.get("attempts") or []
         records = meta.get("attempt_records") or []
         if not attempts or not records:
+            meta.update(status=NEEDS_HUMAN, decision=NEEDS_HUMAN,
+                        explanation="Validation feedback is unavailable; human review is required.")
+            write_meta(job_id, meta)
             return
         latest = attempts[-1]
         result = latest.get("validation_result")
@@ -330,12 +336,18 @@ def run_scan(job_id: str) -> None:
                        if item.get("attempt_number") == latest.get("attempt_number")), None)
         if (not isinstance(result, dict) or result.get("ok") is not False
                 or not record or not record.get("validation_actionable")):
+            meta.update(status=NEEDS_HUMAN, decision=NEEDS_HUMAN,
+                        explanation="The validation failure cannot be retried safely; human review is required.")
+            write_meta(job_id, meta)
             return
 
         target_cwes = [item.get("cwe") for item in record.get("targets") or []
                        if isinstance(item.get("cwe"), str)]
         retry_appendix = build_retry_appendix(attempt_index + 2, result, target_cwes=target_cwes)
         if retry_appendix is None:
+            meta.update(status=NEEDS_HUMAN, decision=NEEDS_HUMAN,
+                        explanation="P5 retry feedback could not be prepared safely; human review is required.")
+            write_meta(job_id, meta)
             return
 
 
