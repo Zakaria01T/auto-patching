@@ -5,22 +5,23 @@ import ast
 import os
 import tempfile
 import textwrap
+import time
 from urllib.parse import quote
 
-from patcher.generate import read_config
 from patcher.model_input.builder import build_model_input
 from patcher.model_input.errors import AmbiguousTarget
 from patcher.model_input.locator import locate
 from patcher.patch_service import (EmptyReplyError, MalformedReplyError, ModelTimeoutError,
                                    PatchError, PatchResult, UnchangedFunctionError,
                                    generate_patch)
-from patcher.prompts import PROMPT_VERSION, ROOT, driver_from_source, select_example
+from patcher.prompts import PROMPT_VERSION, driver_from_source, select_example
 from patcher.reinsertion import (FunctionReinsertionError, PatchAssemblyError,
                                  assemble_candidate, reinsert_function, source_text)
 from datetime import datetime, timezone
 from pathlib import Path
 
 from fastapi import BackgroundTasks, FastAPI, File, HTTPException, Response, UploadFile
+from results_log import append_once, model_identity, operational_cohort, operational_record
 from scanner import scan
 from validation import (PatchNotApplied, check_result, crash_validation, export_fixed,
                         finish_validation, is_pending, validate_detailed)
@@ -196,7 +197,10 @@ def run_patch(job_id: str, meta: dict) -> None:
     write_meta(job_id, meta)
 
     try:
-        record["model_tag"] = read_config(ROOT / os.environ.get("MODEL_CONFIG", "configs/model.yaml"))["tag"]
+        # The model identity is resolved once and the same config and URL are passed to every
+        # call below, so the run's record names the model that really answered (docs/dashboard.md, 5).
+        identity, config_path, base_url = model_identity()
+        record.update(identity, cohort_id=operational_cohort(identity, PROMPT_VERSION, validation_protocol()))
         source = source_text((folder / "original").read_bytes(), meta["language"])
         plan, unfixed = plan_fixes(meta, source)
         record["targets"] = [{"cwe": f["cwe"], "rule_id": f["rule_id"], "line": f["line"]} for f in plan]
@@ -208,7 +212,8 @@ def run_patch(job_id: str, meta: dict) -> None:
             driver = driver_from_source(target.context + "\n" + target.function_source)
             db_driver, evidence = driver if driver else (None, None)
             result = generate_patch(finding, target.function_source, expected_behavior(target), db_driver,
-                                    driver_evidence=evidence, log_path=folder / "generation.jsonl")
+                                    driver_evidence=evidence, log_path=folder / "generation.jsonl",
+                                    config_path=config_path, base_url=base_url)
             current = reinsert_function(current, target, result.corrected_function)
             steps.append((target, result.corrected_function))
             results.append(result)
@@ -234,6 +239,26 @@ def run_patch(job_id: str, meta: dict) -> None:
     meta.update(status=VALIDATING, diff=candidate["diff"], explanation=explanation,
                 attempts=candidate["attempt_log"])
     write_meta(job_id, meta)
+
+def validation_protocol() -> str:
+    """The validation policy a run used, for its cohort: the required steps and the sandbox."""
+    from validation import REQUIRED_STEPS, sandbox
+    return f"p3-v1:required={','.join(REQUIRED_STEPS)};sandbox={'docker' if sandbox.enabled() else 'off'}"
+
+
+def log_result(job_id: str, meta: dict, started: float) -> None:
+    """Append the job's run record to the results store once, when it is terminal and eligible.
+
+    A replay never adds a second line (results_log.store.append_once). A logging problem is
+    logged and never changes the job.
+    """
+    try:
+        run = operational_record(meta, duration_seconds=time.monotonic() - started)
+        if run is not None:
+            append_once(run)
+    except Exception:
+        logger.exception("could not write the run record of job %s", job_id)
+
 
 def run_validation(job_id: str, meta: dict) -> None:
     """Validate the current candidate once and publish the outcome (docs/job.md sections 6 and 8).
@@ -286,9 +311,11 @@ def run_scan(job_id: str) -> None:
         return
     meta["status"] = PATCHING
     write_meta(job_id, meta)
+    started = time.monotonic()           # Time per Fix starts here, after the scan (docs/dashboard.md, 2)
     run_patch(job_id, meta)
     if meta["status"] == VALIDATING:
         run_validation(job_id, meta)
+    log_result(job_id, meta, started)
 
 
 @app.get("/health")
