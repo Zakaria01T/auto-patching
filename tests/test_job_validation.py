@@ -469,3 +469,80 @@ def test_plan_fixes_caps_the_number_of_functions(monkeypatch):
     plan, unfixed = main.plan_fixes(meta, TWO_FUNCTIONS.decode())
     assert [f["line"] for f in plan] == [10]
     assert [u["finding"]["line"] for u in unfixed] == [5] and "more than 1" in unfixed[0]["reason"]
+
+
+# Validation retry loop: the model receives P5's stage-specific appendix and each
+# candidate keeps its own attempt log and patch artifact.
+@posix_only
+def test_actionable_validation_failure_retries_and_accepts_second_candidate(tmp_path, monkeypatch):
+    first = reply(SQLI_01_WRONG)  # parameterized, but changes the normal return behavior
+    second = reply(SQLI_01_FIXED)
+    job_id, job, meta, model = run_job(
+        tmp_path, monkeypatch, "source.py", SQLI_01, [SQLI_01_FINDING],
+        {"get_user": [first, second]},
+    )
+
+    assert job["status"] == main.ACCEPTED and job["decision"] == main.ACCEPTED
+    assert len(job["attempts"]) == 2
+    assert [item["attempt_number"] for item in job["attempts"]] == [1, 2]
+    assert job["attempts"][0]["validation_result"]["ok"] is False
+    assert job["attempts"][0]["validation_result"]["failed_step"] == "functional"
+    assert job["attempts"][1]["validation_result"]["ok"] is True
+    assert job["attempts"][0]["raw_model_answer"] == first
+    assert job["attempts"][1]["raw_model_answer"] == second
+    assert len(model.calls) == 2
+
+    retry_user = next(message["content"] for message in model.calls[1]["messages"]
+                      if message["role"] == "user")
+    assert "RETRY FEEDBACK (attempt 2; failed step: functional)" in retry_user
+    assert "<P5-RETRY-DATA-BEGIN>" in retry_user
+    assert "test_output_tail:" in retry_user
+    assert (tmp_path / job_id / "original").read_bytes() == SQLI_01
+    assert sorted(path.name for path in (tmp_path / job_id).glob("patch_attempt_*.diff")) == [
+        "patch_attempt_1.diff", "patch_attempt_2.diff"
+    ]
+    assert len(meta["attempt_records"]) == 2
+
+
+@posix_only
+def test_three_actionable_validation_failures_escalate_and_keep_every_artifact(tmp_path, monkeypatch):
+    wrong = reply(SQLI_01_WRONG)
+    job_id, job, meta, model = run_job(
+        tmp_path, monkeypatch, "source.py", SQLI_01, [SQLI_01_FINDING],
+        {"get_user": [wrong]},
+    )
+
+    assert job["status"] == main.NEEDS_HUMAN and job["decision"] == main.NEEDS_HUMAN
+    assert len(job["attempts"]) == 3
+    assert [item["attempt_number"] for item in job["attempts"]] == [1, 2, 3]
+    assert all(item["validation_result"]["ok"] is False for item in job["attempts"])
+    assert len(model.calls) == 3  # never a fourth generation
+    assert len(meta["attempt_records"]) == 3
+    for number, attempt in enumerate(job["attempts"], start=1):
+        assert attempt["raw_model_answer"] == wrong
+        assert attempt["corrected_function"] is not None
+        assert attempt["diff"] is not None
+        assert attempt["validation_result"] is not None
+        assert (tmp_path / job_id / f"patch_attempt_{number}.diff").is_file()
+    assert len((tmp_path / job_id / "generation.jsonl").read_text().splitlines()) == 3
+    assert (tmp_path / job_id / "original").read_bytes() == SQLI_01
+
+
+@posix_only
+def test_non_actionable_validation_failure_does_not_retry(tmp_path, monkeypatch):
+    # A missing functional fixture cannot be repaired by another model generation.
+    source = SQL.replace(b"def get_user(conn, name):\\n",
+                         b'import os\\n\\n\\ndef get_user(conn, name):\\n    os.environ["NEEDS_A_SECRET"]\\n')
+    finding = dict(FINDING, line=9)
+    fixed = reply('''def get_user(conn, name):
+    import os
+    os.environ["NEEDS_A_SECRET"]
+    cur = conn.execute("SELECT * FROM users WHERE name = ?", (name,))
+    return cur.fetchall()''')
+    job_id, job, meta, model = run_job(
+        tmp_path, monkeypatch, "page.py", source, [finding], {"get_user": fixed}
+    )
+    assert job["status"] == main.NEEDS_HUMAN
+    assert len(job["attempts"]) == 1 and len(model.calls) == 1
+    assert meta["attempt_records"][0]["validation_actionable"] is False
+    assert (tmp_path / job_id / "original").read_bytes() == source

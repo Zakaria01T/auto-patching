@@ -15,6 +15,7 @@ from patcher.patch_service import (EmptyReplyError, MalformedReplyError, ModelTi
                                    PatchError, PatchResult, UnchangedFunctionError,
                                    generate_patch)
 from patcher.prompts import PROMPT_VERSION, ROOT, driver_from_source, select_example
+from patcher.retry import build_retry_appendix
 from patcher.reinsertion import (FunctionReinsertionError, PatchAssemblyError,
                                  assemble_candidate, reinsert_function, source_text)
 from datetime import datetime, timezone
@@ -33,6 +34,7 @@ UPLOAD_DIR = Path(__file__).resolve().parent.parent / "data" / "uploads"
 LANGUAGES = {".py": "python",".c": "c"}
 MAX_BYTES = 1_000_000 
 MAX_FIXES = 5      # vulnerable functions fixed in one candidate
+MAX_ATTEMPTS = 3   # candidate generations, including the first attempt
 
 CONTRACT_FIELDS = [
     "id", "status", "language", "filename",
@@ -174,7 +176,7 @@ def unfixed_note(unfixed: list[dict]) -> str:
     return f" Not fixed automatically: {names}."
 
 
-def run_patch(job_id: str, meta: dict) -> None:
+def run_patch(job_id: str, meta: dict, retry_appendix: str | None = None) -> None:
     """Ask the model for a fix for every vulnerable function and store ONE candidate on the job.
 
     Each vulnerable function gets its own model call. The corrected functions are put back
@@ -207,8 +209,11 @@ def run_patch(job_id: str, meta: dict) -> None:
             target = build_model_input(finding, current)     # built on the file as the earlier fixes left it
             driver = driver_from_source(target.context + "\n" + target.function_source)
             db_driver, evidence = driver if driver else (None, None)
+            model_options = {"driver_evidence": evidence, "log_path": folder / "generation.jsonl"}
+            if retry_appendix is not None:
+                model_options["retry_appendix"] = retry_appendix
             result = generate_patch(finding, target.function_source, expected_behavior(target), db_driver,
-                                    driver_evidence=evidence, log_path=folder / "generation.jsonl")
+                                    **model_options)
             current = reinsert_function(current, target, result.corrected_function)
             steps.append((target, result.corrected_function))
             results.append(result)
@@ -265,7 +270,7 @@ def run_validation(job_id: str, meta: dict) -> None:
 
 
 def run_scan(job_id: str) -> None:
-    """Background task: scan the saved upload and record the result."""
+    """Scan once, then retry actionable validation failures up to MAX_ATTEMPTS."""
     meta = read_meta(job_id)
     meta["status"] = SCANNING
     write_meta(job_id, meta)
@@ -275,7 +280,7 @@ def run_scan(job_id: str) -> None:
         findings = scan(str(original), meta["language"])
     except Exception:
         logger.exception("scan failed for job %s", job_id)
-        meta["error"] = "scan failed"      
+        meta["error"] = "scan failed"
         write_meta(job_id, meta)
         return
 
@@ -284,11 +289,54 @@ def run_scan(job_id: str) -> None:
         meta["status"] = CLEAN             # nothing found: stop here, no model
         write_meta(job_id, meta)
         return
+
     meta["status"] = PATCHING
     write_meta(job_id, meta)
-    run_patch(job_id, meta)
-    if meta["status"] == VALIDATING:
+    retry_appendix = None
+
+    for attempt_index in range(MAX_ATTEMPTS):
+        # A retry starts a fresh candidate against the immutable original upload.
+        meta = read_meta(job_id)
+        if attempt_index:
+            meta.update(status=PATCHING, decision=None, diff=None, explanation=None)
+            meta.pop("error", None)
+            write_meta(job_id, meta)
+
+        if retry_appendix is None:
+            run_patch(job_id, meta)
+        else:
+            run_patch(job_id, meta, retry_appendix=retry_appendix)
+        meta = read_meta(job_id)
+        if meta.get("status") != VALIDATING:
+            return
+
         run_validation(job_id, meta)
+        meta = read_meta(job_id)
+        if meta.get("status") == ACCEPTED:
+            return
+        if meta.get("status") != NEEDS_HUMAN:
+            return
+        if attempt_index + 1 >= MAX_ATTEMPTS:
+            return
+
+        # Only a completed, actionable P3 failure is safe to feed back to the model.
+        attempts = meta.get("attempts") or []
+        records = meta.get("attempt_records") or []
+        if not attempts or not records:
+            return
+        latest = attempts[-1]
+        result = latest.get("validation_result")
+        record = next((item for item in records
+                       if item.get("attempt_number") == latest.get("attempt_number")), None)
+        if (not isinstance(result, dict) or result.get("ok") is not False
+                or not record or not record.get("validation_actionable")):
+            return
+
+        target_cwes = [item.get("cwe") for item in record.get("targets") or []
+                       if isinstance(item.get("cwe"), str)]
+        retry_appendix = build_retry_appendix(attempt_index + 2, result, target_cwes=target_cwes)
+        if retry_appendix is None:
+            return
 
 
 @app.get("/health")
