@@ -11,7 +11,7 @@ import math
 import os
 import re
 import uuid
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -117,7 +117,9 @@ def validate_record(record) -> str | None:
         uuid.UUID(record["id"])
     except (ValueError, AttributeError):
         return "id must be a UUID string"
-    if not isinstance(record["dataset_split"], str) or record["dataset_split"] not in {"operational", "dev", "benchmark"}:
+    if not isinstance(record["dataset_split"], str) or record["dataset_split"] not in {
+        "operational", "dev", "benchmark",
+    }:
         return "unknown dataset_split"
     if record["dataset_split"] == "operational":
         if "status" not in record:
@@ -225,6 +227,13 @@ def scope_records(records: list[dict], dataset_split: str, cohort_id: str) -> li
             if row["dataset_split"] == dataset_split and row["cohort_id"] == cohort_id]
 
 
+def _ended_at_sort_key(value: str | None) -> datetime:
+    """Normalize accepted UTC timestamp forms, including optional fractions, chronologically."""
+    if value is None:
+        return datetime.min.replace(tzinfo=timezone.utc)
+    return datetime.fromisoformat(value.replace("Z", "+00:00")).astimezone(timezone.utc)
+
+
 def _metrics(records: list[dict]) -> dict:
     eligible = [row for row in records if is_eligible(row)]
     fix_count = sum(is_fix(row) for row in eligible)
@@ -292,7 +301,7 @@ def calculate_dashboard(records: list[dict]) -> dict:
     per_class = {}
     for vclass in VULNERABILITY_CLASSES:
         per_class[vclass] = _metrics([row for row in eligible if row["vulnerability_class"] == vclass])
-    ordered = sorted(eligible, key=lambda row: (row["ended_at"] or "", row["id"]))
+    ordered = sorted(eligible, key=lambda row: (_ended_at_sort_key(row["ended_at"]), row["id"]))
     chart, fixes_so_far = [], 0
     # Do not publish a numeric line when the overall KPI itself is not measurable.
     if overall_metrics["fix_rate_pct"] is not None:

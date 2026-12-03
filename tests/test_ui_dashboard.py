@@ -94,6 +94,24 @@ def test_fix_chart_has_measured_cumulative_rate_and_80_percent_target():
     assert [row["fix_rate_pct"] for row in chart] == [100, 50, 200 / 3, 50]
 
 
+def test_chart_orders_optional_fractional_utc_timestamps_by_instant():
+    later_fix = record("r2", "xss", valid=True, functional=True, attack=True,
+                       regression=None, duration=2, attempts=[],
+                       ended_at="2026-12-01T10:00:00.1Z")
+    earlier_failure = record("r1", "xss", valid=False, functional=False, attack=False,
+                              regression=None, duration=None, attempts=[],
+                              ended_at="2026-12-01T10:00:00Z")
+    chart = dm.calculate_dashboard([later_fix, earlier_failure])["fix_rate_chart"]
+    assert [point["fix_rate_pct"] for point in chart] == [0, 50]
+
+
+def test_unsupported_split_is_rejected_until_dashboard_contract_changes():
+    row = record("r1", "xss", valid=True, functional=True, attack=True,
+                 regression=False, duration=5, attempts=[],
+                 ended_at="2026-12-01T10:00:00Z", dataset_split="holdout")
+    assert dm.validate_record(row) == "unknown dataset_split"
+
+
 def test_operational_chart_is_suppressed_when_required_evidence_is_unknown():
     row = record("r1", "xss", "needs_human", valid=True, functional=False, attack=None,
                  regression=None, duration=None, attempts=attempts(1),
