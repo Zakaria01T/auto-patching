@@ -78,6 +78,7 @@ class MockModel:
         self.modes = modes
         self.replies = gold_replies() if replies is None else dict(replies)
         self.calls = []  # every /api/chat payload, for test assertions
+        self.reply_counts = {}
         self.lock = threading.Lock()
 
     def reply(self, payload):
@@ -94,7 +95,14 @@ class MockModel:
             return layout(language, source, "The function is already safe.")
         if name not in self.replies:
             raise LookupError(f"no good reply for function {name!r}; add it to the replies file")
-        return self.replies[name]
+        reply = self.replies[name]
+        if isinstance(reply, (list, tuple)):
+            if not reply:
+                raise LookupError(f"no replies configured for function {name!r}")
+            index = self.reply_counts.get(name, 0)
+            self.reply_counts[name] = index + 1
+            return reply[min(index, len(reply) - 1)]
+        return reply
 
 
 def handler(model):

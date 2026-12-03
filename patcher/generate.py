@@ -61,7 +61,7 @@ def _read(api, result):
 
 def generate(finding, vulnerable_function, expected_behavior, db_driver=None, example=None,
              *, driver_evidence=None, sql_present=None, config_path=None,
-             base_url=None, timeout=300, options=None, log_path=None):
+             base_url=None, timeout=300, options=None, log_path=None, retry_appendix=None):
     """Return raw response only; never execute, parse, insert, or generate a patch.
 
     config_path: this argument, else MODEL_CONFIG (relative to the repo root), else configs/model.yaml.
@@ -80,6 +80,11 @@ def generate(finding, vulnerable_function, expected_behavior, db_driver=None, ex
     db_driver, driver_evidence = resolve_driver(vulnerable_function, db_driver, driver_evidence)
     system, user = build_prompts(finding, vulnerable_function, expected_behavior, db_driver, example,
                                 driver_evidence=driver_evidence, sql_present=sql_present)
+    if retry_appendix is not None:
+        if not isinstance(retry_appendix, str) or not retry_appendix.strip():
+            raise ValueError("retry_appendix must be a non-empty string")
+        # P5 contract: append feedback after the unchanged p5-v1 user prompt.
+        user = user.rstrip() + "\n\n" + retry_appendix
     sample = load_example(example)
     record = dict(model_tag=tag, api=api, prompt_version=PROMPT_VERSION, temperature=temperature,
                   language=finding["language"], rule_id=finding["rule_id"], cwe=finding["cwe"],

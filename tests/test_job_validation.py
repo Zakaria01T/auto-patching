@@ -55,12 +55,13 @@ def reply(function):
 
 
 def run_job(tmp_path, monkeypatch, name, content, findings, replies, rescan=None, real_scan=False,
-            modes="good"):
+            modes="good", max_attempts=1):
     """rescan: what the validator's scanner step sees on the patched file (default: no findings).
 
     real_scan=True uses the real scanners for the upload scan and the validator's scan.
     """
     monkeypatch.setattr(main, "UPLOAD_DIR", tmp_path)
+    monkeypatch.setattr(main, "MAX_ATTEMPTS", max_attempts)
     if not real_scan:
         monkeypatch.setattr(main, "scan", lambda path, language: findings)
         monkeypatch.setattr(runner, "scan", rescan or (lambda path, language: []))
@@ -85,7 +86,7 @@ def test_pick_finding_keeps_the_first_when_none_qualifies():
 
 @posix_only
 def test_c_file_whose_first_finding_is_unsupported_reaches_the_model(tmp_path, monkeypatch):
-    monkeypatch.setattr(main, "run_validation", lambda job_id, meta: None)    # this test is about the model call
+    monkeypatch.setattr(main, "run_validation", lambda job_id, meta, **kwargs: None)    # this test is about the model call
     _, job, _, model = run_job(tmp_path, monkeypatch, "source.c", C_SOURCE, C_FINDINGS, {"greet": C_REPLY})
     assert job["status"] == main.VALIDATING and "snprintf" in job["diff"]
     assert len(model.calls) == 1
@@ -446,7 +447,7 @@ def test_a_failed_generation_for_one_function_ends_the_job_without_a_candidate(t
 
 @posix_only
 def test_findings_without_a_fix_prompt_are_listed_as_not_fixed(tmp_path, monkeypatch):
-    monkeypatch.setattr(main, "run_validation", lambda job_id, meta: None)      # this test is about the plan
+    monkeypatch.setattr(main, "run_validation", lambda job_id, meta, **kwargs: None)      # this test is about the plan
     _, job, meta, model = run_job(tmp_path, monkeypatch, "source.c", C_SOURCE, C_FINDINGS, {"greet": C_REPLY})
     assert len(model.calls) == 1                                          # CWE-120 only: CWE-119 has no fix prompt
     assert "Not fixed automatically: CWE-119 (FF1013) at line 4." in job["explanation"]
@@ -469,3 +470,85 @@ def test_plan_fixes_caps_the_number_of_functions(monkeypatch):
     plan, unfixed = main.plan_fixes(meta, TWO_FUNCTIONS.decode())
     assert [f["line"] for f in plan] == [10]
     assert [u["finding"]["line"] for u in unfixed] == [5] and "more than 1" in unfixed[0]["reason"]
+
+
+# Validation retry loop: the model receives P5's stage-specific appendix and each
+# candidate keeps its own attempt log and patch artifact.
+@posix_only
+def test_actionable_validation_failure_retries_and_accepts_second_candidate(tmp_path, monkeypatch):
+    first = reply(SQLI_01_WRONG)  # parameterized, but changes the normal return behavior
+    second = reply(SQLI_01_FIXED)
+    job_id, job, meta, model = run_job(
+        tmp_path, monkeypatch, "source.py", SQLI_01, [SQLI_01_FINDING],
+        {"get_user": [first, second]}, max_attempts=3,
+    )
+
+    assert job["status"] == main.ACCEPTED and job["decision"] == main.ACCEPTED
+    assert len(job["attempts"]) == 2
+    assert [item["attempt_number"] for item in job["attempts"]] == [1, 2]
+    assert job["attempts"][0]["validation_result"]["ok"] is False
+    assert job["attempts"][0]["validation_result"]["failed_step"] == "functional"
+    assert job["attempts"][1]["validation_result"]["ok"] is True
+    assert job["attempts"][0]["raw_model_answer"] == first
+    assert job["attempts"][1]["raw_model_answer"] == second
+    assert len(model.calls) == 2
+
+    retry_user = next(message["content"] for message in model.calls[1]["messages"]
+                      if message["role"] == "user")
+    assert "RETRY FEEDBACK (attempt 2; failed step: functional)" in retry_user
+    assert "<P5-RETRY-DATA-BEGIN>" in retry_user
+    assert "test_output_tail:" in retry_user
+    assert (tmp_path / job_id / "original").read_bytes() == SQLI_01
+    assert sorted(path.name for path in (tmp_path / job_id).glob("patch_attempt_*.diff")) == [
+        "patch_attempt_1.diff", "patch_attempt_2.diff"
+    ]
+    assert len(meta["attempt_records"]) == 2
+
+
+@posix_only
+def test_three_actionable_validation_failures_escalate_and_keep_every_artifact(tmp_path, monkeypatch):
+    wrong = reply(SQLI_01_WRONG)
+    job_id, job, meta, model = run_job(
+        tmp_path, monkeypatch, "source.py", SQLI_01, [SQLI_01_FINDING],
+        {"get_user": [wrong]}, max_attempts=3,
+    )
+
+    assert job["status"] == main.NEEDS_HUMAN and job["decision"] == main.NEEDS_HUMAN
+    assert len(job["attempts"]) == 3
+    assert [item["attempt_number"] for item in job["attempts"]] == [1, 2, 3]
+    assert all(item["validation_result"]["ok"] is False for item in job["attempts"])
+    assert len(model.calls) == 3  # never a fourth generation
+    assert len(meta["attempt_records"]) == 3
+    for number, attempt in enumerate(job["attempts"], start=1):
+        assert attempt["raw_model_answer"] == wrong
+        assert attempt["corrected_function"] is not None
+        assert attempt["diff"] is not None
+        assert attempt["validation_result"] is not None
+        assert (tmp_path / job_id / f"patch_attempt_{number}.diff").is_file()
+    assert len((tmp_path / job_id / "generation.jsonl").read_text().splitlines()) == 3
+    assert (tmp_path / job_id / "original").read_bytes() == SQLI_01
+
+
+@posix_only
+def test_non_actionable_validation_failure_does_not_retry(tmp_path, monkeypatch):
+    # A missing functional fixture cannot be repaired by another model generation.
+    source = SQL.replace(b"def get_user(conn, name):\n",
+                         b'import os\n\n\ndef get_user(conn, name):\n    os.environ["NEEDS_A_SECRET"]\n')
+    finding = dict(FINDING, line=9)
+    fixed = reply('''def get_user(conn, name):
+    import os
+    os.environ["NEEDS_A_SECRET"]
+    cur = conn.execute("SELECT * FROM users WHERE name = ?", (name,))
+    return cur.fetchall()''')
+    job_id, job, meta, model = run_job(
+        tmp_path, monkeypatch, "page.py", source, [finding], {"get_user": fixed}, max_attempts=3
+    )
+    assert job["status"] == main.NEEDS_HUMAN
+    assert len(job["attempts"]) == 1 and len(model.calls) == 1
+    assert meta["attempt_records"][0]["validation_actionable"] is False
+    assert (tmp_path / job_id / "original").read_bytes() == source
+
+
+
+def test_production_retry_budget_is_three():
+    assert main.MAX_ATTEMPTS == 3
