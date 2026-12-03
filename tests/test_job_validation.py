@@ -532,8 +532,8 @@ def test_three_actionable_validation_failures_escalate_and_keep_every_artifact(t
 @posix_only
 def test_non_actionable_validation_failure_does_not_retry(tmp_path, monkeypatch):
     # A missing functional fixture cannot be repaired by another model generation.
-    source = SQL.replace(b"def get_user(conn, name):\\n",
-                         b'import os\\n\\n\\ndef get_user(conn, name):\\n    os.environ["NEEDS_A_SECRET"]\\n')
+    source = SQL.replace(b"def get_user(conn, name):\n",
+                         b'import os\n\n\ndef get_user(conn, name):\n    os.environ["NEEDS_A_SECRET"]\n')
     finding = dict(FINDING, line=9)
     fixed = reply('''def get_user(conn, name):
     import os
