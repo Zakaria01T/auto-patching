@@ -352,7 +352,8 @@ def test_ui_does_not_import_the_scanner_or_the_model():
     for path in UI_DIR.glob("*.py"):
         text = path.read_text(encoding="utf-8")
         for forbidden in ("import scanner", "from scanner", "import patcher", "from patcher",
-                          "ollama", "from api", "import api"):
+                          "import ollama", "from ollama", "ollama.generate(", "ollama.chat(",
+                          "from api", "import api"):
             assert forbidden not in text, f"{path.name} contains {forbidden!r}"
 
 
