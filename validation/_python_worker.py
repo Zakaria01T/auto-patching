@@ -30,6 +30,8 @@ FIXTURES = {
     "old.log": "old\n",
 }
 NAMES = ["alice", "Bob Smith", "carol", "1", "3"]
+CANARY_TABLE = "autopatch_canary"
+FIXTURE_TIME = 946684800              # 2000-01-01, the modification time of every fixture     # attack test only (validation/attack.py)
 
 
 class CallTimeout(BaseException):
@@ -46,6 +48,10 @@ def is_id(column):
 
 def build_db(schema):
     conn = sqlite3.connect(":memory:")
+    if schema.get("canary"):
+        # A hidden table the code never names: its secret may only come out through an injection.
+        conn.execute(f'CREATE TABLE "{CANARY_TABLE}" (secret TEXT)')
+        conn.execute(f'INSERT INTO "{CANARY_TABLE}" VALUES (?)', (schema["canary"],))
     columns = schema["columns"]
     for table in schema["tables"]:
         definition = ", ".join(
@@ -102,6 +108,15 @@ def describe(value):
     return text[:600]
 
 
+def text_of(value):
+    """The raw text a call returned (str or bytes), for the attack oracles. None otherwise."""
+    if isinstance(value, subprocess.CompletedProcess):
+        value = value.stdout
+    if isinstance(value, bytes):
+        value = value.decode("utf-8", "replace")
+    return value[:5000] if isinstance(value, str) else None
+
+
 def real_value(spec, conn):
     return conn if spec["kind"] == "db" else spec["value"]
 
@@ -113,6 +128,10 @@ def run_call(module, call, schema):
             os.makedirs(os.path.dirname(relative) or ".", exist_ok=True)
             with open(relative, "w", encoding="utf-8") as stream:
                 stream.write(text)
+        # The same times on every run: an archive of the fixtures (tar) then has the same bytes.
+        for folder, dirs, names in os.walk(workdir):
+            for name in names + dirs:
+                os.utime(os.path.join(folder, name), (FIXTURE_TIME, FIXTURE_TIME))
         needs_db = any(a["kind"] == "db" for a in call["args"] + list(call["kwargs"].values()))
         conn = build_db(schema) if needs_db and schema else None
         args = [real_value(a, conn) for a in call["args"]]
@@ -121,11 +140,12 @@ def run_call(module, call, schema):
         files_before = tree(workdir)
 
         printed = io.StringIO()
-        outcome = {"error": None, "returned": None}
+        outcome = {"error": None, "returned": None, "returned_text": None}
         signal.setitimer(signal.ITIMER_REAL, CALL_SECONDS)
         try:
             with contextlib.redirect_stdout(printed), contextlib.redirect_stderr(io.StringIO()):
                 value = getattr(module, call["function"])(*args, **kwargs)
+            outcome["returned_text"] = text_of(value)
             outcome["returned"] = describe(value)
         except CallTimeout:
             outcome["error"] = "TimeoutError"
@@ -136,6 +156,7 @@ def run_call(module, call, schema):
 
         outcome["stdout"] = printed.getvalue()[:3000]
         outcome["db"] = dump_db(conn) if conn else ""
+        outcome["db_before"] = db_before
         outcome["files"] = tree(workdir)
         outcome["files_shape"] = sizes(workdir)
         outcome["changed"] = outcome["db"] != db_before or outcome["files"] != files_before

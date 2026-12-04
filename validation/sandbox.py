@@ -16,6 +16,10 @@ If the sandbox cannot run (no docker command, daemon down, image missing), the s
 as "no functional test available". It never falls back to running the upload on the host.
 VALIDATION_SANDBOX=off runs the step on the host instead; use it only on a machine where
 every upload is your own (the test suite does this).
+
+The attack test (validation/attack.py) runs in its own container the same way. It sends
+real attack payloads into the upload's code, so it has no host mode at all: with the
+sandbox off or unavailable it is "not tested".
 """
 import base64
 import json
@@ -35,6 +39,7 @@ CORPUS_SECONDS = 10                                # P4's check, as validation/r
 MARK = "AUTOPATCH-SANDBOX-RESULT "
 NO_TEST = "no functional test available"           # same words as validation/functional.py
 START_FAILURES = (125, 126, 127)                   # docker could not create or start the container
+ATTACK_STATUSES = ("passed", "failed", "not_tested")
 
 logger = logging.getLogger(__name__)
 
@@ -95,33 +100,75 @@ def _result(stdout):
     return None
 
 
+def _run(request, timeout):
+    """Run one request in a fresh container. Return ("ok", result), ("unavailable", reason),
+    ("timeout", None) or ("no_result", detail)."""
+    if shutil.which("docker") is None:
+        return "unavailable", "the docker command is not installed"
+    name = f"autopatch-validate-{uuid.uuid4().hex[:12]}"
+    try:
+        proc = subprocess.run(docker_argv(name, image()), input=json.dumps(request).encode("utf-8"),
+                              capture_output=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        _remove(name)              # stopping the docker client does not stop the container
+        return "timeout", None
+    except OSError as exc:
+        return "unavailable", f"docker could not be started: {exc}"
+    result = _result(proc.stdout)
+    if result is not None:
+        return "ok", result
+    detail = proc.stderr.decode("utf-8", "replace").strip()[-300:]
+    if proc.returncode in START_FAILURES:
+        return "unavailable", f"docker exit {proc.returncode}: {detail}"
+    return "no_result", f"(exit {proc.returncode}): {detail}"
+
+
+def _files(original, patched):
+    return {"original": base64.b64encode(original).decode("ascii"),
+            "patched": base64.b64encode(patched).decode("ascii")}
+
+
 def functional_step(original, patched, language, case=None, timeout=STEP_SECONDS):
     """Step 2 in the sandbox. original, patched: the two files' bytes.
 
     Returns the same dict as the host version: {"passed", "mode", "output"}, plus case_id for
     a corpus case.
     """
-    if shutil.which("docker") is None:
-        return unavailable("the docker command is not installed")
     mode = "corpus" if case else "generated"
-    name = f"autopatch-validate-{uuid.uuid4().hex[:12]}"
-    request = json.dumps({"language": language, "case": case, "timeout": CORPUS_SECONDS,
-                          "original": base64.b64encode(original).decode("ascii"),
-                          "patched": base64.b64encode(patched).decode("ascii")}).encode("utf-8")
-    try:
-        proc = subprocess.run(docker_argv(name, image()), input=request, capture_output=True, timeout=timeout)
-    except subprocess.TimeoutExpired:
-        _remove(name)              # stopping the docker client does not stop the container
+    request = dict(_files(original, patched), kind="functional", language=language, case=case,
+                   timeout=CORPUS_SECONDS)
+    outcome, value = _run(request, timeout)
+    if outcome == "ok":
+        return value
+    if outcome == "unavailable":
+        return unavailable(value)
+    if outcome == "timeout":
         return {"passed": False, "mode": mode,
                 "output": f"functional test: the sandboxed step did not finish within {timeout} seconds"}
-    except OSError as exc:
-        return unavailable(f"docker could not be started: {exc}")
-    result = _result(proc.stdout)
-    if result is not None:
-        return result
-    detail = proc.stderr.decode("utf-8", "replace").strip()[-300:]
-    if proc.returncode in START_FAILURES:
-        return unavailable(f"docker exit {proc.returncode}: {detail}")
     return {"passed": False, "mode": mode,
-            "output": f"functional test: the sandboxed step ended without a result "
-                      f"(exit {proc.returncode}): {detail}"}
+            "output": f"functional test: the sandboxed step ended without a result {value}"}
+
+
+def attack_not_tested(reason):
+    return {"status": "not_tested", "passed": False, "mode": "none", "demonstrated": 0, "bypasses": 0,
+            "classes": [], "output": f"attack test: not tested: {reason}"}
+
+
+def attack_step(original, patched, language, cwes, timeout=STEP_SECONDS):
+    """Step 4 in the sandbox: validation/attack.py on the two files' bytes.
+
+    Returns the attack result: {"status": "passed" | "failed" | "not_tested", "passed",
+    "mode", "output", "demonstrated", "bypasses", "classes"}. Anything that keeps the test
+    from finishing is "not tested", never a pass.
+    """
+    request = dict(_files(original, patched), kind="attack", language=language, cwes=list(cwes))
+    outcome, value = _run(request, timeout)
+    if outcome == "ok":
+        if value.get("status") not in ATTACK_STATUSES:
+            return attack_not_tested("the sandboxed attack test returned no status")
+        return value
+    if outcome == "unavailable":
+        return attack_not_tested(f"the validation sandbox is unavailable ({value})")
+    if outcome == "timeout":
+        return attack_not_tested(f"the sandboxed attack test did not finish within {timeout} seconds")
+    return attack_not_tested(f"the sandboxed attack test ended without a result {value}")
