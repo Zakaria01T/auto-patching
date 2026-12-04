@@ -251,6 +251,8 @@ The [P3 runner](../validation/runner.py) really applies the patch but currently 
 
 **Operational producer (P6).** [results_log/](../results_log/README.md) appends one record per eligible terminal job to `data/results/runs.jsonl` (`DASHBOARD_RESULTS_PATH`), with the field-by-field sources and the null rules.
 
+**Holdout producer (P6).** [evaluation/holdout/](../evaluation/holdout/README.md) runs every holdout case through the pipeline and appends one `holdout` record per assigned case to the same store, including failed and crashed cases, with an `eval-v1:` cohort fixed before the batch starts.
+
 **Dashboard.** Use the versioned projection, not status or log parsing as metric evidence. Show cohort, period, counts/denominators, outcome and attribution coverage. Distinguish “Not measurable yet,” N/A, incomplete and measured zero. Show job status, evaluation and scanner outcomes independently; hide a null PR link.
 
 **Benchmark.** Import only authorized emitted artifacts from the [selected-only protocol](../evaluation/README.md) and its [reporting interface](../evaluation/scripts/evaluate_benchmark.py). Keep one row per assigned case, no evaluation retries, and preserve locks, model/condition provenance, check states, CSV/JSON and the publication gate. Keep P1's five native metrics (including scanner clearance) and check parity with the official all-assigned Fix Rate, not supplementary applicable or macro rates. A no-retry policy is not invocation evidence. Do not rediscover cases, rerun the evaluation, or change scoring to fill dashboard gaps.

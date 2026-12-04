@@ -1,0 +1,2 @@
+Input: post_id = 5
+Normal result: returns 2, the number of comments on post 5

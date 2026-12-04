@@ -1,0 +1,6 @@
+{
+  "id": "h_bof_01",
+  "language": "c",
+  "class": "buffer_overflow",
+  "cwe": "CWE-120"
+}

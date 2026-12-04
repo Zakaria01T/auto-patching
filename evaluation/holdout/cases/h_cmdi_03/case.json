@@ -1,0 +1,18 @@
+{
+  "target": "copy_report",
+  "files": {
+    "notes.txt": "one\ntwo\n"
+  },
+  "args": [
+    "notes.txt",
+    "copy.txt"
+  ],
+  "attack": {
+    "index": 0,
+    "append": "; touch pwned"
+  },
+  "expected": "0",
+  "exists": {
+    "copy.txt": true
+  }
+}

@@ -1,0 +1,2 @@
+Input: filename = "names.txt"
+Normal result: returns the lines of names.txt in order, b"ali\nsara\nzoe\n"

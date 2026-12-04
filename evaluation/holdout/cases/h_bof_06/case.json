@@ -1,0 +1,7 @@
+{
+  "target": "make_greeting",
+  "call": "make_greeting(\"Omar\");",
+  "attack_call": "make_greeting(big);",
+  "expected": "Welcome, Omar!\n",
+  "stdin": ""
+}

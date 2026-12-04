@@ -1,0 +1,2 @@
+Input: filename = "notes.txt"
+Normal result: returns b"2094b601daac3d68f5aed51d3c20f7cd  notes.txt\n"

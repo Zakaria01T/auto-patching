@@ -1,0 +1,2 @@
+Input: order_id = 2, status = "shipped"
+Normal result: order 2 has status shipped and order 1 keeps status new

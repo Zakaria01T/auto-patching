@@ -1,0 +1,2 @@
+Input: name = "python"
+Normal result: one tag named python is added

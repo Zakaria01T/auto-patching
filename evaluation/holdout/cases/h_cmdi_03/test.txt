@@ -1,0 +1,2 @@
+Input: src = "notes.txt", dst = "copy.txt"
+Normal result: copy.txt is created and exit code 0 is returned

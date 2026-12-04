@@ -1,0 +1,2 @@
+Input: name = "admin"
+Normal result: "<span class='badge'>admin</span>"

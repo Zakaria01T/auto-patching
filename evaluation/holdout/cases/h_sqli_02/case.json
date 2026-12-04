@@ -1,0 +1,16 @@
+{
+  "target": "count_comments",
+  "setup": [
+    "CREATE TABLE comments (id INTEGER, post_id INTEGER, body TEXT)",
+    "INSERT INTO comments VALUES (1, 5, 'hi'), (2, 5, 'ok'), (3, 6, 'no')"
+  ],
+  "args": [
+    5
+  ],
+  "attack": {
+    "index": 0,
+    "payload": "5 OR 1=1 --",
+    "expected": "0"
+  },
+  "expected": "2"
+}

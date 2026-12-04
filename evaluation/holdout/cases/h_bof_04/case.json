@@ -1,0 +1,7 @@
+{
+  "target": "read_name",
+  "call": "read_name();",
+  "attack_call": "read_name();",
+  "expected": "Hi Lina\n",
+  "stdin": "Lina\n"
+}

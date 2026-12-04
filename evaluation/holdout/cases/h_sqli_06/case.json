@@ -1,0 +1,16 @@
+{
+  "target": "search_city",
+  "setup": [
+    "CREATE TABLE cities (name TEXT)",
+    "INSERT INTO cities VALUES ('Rabat'), ('Casablanca'), ('Marrakech')"
+  ],
+  "args": [
+    "Ra"
+  ],
+  "attack": {
+    "index": 0,
+    "payload": "' OR 1=1 --",
+    "expected": "[]"
+  },
+  "expected": "[('Rabat',)]"
+}

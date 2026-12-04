@@ -1,0 +1,22 @@
+{
+  "target": "remove_member",
+  "setup": [
+    "CREATE TABLE members (email TEXT)",
+    "INSERT INTO members VALUES ('a@x.io'), ('b@x.io')"
+  ],
+  "args": [
+    "a@x.io"
+  ],
+  "attack": {
+    "index": 0,
+    "payload": "' OR 1=1 --",
+    "after": {
+      "query": "SELECT email FROM members ORDER BY email",
+      "rows": "[('a@x.io',), ('b@x.io',)]"
+    }
+  },
+  "after": {
+    "query": "SELECT email FROM members ORDER BY email",
+    "rows": "[('b@x.io',)]"
+  }
+}

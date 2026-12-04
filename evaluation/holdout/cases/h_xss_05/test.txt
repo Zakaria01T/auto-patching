@@ -1,0 +1,2 @@
+Input: value = "ma", label = "Morocco"
+Normal result: "<option value='ma'>Morocco</option>"

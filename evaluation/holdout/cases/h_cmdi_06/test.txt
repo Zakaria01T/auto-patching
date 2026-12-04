@@ -1,0 +1,2 @@
+Input: word = "ERROR", filename = "app.log"
+Normal result: returns b"2\n", the number of lines with ERROR
