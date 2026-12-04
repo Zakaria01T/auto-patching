@@ -1,0 +1,14 @@
+{
+  "target": "sorted_lines",
+  "files": {
+    "names.txt": "zoe\nali\nsara\n"
+  },
+  "args": [
+    "names.txt"
+  ],
+  "attack": {
+    "index": 0,
+    "append": "; touch pwned"
+  },
+  "expected": "b'ali\\nsara\\nzoe\\n'"
+}

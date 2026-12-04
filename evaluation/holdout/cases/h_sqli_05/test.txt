@@ -1,0 +1,2 @@
+Input: email = "a@x.io"
+Normal result: the member a@x.io is removed and b@x.io stays

@@ -1,0 +1,2 @@
+Input: text = "Saved"
+Normal result: "<div class='notice'><p>Saved</p></div>"

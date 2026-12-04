@@ -1,0 +1,2 @@
+Input: name = "Sara", role = "editor"
+Normal result: "<tr><td>Sara</td><td>editor</td></tr>"

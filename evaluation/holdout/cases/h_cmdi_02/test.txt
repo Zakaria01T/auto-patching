@@ -1,0 +1,2 @@
+Input: name = "reports"
+Normal result: the folder reports is created and exit code 0 is returned

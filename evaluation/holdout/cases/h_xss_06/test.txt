@@ -1,0 +1,2 @@
+Input: address = "sara@example.com"
+Normal result: "<a href='mailto:sara@example.com'>sara@example.com</a>"

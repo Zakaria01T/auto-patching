@@ -1,0 +1,2 @@
+Input: src = "AB12", n = 5
+Normal result: prints "AB12"

@@ -1,0 +1,12 @@
+{
+  "target": "table_row",
+  "args": [
+    "Sara",
+    "editor"
+  ],
+  "expected": "'<tr><td>Sara</td><td>editor</td></tr>'",
+  "attack": {
+    "index": 1,
+    "payload": "<script>alert(1)</script>"
+  }
+}

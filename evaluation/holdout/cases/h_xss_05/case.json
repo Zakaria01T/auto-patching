@@ -1,0 +1,12 @@
+{
+  "target": "option_tag",
+  "args": [
+    "ma",
+    "Morocco"
+  ],
+  "expected": "\"<option value='ma'>Morocco</option>\"",
+  "attack": {
+    "index": 1,
+    "payload": "<script>alert(1)</script>"
+  }
+}

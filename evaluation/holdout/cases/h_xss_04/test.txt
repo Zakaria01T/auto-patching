@@ -1,0 +1,2 @@
+Input: author = "Ada", text = "Hello"
+Normal result: "<blockquote>Hello<cite>Ada</cite></blockquote>"

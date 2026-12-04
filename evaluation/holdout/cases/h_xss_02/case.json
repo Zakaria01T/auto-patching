@@ -1,0 +1,11 @@
+{
+  "target": "notice",
+  "args": [
+    "Saved"
+  ],
+  "expected": "\"<div class='notice'><p>Saved</p></div>\"",
+  "attack": {
+    "index": 0,
+    "payload": "<script>alert(1)</script>"
+  }
+}

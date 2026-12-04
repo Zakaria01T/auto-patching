@@ -1,0 +1,16 @@
+{
+  "target": "find_ticket",
+  "setup": [
+    "CREATE TABLE tickets (id INTEGER, code TEXT, title TEXT)",
+    "INSERT INTO tickets VALUES (1, 'T-1', 'printer jam'), (2, 'T-2', 'no wifi')"
+  ],
+  "args": [
+    "T-1"
+  ],
+  "attack": {
+    "index": 0,
+    "payload": "' OR 1=1 --",
+    "expected": "[]"
+  },
+  "expected": "[(1, 'printer jam')]"
+}

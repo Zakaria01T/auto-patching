@@ -1,0 +1,15 @@
+{
+  "target": "count_matches",
+  "files": {
+    "app.log": "INFO ready\nERROR disk full\nERROR net down\n"
+  },
+  "args": [
+    "ERROR",
+    "app.log"
+  ],
+  "attack": {
+    "index": 0,
+    "append": "; touch pwned"
+  },
+  "expected": "b'2\\n'"
+}

@@ -1,0 +1,7 @@
+{
+  "target": "format_id",
+  "call": "format_id(\"ana\", 7);",
+  "attack_call": "format_id(big, 7);",
+  "expected": "ana-7\n",
+  "stdin": ""
+}

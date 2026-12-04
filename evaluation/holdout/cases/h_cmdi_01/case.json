@@ -1,0 +1,14 @@
+{
+  "target": "checksum",
+  "files": {
+    "notes.txt": "one\ntwo\n"
+  },
+  "args": [
+    "notes.txt"
+  ],
+  "attack": {
+    "index": 0,
+    "append": "; touch pwned"
+  },
+  "expected": "b'2094b601daac3d68f5aed51d3c20f7cd  notes.txt\\n'"
+}

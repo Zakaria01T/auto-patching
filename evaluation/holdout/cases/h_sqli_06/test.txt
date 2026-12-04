@@ -1,0 +1,2 @@
+Input: prefix = "Ra"
+Normal result: returns the cities whose name starts with Ra, e.g. [("Rabat",)]

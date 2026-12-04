@@ -1,0 +1,7 @@
+{
+  "target": "copy_code",
+  "call": "copy_code(\"AB12\", 5);",
+  "attack_call": "copy_code(big, 4096);",
+  "expected": "AB12\n",
+  "stdin": ""
+}
