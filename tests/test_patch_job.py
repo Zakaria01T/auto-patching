@@ -92,6 +92,8 @@ def test_safe_file_stays_clean_and_calls_no_model(tmp_path, monkeypatch):
 def test_bad_replies_end_as_needs_human_with_a_clear_message(tmp_path, monkeypatch, mode, code, words, raw_check):
     job_id, job, meta, _ = run_job(tmp_path, monkeypatch, modes=mode)
     assert job["status"] == main.NEEDS_HUMAN and job["decision"] == main.NEEDS_HUMAN
+    assert len(job["attempts"]) == main.MAX_ATTEMPTS
+    assert "after 3 attempts" in job["explanation"].lower()
     assert words in job["explanation"].lower() and job["diff"] is None
     attempt, = job["attempts"]
     assert raw_check(attempt["raw_model_answer"]) and attempt["diff"] is None
