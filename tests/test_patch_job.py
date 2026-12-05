@@ -8,6 +8,7 @@ from api import main
 from api.main import describe_failure
 from patcher.mock_model import MALFORMED, layout, serve
 from patcher.patch_service import ModelTimeoutError
+from patcher.retry import build_retry_appendix
 
 client = TestClient(main.app)
 
@@ -32,7 +33,7 @@ posix_only = pytest.mark.skipif(not hasattr(os, "O_NOFOLLOW"), reason="needs POS
 def run_job(tmp_path, monkeypatch, modes="good", finding=FINDING, content=SQL):
     # These tests are about the patching step: stop at the candidate, before validation
     # (tests/test_job_validation.py covers the validation that follows).
-    monkeypatch.setattr(main, "run_validation", lambda job_id, meta: None)
+    monkeypatch.setattr(main, "run_validation", lambda job_id, meta, **kwargs: None)
     monkeypatch.setattr(main, "UPLOAD_DIR", tmp_path)
     monkeypatch.setattr(main, "scan", lambda path, language: [finding])
     with serve(modes, replies={"get_user": GOOD}) as (base_url, model):
@@ -91,10 +92,14 @@ def test_safe_file_stays_clean_and_calls_no_model(tmp_path, monkeypatch):
 def test_bad_replies_end_as_needs_human_with_a_clear_message(tmp_path, monkeypatch, mode, code, words, raw_check):
     job_id, job, meta, _ = run_job(tmp_path, monkeypatch, modes=mode)
     assert job["status"] == main.NEEDS_HUMAN and job["decision"] == main.NEEDS_HUMAN
+    assert len(job["attempts"]) == main.MAX_ATTEMPTS
+    assert "after 3 attempts" in job["explanation"].lower()
     assert words in job["explanation"].lower() and job["diff"] is None
-    attempt, = job["attempts"]
-    assert raw_check(attempt["raw_model_answer"]) and attempt["diff"] is None
-    assert meta["error"] == code and meta["attempt_records"][0]["generation_status"] == code
+    assert all(raw_check(attempt["raw_model_answer"]) and attempt["diff"] is None
+               for attempt in job["attempts"])
+    assert meta["error"] == code
+    assert len(meta["attempt_records"]) == main.MAX_ATTEMPTS
+    assert all(record["generation_status"] == code for record in meta["attempt_records"])
     assert not list((tmp_path / job_id).glob("patch_*"))
 
 
@@ -120,3 +125,42 @@ def test_ambiguous_target_is_reported_and_no_model_is_called(tmp_path, monkeypat
 def test_unknown_error_gets_a_generic_message():
     code, message = describe_failure(ConnectionRefusedError("secret-host:11434"))
     assert code == "model_error" and "secret-host" not in message
+
+@posix_only
+def test_malformed_generation_retries_with_p5_feedback_then_builds_candidate(tmp_path, monkeypatch):
+    job_id, job, meta, model = run_job(tmp_path, monkeypatch, modes=["malformed", "good"])
+    assert job["status"] == main.VALIDATING
+    assert len(job["attempts"]) == 2
+    assert job["attempts"][0]["raw_model_answer"] == MALFORMED
+    assert job["attempts"][0]["validation_result"] is None
+    assert job["attempts"][1]["raw_model_answer"] == GOOD
+    assert meta["attempt_records"][0]["generation_status"] == "malformed_reply"
+    assert meta["attempt_records"][1]["retry_feedback_step"] == "p2_response_to_candidate"
+    retry_user = next(message["content"] for message in model.calls[1]["messages"] if message["role"] == "user")
+    assert "RETRY FEEDBACK (attempt 2; failed step: p2_response_to_candidate)" in retry_user
+    assert (tmp_path / job_id / "patch_attempt_2.diff").exists()
+    assert (tmp_path / job_id / "original").read_bytes() == SQL
+
+
+def test_generation_retry_appendix_keeps_accented_diagnostics_within_budget():
+    output = ("é" * 300 + "\n") * 4
+    appendix = build_retry_appendix(2, {"ok": False, "failed_step": "functional", "test_output": output})
+    assert appendix is not None
+    assert len(appendix) <= 900 and len(appendix.splitlines()) <= 16
+    evidence = next(line for line in appendix.splitlines() if line.startswith("test_output_tail:"))
+    assert "é" in json.loads(evidence.split(": ", 1)[1])
+
+
+@posix_only
+def test_recoverable_generation_retry_never_publishes_transient_needs_human(tmp_path, monkeypatch):
+    statuses = []
+    original_write = main.write_meta
+
+    def capture(job_id, meta):
+        statuses.append(meta["status"])
+        return original_write(job_id, meta)
+
+    monkeypatch.setattr(main, "write_meta", capture)
+    _, job, _, _ = run_job(tmp_path, monkeypatch, modes=["malformed", "good"])
+    assert job["status"] == main.VALIDATING
+    assert main.NEEDS_HUMAN not in statuses
