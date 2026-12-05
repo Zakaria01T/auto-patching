@@ -126,7 +126,7 @@ def test_unknown_error_gets_a_generic_message():
 
 @posix_only
 def test_malformed_generation_retries_with_p5_feedback_then_builds_candidate(tmp_path, monkeypatch):
-    job_id, job, meta, model = run_job(tmp_path, monkeypatch, modes="malformed,good")
+    job_id, job, meta, model = run_job(tmp_path, monkeypatch, modes=["malformed", "good"])
     assert job["status"] == main.VALIDATING
     assert len(job["attempts"]) == 2
     assert job["attempts"][0]["raw_model_answer"] == MALFORMED
@@ -159,6 +159,6 @@ def test_recoverable_generation_retry_never_publishes_transient_needs_human(tmp_
         return original_write(job_id, meta)
 
     monkeypatch.setattr(main, "write_meta", capture)
-    _, job, _, _ = run_job(tmp_path, monkeypatch, modes="malformed,good")
+    _, job, _, _ = run_job(tmp_path, monkeypatch, modes=["malformed", "good"])
     assert job["status"] == main.VALIDATING
     assert main.NEEDS_HUMAN not in statuses
