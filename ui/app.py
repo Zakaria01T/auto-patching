@@ -8,8 +8,10 @@ import time
 
 try:
     from ui import job_view as jv
+    from ui import review_view as rv
 except ImportError:  # `streamlit run ui/app.py` puts ui/ on sys.path, not the repo root
     import job_view as jv
+    import review_view as rv
 
 API_URL = os.getenv("API_URL", "http://localhost:8000")
 UPLOAD_PATH = "/jobs"
@@ -497,6 +499,7 @@ div[data-testid="stSegmentedControl"] button[aria-checked="true"] {
 
 st.markdown(STYLE, unsafe_allow_html=True)
 st.markdown(jv.JOB_CSS, unsafe_allow_html=True)
+st.markdown(rv.REVIEW_CSS, unsafe_allow_html=True)
 
 
 # HELPERS 
@@ -566,7 +569,7 @@ def show_result(data: dict) -> None:
         f'<div class="result-row"><span class="result-label">Job ID</span>'
         f'<span class="result-value">{job_id}</span></div>',
         f'<div class="result-row"><span class="result-label">Status</span>'
-        f'<span class="pill">{status}</span></div>',
+        f'{rv.status_badge_html(str(data.get(KEY_STATUS, "-")))}</div>',
         f'<div class="result-row"><span class="result-label">Language</span>'
         f'<span class="result-value">{language}</span></div>',
     ]
@@ -602,6 +605,9 @@ def draw_results(slot, job, error=None) -> None:
         if job:
             show_result(job)
             view = jv.describe_job(job)
+            overview = rv.status_overview_html(job)
+            if overview:
+                st.markdown(overview, unsafe_allow_html=True)
             if view["banner"]:
                 st.markdown(jv.banner_html(*view["banner"]), unsafe_allow_html=True)
             if view["findings"]:
@@ -612,8 +618,13 @@ def draw_results(slot, job, error=None) -> None:
                 st.dataframe(view["findings"], hide_index=True, use_container_width=True)
             if view["repair"]:
                 st.markdown(jv.repair_html(view), unsafe_allow_html=True)
+                validation = rv.validation_html(job)
+                if validation:
+                    st.markdown(validation, unsafe_allow_html=True)
                 if job["status"] == "accepted" and job["id"]:
                     draw_download(job)
+            if job["status"] == "needs_human":
+                st.markdown(rv.review_html(job), unsafe_allow_html=True)
         if error:
             st.markdown(jv.banner_html("error", error), unsafe_allow_html=True)
 
