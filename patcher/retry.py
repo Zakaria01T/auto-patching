@@ -37,7 +37,7 @@ def _json_line(name, value, limit=260):
         value = _TRUNCATED + value[-max(1, available - len(_TRUNCATED) - 2):]
     else:
         value = _TRUNCATED
-    return f"{name}: {json.dumps(value, ensure_ascii=True)}"
+    return f"{name}: {json.dumps(value, ensure_ascii=False)}"
 
 
 def build_retry_appendix(attempt_number, validation_result, *, target_cwes=()):
