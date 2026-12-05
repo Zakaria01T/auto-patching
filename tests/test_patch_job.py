@@ -141,7 +141,7 @@ def test_malformed_generation_retries_with_p5_feedback_then_builds_candidate(tmp
 
 
 def test_generation_retry_appendix_keeps_accented_diagnostics_within_budget():
-    output = ("é" * 300 + "\\n") * 4
+    output = ("é" * 300 + "\n") * 4
     appendix = build_retry_appendix(2, {"ok": False, "failed_step": "functional", "test_output": output})
     assert appendix is not None
     assert len(appendix) <= 900 and len(appendix.splitlines()) <= 16
