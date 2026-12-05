@@ -95,7 +95,6 @@ def test_bad_replies_end_as_needs_human_with_a_clear_message(tmp_path, monkeypat
     assert len(job["attempts"]) == main.MAX_ATTEMPTS
     assert "after 3 attempts" in job["explanation"].lower()
     assert words in job["explanation"].lower() and job["diff"] is None
-    assert len(job["attempts"]) == main.MAX_ATTEMPTS
     assert all(raw_check(attempt["raw_model_answer"]) and attempt["diff"] is None
                for attempt in job["attempts"])
     assert meta["error"] == code
