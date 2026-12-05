@@ -28,7 +28,7 @@ TERMINAL = ("accepted", "needs_human")
 LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
 # Versions of the policies that make two operational runs comparable (section 5, Cohort ID).
 # Change one when the policy changes, so old and new runs land in different cohorts.
-RETRY_POLICY = "single-attempt-v1"           # no retry loop yet: one model attempt per job
+RETRY_POLICY = "shared-max-3-attempts-v1"  # generation and validation share one three-attempt budget
 TIMING_POLICY = "dashboard-v1"                # section 2: model input construction to the final decision
 DEFAULT_ENVIRONMENT = "local-api"
 

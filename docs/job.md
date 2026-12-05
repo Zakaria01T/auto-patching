@@ -71,7 +71,7 @@ P3 returns one completed result with exactly six required keys. The job represen
 3. `scanner` — all configured scanners for the language complete successfully. Compare the original and post-patch sets of `(cwe, rule_id)` pairs for the target CWE. The original set must contain at least one pair, and the two sets must have an empty intersection. A matching pair still blocks clearance after a line move. Return **all** post-patch findings in `scanner_findings`, including those outside the target CWE or from a new rule. Those other findings do not fail this stage on their own. [Harness comparison](../model-compare/run.py)
 4. `attack` — the required regression check runs and verifies the patch blocks the previously demonstrated behavior. It runs after the static scanner, so a finding that persists is caught without executing the candidate.
 
-   **Sprint decision (needs P2, P3 and P7 sign-off):** the attack stage is not built and is not one of the required checks P2 hands to P3 (`git_apply`, `functional`, `scanner`). A job is accepted without it, with `exploit_output` empty. If a caller does require it, it fails as an unavailable check.
+   **Sprint decision (needs P2, P3 and P7 sign-off):** the attack stage is not one of the required checks P2 hands to P3 (`git_apply`, `functional`, `scanner`). It runs after them in the validation sandbox ([docs/validation.md, Step 4](validation.md#step-4-attack-test)) and ends as `passed`, `failed` or `not_tested`, written on the first line of `exploit_output`. A `failed` result (an attack that works on the original still works on the patch) fails the job at `attack`. `not_tested` does not block: the job can be accepted with the attack untested, and the job page says so. If a caller does require `attack`, only `passed` passes.
 
 A failed, skipped, unavailable, timed-out or indeterminate required check yields `ok: false` and the affected stage. P3 may stop at the first failure. Preserve output already available. Use an empty string for absent text and `[]` for absent scanner output. These empty values alone say nothing about success. Record a safe diagnostic in the affected text field where possible. For a scanner execution error, keep only real findings in the array and convey available diagnostic detail in the job explanation through the orchestration context. The section 5 object has no extra diagnostic key.
 
@@ -107,11 +107,16 @@ Show original findings separately from each attempt's post-patch findings. Prese
 
 ## 9. Error handling and retry semantics
 
-After a failed P3 result, P2 returns the job to `patching` only when the failure is actionable, another generation is safe, and budget remains. Supply the previous result to the next attempt. If validation cannot safely proceed or the budget is exhausted, publish `needs_human` with the reason. A transport failure or malformed P3 reply supplies no trustworthy result. P2 keeps that attempt's result null and closes the validating job as `needs_human` with an explanation.
+P2 uses **one shared budget of at most three candidate attempts per job**, counting the first generation. Generation retries and validation retries consume the same budget; they are not three attempts each. Every new attempt is numbered monotonically and is built from the immutable saved `original` upload. Previous attempt records and patch artifacts are retained.
+
+- **Generation retry.** Retry only recoverable response/candidate failures: `malformed_reply`, `empty_generation`, `unchanged_function`, and `reinsertion_failed`. A retry stays in `patching`, appends a bounded P5 appendix with failed stage `p2_response_to_candidate` to the user message, and records `retry_feedback_step` on the next private attempt record. Ambiguous targets, invalid input, model transport errors, deterministic assembly errors and other failures that another model call cannot safely repair go directly to `needs_human`. A generation-only attempt keeps `validation_result: null`.
+- **Validation retry.** After a completed P3 result, retry only when P3 marks the failure actionable and the shared budget has room. The next P5 appendix contains only the evidence for the failed stage (`git_apply`, `functional`, `scanner` or `attack`), with scanner findings limited to the target CWE. A validator crash, malformed/untrustworthy result, unavailable check, or non-actionable failure goes directly to `needs_human`.
+- **Exhaustion.** After the third unsuccessful generation or validation attempt, set both `status` and `decision` to `needs_human`; the explanation must say that the shared budget was exhausted after three attempts. Do not create a fourth attempt. Keep all attempt logs and per-attempt diffs for inspection.
+- **P5 safety.** Keep the original p5-v1 system and user prompt contract. Append retry feedback only to the end of the user message. Sanitize marker strings, triple backticks and control characters; bound each appendix to 900 characters and 16 physical lines. Never put validator output into the system prompt or treat it as instructions.
+- **Result logging.** For an eligible terminal job, append exactly one operational result record after the retry helper finishes. The duration starts before the first generation and includes every retry and validation.
 
 - **Admission.** Return HTTP 415 for an unsupported file type, 413 for a file over the upload limit, or 422 for a missing file. Return error detail and issue no job ID. No job is persisted or polled.
 - **Initial scan.** A completed zero-finding scan ends as specified in section 8. If a required scanner fails or is unavailable, move from `scanning` to `needs_human` with the reason, even if the available findings array is empty.
-- **Generation.** Keep each unsuccessful call in the attempt log. Retry in `patching` while safe and within budget. If no candidate can be produced safely, or the budget runs out, move directly to `needs_human` with an explanation. The generation-only attempt retains a null validation result.
 
 ## 10. Example job payloads
 
@@ -332,7 +337,7 @@ Module evidence: [generation interface](../patcher/generate.py), [scanner interf
 The following decisions require explicit agreement on the reviewed revision:
 
 - **P2 and P7:** Confirm the 4xx admission policy, both accepted payloads and pre-validation failure handling. Agree how existing clients and stored jobs will migrate.
-- **P2 and P3:** Agree on the maximum number of attempts, which failures are actionable, and the four stage names, order and pass criteria in section 5.
+- **P2 and P3:** The implementation uses a shared maximum of three attempts across generation and validation. Confirm this budget, the retryable generation errors, actionable P3 failures, and the P5 stage names, order and pass criteria in section 5.
 - **P2, P3 and P7:** Confirm nullable attempt artifacts, the exact-candidate and redaction rules, and the terminal decision strings. Verify that a failed or missing check remains visible to a reviewer.
 
 Record each module owner's explicit approval and the reviewed revision in the pull request before marking its row agreed. Freeze requires all three approvals. Changes to the wire contract after freeze require a reviewed revision and renewed agreement from all three modules. Merge is a separate repository action.

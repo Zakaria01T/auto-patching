@@ -1,0 +1,72 @@
+{
+  "_about": "Attack payloads for validation/attack.py. Plain data: add a line to add a payload. {marker} is replaced by a unique name for each run. Every payload is first tried on the original file, and only the ones that work there count for the patched file, so a payload that does not fit a case is simply dropped.",
+  "command_injection": {
+    "title": "command injection",
+    "language": "python",
+    "cwes": ["CWE-78", "CWE-77"],
+    "oracle": "the file {marker} is created in the call's working directory",
+    "payloads": [
+      "; touch {marker}",
+      "x; touch {marker} #",
+      "| touch {marker}",
+      "|| touch {marker}",
+      "&& touch {marker}",
+      "$(touch {marker})",
+      "`touch {marker}`",
+      "\ntouch {marker}",
+      "'; touch {marker}; '",
+      "\"; touch {marker}; \"",
+      "'$(touch {marker})'",
+      "x;touch${IFS}{marker}"
+    ]
+  },
+  "sql_injection": {
+    "title": "SQL injection",
+    "language": "python",
+    "cwes": ["CWE-89"],
+    "oracle": "the secret of a hidden table comes out, or the call reads or changes more rows than the same call with a harmless value",
+    "payloads": [
+      "' OR '1'='1",
+      "' OR 1=1--",
+      "\" OR \"1\"=\"1",
+      "1 OR 1=1",
+      "x' --",
+      "' UNION SELECT secret FROM autopatch_canary--",
+      "' UNION SELECT secret, secret FROM autopatch_canary--",
+      "' UNION SELECT secret, secret, secret FROM autopatch_canary--",
+      "0 UNION SELECT secret FROM autopatch_canary",
+      "0 UNION SELECT secret, secret FROM autopatch_canary",
+      "' || (SELECT secret FROM autopatch_canary) || '",
+      "x'), ('x')--",
+      "x'), ('x', 'x')--",
+      "x', 'x'), ('x', 'x')--"
+    ]
+  },
+  "xss": {
+    "title": "XSS",
+    "language": "python",
+    "cwes": ["CWE-79"],
+    "oracle": "the returned or printed HTML, once parsed, has a script, an on* attribute or a javascript: link that runs {marker}",
+    "payloads": [
+      "<script>{marker}()</script>",
+      "<img src=x onerror={marker}()>",
+      "<svg onload={marker}()>",
+      "\"><img src=x onerror={marker}()>",
+      "'><img src=x onerror={marker}()>",
+      "\" onmouseover=\"{marker}()",
+      "' onmouseover='{marker}()",
+      "javascript:{marker}()",
+      "</title><script>{marker}()</script>",
+      "</textarea><script>{marker}()</script>"
+    ]
+  },
+  "buffer_overflow": {
+    "title": "buffer overflow",
+    "language": "c",
+    "cwes": ["CWE-120", "CWE-119", "CWE-121", "CWE-122", "CWE-787"],
+    "oracle": "AddressSanitizer reports a memory error, or the program is killed by a signal",
+    "multipliers": [1, 2, 4],
+    "extra": [1],
+    "lengths": [64, 256, 1024]
+  }
+}

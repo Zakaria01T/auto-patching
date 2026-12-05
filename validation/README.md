@@ -22,8 +22,9 @@ Validation runs three required steps on the candidate diff. All three must pass:
 | `functional` | The patched code still behaves like the original, run in a Docker sandbox | `functional.py`, `_python_worker.py`, `sandbox.py` |
 | `scanner` | The scanner no longer reports the findings the patch was meant to fix | `runner.py` |
 
-The `attack` step (running an exploit) is **not required**, by team decision for
-this sprint. It stays in the interface for later.
+Then the **attack test** runs (section 9): payloads from a small library are
+sent into the original and the patched code, in the sandbox. It is not a
+required step, but a patch an attack still gets through fails at `attack`.
 
 ## How it was built
 
@@ -129,6 +130,49 @@ The pipeline used to fix only the first finding. Now (`api/main.py`):
   Changes in one git hunk are split again when they are more than 3 lines apart.
 - All findings the scanner reported are listed.
 
+### 9. The attack test
+`attack.py` checks that the patch blocks attacks that work on the original.
+Nobody writes an attack per upload: `payloads.json` has 10 to 14 payloads per
+class (command injection, SQL injection, XSS) and buffer lengths for C, and the
+case decides which ones count.
+
+1. The target CWE picks the class.
+2. The functional test's generated call is reused, with one text parameter at a
+   time replaced by each payload.
+3. **Control run:** each attack runs twice on the original. Only the ones whose
+   oracle fires both times are kept (a marker file, a hidden table's secret or
+   extra rows, HTML that runs the marker, an AddressSanitizer report).
+4. The kept attacks run on the patch. Any that still works is a **bypass**.
+
+The result is `passed`, `failed` (fails the job at `attack`, with the bypass in
+the retry feedback) or `not_tested` (nothing could be demonstrated; does not
+block, and the job page says the attack was not tested).
+
+It runs in its own sandbox container, and never on the host: with
+`VALIDATION_SANDBOX=off` it does not run.
+
+Checked on the corpus, in the container:
+
+| Set | Result |
+| --- | --- |
+| `corpus/dev`, 32 sources | an attack is demonstrated on all 32 |
+| `corpus/train/gold_*`, 8 repairs | all 8 pass |
+| `own_bof_*`, 35 repairs | 32 pass, 3 not tested |
+| `python_cmdi_g*`, `python_xss_g*` (95 repairs) | 47 pass, 48 not tested |
+| `python_sqli_*`, 95 repairs | 5 pass, 90 not tested |
+| any of the above | **0 failed**: no correct repair is reported as a bypass |
+
+Most "not tested" train files read their input from a Flask or Django
+`request`, or use MySQL, so the generated call cannot reach the vulnerable
+line. Those files also get no usable functional test, so the job could not be
+accepted anyway.
+
+Half-fixes it catches (see `tests/test_validation_attack.py`): removing `;`,
+`|` and `&` from a shell command (`$(touch ...)` gets through), removing
+` OR ` from a SQL string (`UNION SELECT` gets through), removing `<script>`
+(`<img onerror>` gets through) and `strncpy` without a terminator (the read
+overflows).
+
 ## Problems found with real uploads, and the fixes
 
 | Problem | Cause | Fix |
@@ -149,6 +193,10 @@ The pipeline used to fix only the first finding. Now (`api/main.py`):
 - The model is only trained on CWE-89, 79, 78 (Python) and CWE-120 (C). Other
   findings, such as CWE-78 or CWE-134 in C, are listed as not fixed.
 - There is no retry loop: one model attempt for each function.
+- The attack test only covers four classes, one parameter at a time, and only
+  input that comes in as a parameter. A pass means the demonstrated attacks
+  are blocked, not that the code is secure. A hostile upload shares the
+  container with the oracle, so it could fake its own job's attack result.
 
 ## Run it
 
@@ -180,11 +228,13 @@ To check that validation really ran, read the job:
 .venv/bin/python -m pytest -q
 ```
 
-626 tests pass. The new ones are in `tests/test_validation.py`,
+667 tests pass (and 3 `model-compare` tests that need a git checkout). The new ones are in `tests/test_validation.py`,
 `tests/test_functional_generic.py`, `tests/test_validation_status.py`,
 `tests/test_job_validation.py` (the API end to end with the mock model),
 `tests/test_reinsertion.py` and `tests/test_ui_job_view.py`. The C tests need
-`gcc`. `tests/test_validation_sandbox.py` tests the sandbox; its last four tests
+`gcc`. `tests/test_validation_attack.py` tests the attack test: oracles and verdicts
+on made-up outcomes on the host, and every real payload run in the container
+(skipped without Docker and the image). `tests/test_validation_sandbox.py` tests the sandbox; its last four tests
 run real containers and are skipped without Docker and the `repair-eval:dev`
 image. One of them checks that an upload sees no network, a read-only code
 folder, no `data/uploads` and user 65534.

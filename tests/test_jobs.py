@@ -70,7 +70,7 @@ def test_findings_are_stored(tmp_path, monkeypatch):
         "rule_id": "x", "language": "python", "owasp": "A03:2021-Injection",
     }
     monkeypatch.setattr(main, "scan", lambda path, language: [finding])
-    monkeypatch.setattr(main, "run_patch", lambda job_id, meta: None)   
+    monkeypatch.setattr(main, "run_patch", lambda job_id, meta, **kwargs: None)   
     r = upload("a.py", b"print(1)", tmp_path, monkeypatch)
     job = client.get(f"/jobs/{r.json()['id']}").json()
     assert job["status"] == main.PATCHING          

@@ -742,7 +742,7 @@ def test_every_step_runs_for_an_upload_that_is_not_in_the_corpus(job, monkeypatc
     assert details["functional"]["mode"] == "generated"
     assert "get_user(<db>, 'alice')" in result["test_output"]
     assert details["scanner"]["status"] == "cleared" and calls == [("page.py", "python")]
-    assert result["exploit_output"] == ""                           # the attack step is not required
+    assert result["exploit_output"] == ""      # not required, and never run on the host (sandbox off)
 
 
 def test_a_patch_that_changes_the_behavior_fails_at_functional_before_the_scanner(job, monkeypatch):
@@ -782,10 +782,12 @@ def test_a_scanner_step_without_a_target_cwe_fails_with_a_clear_message(job, mon
     assert details["actionable"] is False
 
 
-def test_a_required_attack_step_fails_because_it_is_not_built(job):
+def test_a_required_attack_step_fails_when_the_sandbox_is_off(job):
+    # The attack test sends real payloads, so it never runs on the host (tests/conftest.py turns
+    # the sandbox off). A required step that cannot run fails.
     result, details = job.detailed(job.patch(GOOD_PATCH), required=("git_apply", "attack"))
     assert result["ok"] is False and result["failed_step"] == "attack"
-    assert "no attack check is available" in result["exploit_output"]
+    assert "only runs in the validation sandbox" in result["exploit_output"]
     assert details["feedback"].startswith("failed at attack: ") and details["actionable"] is False
 
 
@@ -926,3 +928,62 @@ def test_result_with_findings_is_accepted():
 
 def test_result_with_test_output_is_accepted():
     check_result(dict(GOOD, ok=False, failed_step="functional", test_output="1 failed"))
+
+
+# Step 4: the attack test (validation/attack.py). Its real runs are in tests/test_validation_attack.py.
+
+def attack_in_sandbox(monkeypatch, status, output="attack test: ..."):
+    """Turn the sandbox on with a fake functional step and a fake attack step."""
+    monkeypatch.setenv("VALIDATION_SANDBOX", "docker")
+    monkeypatch.setattr(runner.sandbox, "functional_step",
+                        lambda o, p, language, case: {"passed": True, "mode": "generated", "output": "same"})
+    calls = []
+    monkeypatch.setattr(runner.sandbox, "attack_step", lambda o, p, language, cwes: calls.append(cwes) or {
+        "status": status, "passed": status == "passed", "mode": "generated", "output": output,
+        "demonstrated": 3, "bypasses": int(status == "failed"), "classes": ["sql_injection"]})
+    return calls
+
+
+def test_the_attack_test_runs_after_the_required_steps_in_the_sandbox(scanned, monkeypatch):
+    fake_scanner(monkeypatch, while_vulnerable=[SQLI])
+    calls = attack_in_sandbox(monkeypatch, "passed", "attack test: passed: the patch blocks all 3 attack(s)")
+    result, details = scanned.detailed(scanned.patch(GOOD_PATCH), required=FULL, target_cwe="CWE-89")
+    assert result["ok"] is True and calls == [("CWE-89",)]
+    assert result["exploit_output"].startswith("attack test: passed")
+    assert details["attack"]["status"] == "passed"
+
+
+def test_a_bypass_fails_the_validation_at_attack_and_can_be_retried(scanned, monkeypatch):
+    fake_scanner(monkeypatch, while_vulnerable=[SQLI])
+    attack_in_sandbox(monkeypatch, "failed", "attack test: failed: 1 of 3 attack(s) ...\n  bypass: x")
+    result, details = scanned.detailed(scanned.patch(GOOD_PATCH), required=FULL, target_cwe="CWE-89")
+    assert result["ok"] is False and result["failed_step"] == "attack"
+    assert details["feedback"].startswith("failed at attack: attack test: failed")
+    assert details["actionable"] is True
+
+
+def test_an_attack_test_that_cannot_demonstrate_anything_does_not_block(scanned, monkeypatch):
+    fake_scanner(monkeypatch, while_vulnerable=[SQLI])
+    attack_in_sandbox(monkeypatch, "not_tested", "attack test: not tested: none of the payloads worked")
+    result, details = scanned.detailed(scanned.patch(GOOD_PATCH), required=FULL, target_cwe="CWE-89")
+    assert result["ok"] is True and result["exploit_output"].startswith("attack test: not tested")
+
+
+def test_a_required_attack_test_must_pass(scanned, monkeypatch):
+    fake_scanner(monkeypatch, while_vulnerable=[SQLI])
+    attack_in_sandbox(monkeypatch, "not_tested", "attack test: not tested: none of the payloads worked")
+    result, details = scanned.detailed(scanned.patch(GOOD_PATCH), required=FULL + ("attack",),
+                                       target_cwe="CWE-89")
+    assert result["ok"] is False and result["failed_step"] == "attack" and details["actionable"] is False
+
+
+def test_the_attack_test_does_not_run_when_an_earlier_step_fails(scanned, monkeypatch):
+    fake_scanner(monkeypatch, while_vulnerable=[SQLI], once_fixed=[SQLI])         # the finding stays
+    calls = attack_in_sandbox(monkeypatch, "passed")
+    result, _ = scanned.detailed(scanned.patch(GOOD_PATCH), required=FULL, target_cwe="CWE-89")
+    assert result["failed_step"] == "scanner" and calls == [] and result["exploit_output"] == ""
+
+
+def test_the_attack_test_is_not_run_for_a_partial_validation(job, monkeypatch):
+    calls = attack_in_sandbox(monkeypatch, "failed")
+    assert job.validate(job.patch(GOOD_PATCH), required=GIT_ONLY)["ok"] is True and calls == []

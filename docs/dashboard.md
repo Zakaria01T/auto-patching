@@ -255,6 +255,42 @@ The [P3 runner](../validation/runner.py) really applies the patch but currently 
 
 **Dashboard.** Use the versioned projection, not status or log parsing as metric evidence. Show cohort, period, counts/denominators, outcome and attribution coverage. Distinguish “Not measurable yet,” N/A, incomplete and measured zero. Show job status, evaluation and scanner outcomes independently; hide a null PR link.
 
+The Streamlit page reads a read-only JSONL projection at `data/results/runs.jsonl`
+by default. `DASHBOARD_RESULTS_PATH` overrides that path. It validates each
+nonblank line as one schema-v1 record, skips and counts invalid lines, and never
+repairs or writes the file. This is the P6-owned results store projection; the
+dashboard does not read `data/uploads/<job-id>/meta.json`. The current checkout
+does not yet contain the P6 producer, so a missing file is shown as an empty
+state. The path and loader are centralized in `ui/dashboard_metrics.py` for
+alignment with P6's final location and format.
+
+Run the existing app and select **Metrics Dashboard** in Streamlit's
+multipage navigation:
+
+```sh
+streamlit run ui/app.py
+```
+
+`.streamlit/config.toml` binds to `0.0.0.0:8501`; from another reachable
+machine, open `http://<machine-ip>:8501` (and allow the port through the host
+firewall when needed). For a demo only, the clearly synthetic fixture can be
+loaded with:
+
+```sh
+DASHBOARD_RESULTS_PATH=tests/fixtures/dashboard_sample.jsonl streamlit run ui/app.py
+```
+
+Before aggregation, select one `dataset_split` and one non-null `cohort_id`;
+the page never pools splits or incompatible cohorts. Rows without a cohort are
+counted as unattributed and excluded. Evaluation rows have no job status;
+operational eligibility is limited to terminal canonical statuses. On
+operational cohorts, a fix-rate percentage remains N/A while any eligible row
+lacks valid-output, functional-test, or attack evidence. A null value is never
+treated as a pass. The class view always shows the four named classes; rows
+with a null class remain in overall results but not a named class. Since schema
+v1 has no explicit target-enrollment field, P6 must write only eligible
+remediation rows to the operational projection and omit no-finding uploads.
+
 **Benchmark.** Import only authorized emitted artifacts from the [selected-only protocol](../evaluation/README.md) and its [reporting interface](../evaluation/scripts/evaluate_benchmark.py). Keep one row per assigned case, no evaluation retries, and preserve locks, model/condition provenance, check states, CSV/JSON and the publication gate. Keep P1's five native metrics (including scanner clearance) and check parity with the official all-assigned Fix Rate, not supplementary applicable or macro rates. A no-retry policy is not invocation evidence. Do not rediscover cases, rerun the evaluation, or change scoring to fill dashboard gaps.
 
 **Compatibility.** No changes to APIs, the Sprint 4 wire shapes, prompts, training, validation or benchmark execution are specified here. Require verified producer conformance before enabling metrics. Changes to projection semantics, cohort policy or field definitions require a reviewed version and migration/comparability notes.
