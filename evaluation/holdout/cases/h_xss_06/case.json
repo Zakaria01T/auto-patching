@@ -1,0 +1,11 @@
+{
+  "target": "email_link",
+  "args": [
+    "sara@example.com"
+  ],
+  "expected": "\"<a href='mailto:sara@example.com'>sara@example.com</a>\"",
+  "attack": {
+    "index": 0,
+    "payload": "<script>alert(1)</script>"
+  }
+}

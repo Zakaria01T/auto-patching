@@ -1,0 +1,15 @@
+{
+  "target": "make_folder",
+  "files": {},
+  "args": [
+    "reports"
+  ],
+  "attack": {
+    "index": 0,
+    "append": "; touch pwned"
+  },
+  "expected": "0",
+  "exists": {
+    "reports": true
+  }
+}

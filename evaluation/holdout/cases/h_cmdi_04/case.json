@@ -1,0 +1,15 @@
+{
+  "target": "tail_log",
+  "files": {
+    "app.log": "INFO ready\nERROR disk full\n"
+  },
+  "args": [
+    "app.log",
+    1
+  ],
+  "attack": {
+    "index": 0,
+    "append": "; touch pwned"
+  },
+  "expected": "b'ERROR disk full\\n'"
+}

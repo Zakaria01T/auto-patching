@@ -1,0 +1,2 @@
+Input: a = "red", b = "car"
+Normal result: prints "red car"

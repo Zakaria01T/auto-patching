@@ -1,0 +1,12 @@
+{
+  "target": "quote_block",
+  "args": [
+    "Ada",
+    "Hello"
+  ],
+  "expected": "'<blockquote>Hello<cite>Ada</cite></blockquote>'",
+  "attack": {
+    "index": 1,
+    "payload": "<script>alert(1)</script>"
+  }
+}

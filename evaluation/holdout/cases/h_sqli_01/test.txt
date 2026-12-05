@@ -1,0 +1,2 @@
+Input: code = "T-1"
+Normal result: returns the one ticket with code T-1, e.g. [(1, "printer jam")]

@@ -1,0 +1,23 @@
+{
+  "target": "set_status",
+  "setup": [
+    "CREATE TABLE orders (id INTEGER, status TEXT)",
+    "INSERT INTO orders VALUES (1, 'new'), (2, 'new')"
+  ],
+  "args": [
+    2,
+    "shipped"
+  ],
+  "attack": {
+    "index": 1,
+    "payload": "x' WHERE 1=1 --",
+    "after": {
+      "query": "SELECT status FROM orders WHERE id = 1",
+      "rows": "[('new',)]"
+    }
+  },
+  "after": {
+    "query": "SELECT id, status FROM orders ORDER BY id",
+    "rows": "[(1, 'new'), (2, 'shipped')]"
+  }
+}

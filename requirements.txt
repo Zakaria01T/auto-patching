@@ -3,6 +3,8 @@
 # and FastAPI 0.143.2 requires opentelemetry-api >= 1.44.
 # See docs/scanners.md.
 fastapi==0.143.2
+# opentelemetry-api 1.46 changed get_logger(), and FastAPI 0.143.2's telemetry still calls it
+# the old way: every TestClient request fails with a TypeError.
 opentelemetry-api>=1.44,<1.46
 uvicorn==0.54.0
 streamlit==1.66

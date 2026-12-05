@@ -1,0 +1,7 @@
+{
+  "target": "join_words",
+  "call": "join_words(\"red\", \"car\");",
+  "attack_call": "join_words(big, \"car\");",
+  "expected": "red car\n",
+  "stdin": ""
+}

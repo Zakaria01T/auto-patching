@@ -113,6 +113,28 @@ def operational_cohort(identity, prompt_version, validation_protocol):
     return "ops-v1:" + sha256(descriptor)
 
 
+def evaluation_cohort(split, identity, prompt_version, validation_protocol, dataset_identity, execution_id):
+    """eval-v1:<sha256> for one evaluation batch, fixed before it runs (docs/dashboard.md, 5).
+
+    The descriptor adds the pinned dataset and the batch ID to the operational one, so two
+    batches are never pooled. None if the model has no comparable identity.
+    """
+    if not identity.get("model_config_hash"):
+        return None
+    descriptor = {
+        "dataset_split": split,
+        "execution_environment": os.environ.get("RESULTS_ENVIRONMENT", DEFAULT_ENVIRONMENT),
+        "model_config_hash": identity["model_config_hash"],
+        "prompt_version": prompt_version,
+        "validation_protocol_version": validation_protocol,
+        "retry_policy_version": RETRY_POLICY,
+        "timing_policy_version": TIMING_POLICY,
+        "dataset_identity": dataset_identity,
+        "evaluation_execution_id": execution_id,
+    }
+    return "eval-v1:" + sha256(descriptor)
+
+
 def utc_now():
     return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
 

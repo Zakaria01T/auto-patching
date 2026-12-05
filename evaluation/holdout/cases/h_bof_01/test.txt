@@ -1,0 +1,2 @@
+Input: title = "Report"
+Normal result: prints "Report"

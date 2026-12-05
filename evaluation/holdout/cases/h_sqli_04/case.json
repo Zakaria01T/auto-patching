@@ -1,0 +1,21 @@
+{
+  "target": "add_tag",
+  "setup": [
+    "CREATE TABLE tags (name TEXT)"
+  ],
+  "args": [
+    "python"
+  ],
+  "attack": {
+    "index": 0,
+    "payload": "x'), ('injected') --",
+    "after": {
+      "query": "SELECT name FROM tags WHERE name = 'injected'",
+      "rows": "[]"
+    }
+  },
+  "after": {
+    "query": "SELECT name FROM tags",
+    "rows": "[('python',)]"
+  }
+}

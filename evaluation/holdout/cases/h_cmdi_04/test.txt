@@ -1,0 +1,2 @@
+Input: filename = "app.log", lines = 1
+Normal result: returns the last line of app.log, b"ERROR disk full\n"

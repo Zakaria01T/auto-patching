@@ -1,0 +1,11 @@
+{
+  "target": "badge",
+  "args": [
+    "admin"
+  ],
+  "expected": "\"<span class='badge'>admin</span>\"",
+  "attack": {
+    "index": 0,
+    "payload": "<script>alert(1)</script>"
+  }
+}

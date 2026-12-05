@@ -16,9 +16,10 @@ jobs:
       - name: Run tests
         run: |
           python -m pytest
-  # The validation sandbox and attack tests need Docker and the validation image; without the
-  # image they skip, so this job builds it and fails if any of them is skipped. The payloads
-  # run only inside the sandbox containers (validation/sandbox.py).
+  # The validation sandbox and attack tests, and the holdout control run, need Docker and the
+  # validation image; without the image they skip, so this job builds it and fails if any of
+  # them is skipped. The payloads run only inside the sandbox containers (validation/sandbox.py,
+  # evaluation/holdout/run.py).
   docker-tests:
     runs-on: ubuntu-latest
     steps:
@@ -35,8 +36,9 @@ jobs:
         run: docker build -t repair-eval:dev -f model-compare/Dockerfile .
       - name: Run the Docker-backed validation tests
         run: |
-          python -m pytest -rs tests/test_validation_attack.py tests/test_validation_sandbox.py | tee pytest.out
+          python -m pytest -rs tests/test_validation_attack.py tests/test_validation_sandbox.py \
+            tests/test_holdout.py | tee pytest.out
           if grep -Eq "[0-9]+ skipped" pytest.out; then
-            echo "::error::Docker-backed validation tests were skipped"
+            echo "::error::Docker-backed tests were skipped"
             exit 1
           fi

@@ -251,6 +251,8 @@ The [P3 runner](../validation/runner.py) really applies the patch but currently 
 
 **Operational producer (P6).** [results_log/](../results_log/README.md) appends one record per eligible terminal job to `data/results/runs.jsonl` (`DASHBOARD_RESULTS_PATH`), with the field-by-field sources and the null rules.
 
+**Holdout producer (P6).** [evaluation/holdout/](../evaluation/holdout/README.md) runs every holdout case through the pipeline and appends one `holdout` record per assigned case to the same store, including failed and crashed cases, with an `eval-v1:` cohort fixed before the batch starts.
+
 **Dashboard.** Use the versioned projection, not status or log parsing as metric evidence. Show cohort, period, counts/denominators, outcome and attribution coverage. Distinguish “Not measurable yet,” N/A, incomplete and measured zero. Show job status, evaluation and scanner outcomes independently; hide a null PR link.
 
 The Streamlit page reads a read-only JSONL projection at `data/results/runs.jsonl`

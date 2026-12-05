@@ -1,0 +1,7 @@
+{
+  "target": "save_title",
+  "call": "save_title(\"Report\");",
+  "attack_call": "save_title(big);",
+  "expected": "Report\n",
+  "stdin": ""
+}

@@ -1,0 +1,6 @@
+{
+  "id": "h_cmdi_05",
+  "language": "python",
+  "class": "command_injection",
+  "cwe": "CWE-78"
+}
