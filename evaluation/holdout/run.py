@@ -117,14 +117,20 @@ def run_check(case, candidate, mode, timeout=CHECK_SECONDS):
         except OSError as exc:
             logger.error("%s %s: the check could not start: %s", case["id"], mode, exc)
             return None
-    for line in reversed(proc.stdout.decode("utf-8", "replace").splitlines()):
-        if line.startswith(MARK):
-            try:
-                return json.loads(line[len(MARK):])
-            except ValueError:
-                break
-    logger.error("%s %s: no result (exit %s): %s", case["id"], mode, proc.returncode,
-                 proc.stderr.decode("utf-8", "replace")[-500:])
+    # checks.py prints exactly one result line and exits 0; the candidate never writes to this
+    # output (it runs in a child process whose output checks.py captures).
+    results = [line[len(MARK):] for line in proc.stdout.decode("utf-8", "replace").splitlines()
+               if line.startswith(MARK)]
+    if proc.returncode == 0 and len(results) == 1:
+        try:
+            result = json.loads(results[0])
+        except ValueError:
+            result = None
+        if (isinstance(result, dict) and isinstance(result.get("passed"), bool)
+                and isinstance(result.get("reason"), str) and isinstance(result.get("log"), str)):
+            return result
+    logger.error("%s %s: no valid result (exit %s, %d result line(s)): %s", case["id"], mode,
+                 proc.returncode, len(results), proc.stderr.decode("utf-8", "replace")[-500:])
     return None
 
 
@@ -201,10 +207,8 @@ class Batch:
         meta["status"] = main.PATCHING
         main.write_meta(job_id, meta)
         started = time.monotonic()
-        main.run_patch(job_id, meta)
-        if meta["status"] == main.VALIDATING:
-            main.run_validation(job_id, meta)
-        return meta, round(time.monotonic() - started, 3)
+        main.patch_and_validate(job_id, meta)     # the API's retry loop, up to MAX_ATTEMPTS attempts
+        return main.read_meta(job_id), round(time.monotonic() - started, 3)
 
     def patched_file(self, job_id, meta, folder):
         """The patched source of the last attempt, written in folder, or None if there is none."""
@@ -297,12 +301,17 @@ class Batch:
                   f"functional {word[entry['functional_test_pass']]:3} attack {word[entry['attack_blocked']]:3} "
                   f"{'FIX' if entry['fix'] else ''}{'  error: ' + entry['error'] if entry.get('error') else ''}")
         fixes = sum(e["fix"] for e in self.manifest["cases"])
+        missing = [e["case_id"] for e in self.manifest["cases"] if e.get("record_error")]
+        self.manifest["records_missing"] = missing
         self.manifest["ended_at"] = utc_now()
         folder = self.store.parent / "holdout"
         folder.mkdir(parents=True, exist_ok=True)
         path = folder / f"{self.execution_id}.json"
         path.write_text(json.dumps(self.manifest, indent=2) + "\n", encoding="utf-8")
         print(f"\nfix rate {fixes}/{len(cases)}; records in {self.store}, batch details in {path}")
+        if missing:
+            print(f"ERROR: {len(missing)} record(s) could not be written to {self.store}: "
+                  f"{', '.join(missing)}. The batch details keep their results.", file=sys.stderr)
         return self.manifest
 
 
@@ -317,8 +326,8 @@ def main(argv=None):
     cases = load_cases(args.cases.split(",") if args.cases else None)
     if args.calibrate:
         return 1 if calibrate(cases) else 0
-    Batch(args.store).run(cases)
-    return 0
+    manifest = Batch(args.store).run(cases)
+    return 1 if manifest["records_missing"] else 0
 
 
 if __name__ == "__main__":

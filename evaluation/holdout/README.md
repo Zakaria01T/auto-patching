@@ -22,7 +22,8 @@ Where the API runs (with its scanners, Docker and the model configured as for th
 python evaluation/holdout/run.py
 ```
 
-Each case is scanned, sent to the model and validated exactly as an upload through the API,
+Each case is scanned, sent to the model and validated exactly as an upload through the API
+(with the same retries: up to three attempts per case, `api/main.py` `patch_and_validate`),
 then the case's own two tests run on the patched file. The output is one line per case and the
 fix rate:
 
@@ -41,6 +42,9 @@ fix rate 17/24; records in data/results/runs.jsonl, batch details in data/result
   keeps the output of both tests. The job folders are in `data/uploads/<job id>/`, as for API jobs.
 - **A failing case does not stop the batch.** A wrong fix is logged as a failure; a case that
   crashes is logged with unknown outcomes (`null`) and the error is in the batch details.
+- **A record that cannot be written** (disk full, no permission) does not stop the batch
+  either, but the command ends with an error naming the cases and exits 1. Their results are
+  still in the batch details (`record_error`, `records_missing`).
 - **Some cases:** `--cases h_sqli_01,h_bof_02`. **Another store:** `--store <file>`.
 
 With the Modal model, set the model as for the API (`MODEL_CONFIG=configs/model.modal.yaml`,
@@ -67,8 +71,17 @@ sandbox (`validation/sandbox.py`): no network, read-only, user nobody, limits on
 processes and file size, and only this folder and the candidate mounted (read-only). The image
 is `VALIDATION_IMAGE` (default `repair-eval:dev`, built from `model-compare/Dockerfile`).
 
+Inside the container, `checks.py` never runs the candidate itself. A Python candidate is
+imported and called in a child process (`_call.py`) that reports only what the call returned
+or raised, on a pipe `checks.py` reads; a C candidate is its own compiled program. `checks.py`
+sets up the database and the files and judges them itself, so the candidate cannot change the
+checks or print their result line. `run.py` accepts a check only if it exits 0 with exactly one
+result line.
+
 `VALIDATION_SANDBOX=off` runs both tests as a plain process on this machine, as for the
-validation step. Use it only inside a container you can throw away (the test suite does).
+validation step. Use it only inside a container you can throw away. The test suite does so
+inside a container; on a machine with Docker and the validation image it runs the control run
+in the sandbox instead (CI's `docker-tests` job).
 
 ## The cases
 
@@ -80,7 +93,7 @@ validation step. Use it only inside a container you can throw away (the test sui
 | `source.py` / `source.c` | the vulnerable file, sent through the pipeline |
 | `repair.py` / `repair.c` | a gold repair, used only by `--calibrate` and the tests |
 | `test.txt` | the normal behaviour, in the corpus format (`Input:` / `Normal result:`) |
-| `case.json` | the two tests, read by `checks.py` |
+| `case.json` | the two tests, read by `checks.py` (its child `_call.py` calls the candidate) |
 
 `case.json` holds the target function, its normal arguments and the expected result
 (Python values written as Python literals, for example `"b'2\\n'"`), and the attack:
@@ -123,9 +136,9 @@ holdout fix rate counts every case, including the ones the pipeline did not fix.
 ## Limits
 
 - The functional test checks one normal input per case, as the DEV cases do.
-- The Python tests import the candidate in the same process as the test, as in the DEV
-  harness. Code that writes a fake result line could fake a pass. The container limits what
-  it can reach, not what it prints.
+- The candidate decides its own return value. The checks judge the database, the files and
+  the output themselves, but a candidate that returns the expected value for the one normal
+  input passes the functional test, as with any single-input test.
 - The pipeline's validation (P3) decides the job status (`accepted` / `needs_human`) with its
   own functional test; the record's outcomes come from the case's tests instead, so a job can
   be `needs_human` and still count as a fix, or the other way round.

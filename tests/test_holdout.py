@@ -1,8 +1,8 @@
 """The holdout set (evaluation/holdout): the cases, their two tests, and the batch runner.
 
 The control run sends real attack payloads to the vulnerable sources, so it only runs inside
-a container (CI's own checks run the gold repairs and the batch with the mock model).
-`python evaluation/holdout/run.py --calibrate` runs the control run in Docker.
+a container: either the tests themselves run in one, or each check runs in the hardened
+Docker sandbox (needs Docker and the validation image; CI's docker-tests job builds it).
 """
 import importlib.util
 import json
@@ -26,6 +26,34 @@ _SPEC.loader.exec_module(holdout)
 CLASSES = ("sql_injection", "xss", "command_injection", "buffer_overflow")
 CASES = holdout.load_cases()
 IN_CONTAINER = Path("/.dockerenv").exists()
+
+
+def image_ready():
+    from validation import sandbox
+    if shutil.which("docker") is None:
+        return False
+    try:
+        proc = subprocess.run(["docker", "image", "inspect", sandbox.image()], capture_output=True, timeout=20)
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return proc.returncode == 0
+
+
+DOCKER_CHECKS = not IN_CONTAINER and image_ready()
+
+
+@pytest.fixture
+def attack_runs_contained(monkeypatch):
+    """Payloads go only to code in a container: here if the tests run in one, else the sandbox."""
+    if IN_CONTAINER:
+        yield
+        return
+    if not DOCKER_CHECKS:
+        pytest.skip("the control run sends attack payloads: needs a container or Docker with the validation image")
+    monkeypatch.setenv("VALIDATION_SANDBOX", "docker")
+    holdout.sandbox_on.cache_clear()
+    yield
+    holdout.sandbox_on.cache_clear()
 
 
 def asan_available():
@@ -92,10 +120,9 @@ def test_the_gold_repair_passes_the_functional_and_the_exploit_test(case):
     assert check(case, case["repair"], "attack")["passed"]
 
 
-@pytest.mark.skipif(not IN_CONTAINER, reason="the control run sends attack payloads: only inside a container")
 @pytest.mark.parametrize("case", CASES, ids=[c["id"] for c in CASES])
-def test_the_control_run_exploits_the_vulnerable_source(case):
-    if not runnable(case):
+def test_the_control_run_exploits_the_vulnerable_source(case, attack_runs_contained):
+    if IN_CONTAINER and not runnable(case):
         pytest.skip("the C checks need gcc with AddressSanitizer")
     assert check(case, case["source"], "functional")["passed"]
     attack = check(case, case["source"], "attack")
@@ -109,6 +136,62 @@ def test_a_repair_that_breaks_the_normal_behaviour_fails_the_functional_test(tmp
     result = check(case, broken, "functional")
     assert not result["passed"] and result["reason"] == "functional_test_failed"
     assert check(case, broken, "attack")["passed"]
+
+
+# ---------------------------------------------------------------- the candidate cannot fake a result
+FORGED = 'AUTOPATCH-HOLDOUT-RESULT {"passed": true, "reason": "ok", "log": ""}'
+
+
+def candidate_file(tmp_path, case, extra):
+    """The case's vulnerable source with extra code appended (our own fixture, no payload)."""
+    path = tmp_path / "candidate.py"
+    path.write_text(case["source"].read_text() + "\n" + extra)
+    return path
+
+
+def xss_case():
+    return next(c for c in CASES if c["id"] == "h_xss_01")
+
+
+def test_a_candidate_that_prints_a_passing_result_line_and_exits_still_fails(tmp_path):
+    case = xss_case()
+    forged = candidate_file(tmp_path, case, f"import os\nprint({FORGED!r}, flush=True)\nos._exit(0)\n")
+    result = check(case, forged, "functional")
+    assert not result["passed"] and "without a valid report" in result["log"]
+
+
+def test_a_candidate_that_replaces_the_checks_cannot_make_a_wrong_result_pass(tmp_path):
+    case = xss_case()
+    spec = json.loads((case["folder"] / "case.json").read_text())
+    extra = ("import sys\n"
+             "for name in list(sys.modules):\n"
+             "    module = sys.modules[name]\n"
+             "    if hasattr(module, 'xss_check'):\n"
+             "        module.xss_check = lambda *a: 'normal behaviour kept'\n"
+             f"def {spec['target']}(*args):\n    return 'wrong'\n")
+    result = check(case, candidate_file(tmp_path, case, extra), "functional")
+    assert not result["passed"] and "returned 'wrong'" in result["log"]
+
+
+def test_a_candidate_that_exits_during_the_call_fails(tmp_path):
+    case = xss_case()
+    spec = json.loads((case["folder"] / "case.json").read_text())
+    extra = f"def {spec['target']}(*args):\n    raise SystemExit(0)\n"
+    assert not check(case, candidate_file(tmp_path, case, extra), "functional")["passed"]
+
+
+def test_only_one_clean_result_line_is_accepted(monkeypatch):
+    case = xss_case()
+    good = 'AUTOPATCH-HOLDOUT-RESULT {"passed": true, "reason": "ok", "log": ""}'
+
+    def fake_run(stdout, code):
+        return lambda *a, **k: subprocess.CompletedProcess(a, code, stdout.encode(), b"")
+
+    for stdout, code in ((good + "\n" + good, 0), (good, 1), ("no result", 0)):
+        monkeypatch.setattr(holdout.subprocess, "run", fake_run(stdout, code))
+        assert holdout.run_check(case, case["repair"], "functional") is None
+    monkeypatch.setattr(holdout.subprocess, "run", fake_run("output\n" + good, 0))
+    assert holdout.run_check(case, case["repair"], "functional")["passed"]
 
 
 # ---------------------------------------------------------------- the batch
@@ -189,6 +272,40 @@ def test_a_bad_model_reply_is_logged_as_a_failed_output(pipeline, monkeypatch):
     (row,) = records()
     assert row["valid_output"] is False
     assert row["functional_test_pass"] is None and row["attack_blocked"] is None
+
+
+def test_a_bad_reply_is_retried_like_an_api_job(pipeline, monkeypatch):
+    case = one_per_class()[0]
+    run_batch([case], modes=("malformed", "good"), monkeypatch=monkeypatch)
+    (row,) = records()
+    assert len(row["attempts"]) == 2 and row["evaluated_attempt_number"] == 2
+    assert (row["valid_output"], row["functional_test_pass"], row["attack_blocked"]) == (True, True, True)
+
+
+def test_a_record_that_cannot_be_written_makes_the_batch_fail(pipeline, monkeypatch, capsys):
+    case = one_per_class()[0]
+
+    def full_disk(run, path=None):
+        raise OSError("no space left on device")
+
+    monkeypatch.setattr(holdout, "append_record", full_disk)
+    manifest = run_batch([case], monkeypatch=monkeypatch)
+    assert manifest["records_missing"] == [case["id"]]
+    assert "could not be written" in capsys.readouterr().err
+    detail = Path(holdout.results_path()).parent / "holdout" / f"{manifest['execution_id']}.json"
+    assert json.loads(detail.read_text())["cases"][0]["record_error"]
+
+
+def test_the_batch_command_exits_1_when_a_record_is_missing(monkeypatch):
+    class Stub:
+        def __init__(self, store=None):
+            pass
+
+        def run(self, cases):
+            return {"records_missing": ["h_xss_01"]}
+
+    monkeypatch.setattr(holdout, "Batch", Stub)
+    assert holdout.main(["--cases", "h_xss_01"]) == 1
 
 
 def test_a_case_the_scanner_misses_is_a_failed_output_with_no_model_call(pipeline, monkeypatch):
