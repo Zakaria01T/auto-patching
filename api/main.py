@@ -241,7 +241,9 @@ def run_patch(job_id: str, meta: dict, retry_appendix: str | None = None, *,
         if raw is not None:
             attempt["raw_model_answer"] = raw
         record.update(generation_status=code, explanation=message)
-        meta.update(status=NEEDS_HUMAN, decision=NEEDS_HUMAN, explanation=message, error=code)
+        retryable = code in RETRYABLE_GENERATION_ERRORS and attempt["attempt_number"] < MAX_ATTEMPTS
+        meta.update(status=PATCHING if retryable else NEEDS_HUMAN,
+                    decision=None if retryable else NEEDS_HUMAN, explanation=message, error=code)
         write_meta(job_id, meta)
         return model_context
 
@@ -327,9 +329,9 @@ def patch_and_validate(job_id: str, meta: dict) -> None:
         )
         meta = read_meta(job_id)
 
-        if meta.get("status") == NEEDS_HUMAN:
-            code = meta.get("error")
-            if code in RETRYABLE_GENERATION_ERRORS and len(meta.get("attempts") or []) < MAX_ATTEMPTS:
+        code = meta.get("error")
+        if code in RETRYABLE_GENERATION_ERRORS:
+            if len(meta.get("attempts") or []) < MAX_ATTEMPTS:
                 retry_appendix = build_retry_appendix(
                     len(meta["attempts"]) + 1,
                     {"ok": False, "failed_step": "p2_response_to_candidate",
@@ -338,13 +340,15 @@ def patch_and_validate(job_id: str, meta: dict) -> None:
                 if retry_appendix is not None:
                     retry_feedback_step = "p2_response_to_candidate"
                     continue
-            if code in RETRYABLE_GENERATION_ERRORS and len(meta.get("attempts") or []) >= MAX_ATTEMPTS:
-                meta["explanation"] = (meta.get("explanation") or "Generation failed.") + (
-                    f" Retry budget exhausted after {MAX_ATTEMPTS} attempts.")
-                write_meta(job_id, meta)
+                reason = "Generation retry feedback could not be prepared safely."
+            else:
+                reason = f"Generation retry budget exhausted after {MAX_ATTEMPTS} attempts."
+            meta.update(status=NEEDS_HUMAN, decision=NEEDS_HUMAN,
+                        explanation=(meta.get("explanation") or "Generation failed.") + " " + reason)
+            write_meta(job_id, meta)
             return
 
-        if meta.get("status") != VALIDATING:
+        if meta.get("status") == NEEDS_HUMAN or meta.get("status") != VALIDATING:
             return
 
         run_validation(job_id, meta, retry_on_actionable=True)
