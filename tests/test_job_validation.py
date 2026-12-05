@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 from api import main
 from patcher.mock_model import layout, serve
 from validation import runner
+from results_log import projection
 from tests.test_patch_job import FINDING, GOOD, SQL, posix_only
 from tests.test_validation import real_scanners
 
@@ -552,3 +553,12 @@ def test_non_actionable_validation_failure_does_not_retry(tmp_path, monkeypatch)
 
 def test_production_retry_budget_is_three():
     assert main.MAX_ATTEMPTS == 3
+
+
+
+def test_operational_cohort_changes_when_the_shared_retry_policy_changes(monkeypatch):
+    identity = {"model_config_hash": "a" * 64}
+    current = projection.RETRY_POLICY
+    cohort = projection.operational_cohort(identity, "p5-v1", "p3-v1")
+    monkeypatch.setattr(projection, "RETRY_POLICY", current + "-different")
+    assert projection.operational_cohort(identity, "p5-v1", "p3-v1") != cohort

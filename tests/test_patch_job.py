@@ -8,6 +8,7 @@ from api import main
 from api.main import describe_failure
 from patcher.mock_model import MALFORMED, layout, serve
 from patcher.patch_service import ModelTimeoutError
+from patcher.retry import build_retry_appendix
 
 client = TestClient(main.app)
 
@@ -120,3 +121,27 @@ def test_ambiguous_target_is_reported_and_no_model_is_called(tmp_path, monkeypat
 def test_unknown_error_gets_a_generic_message():
     code, message = describe_failure(ConnectionRefusedError("secret-host:11434"))
     assert code == "model_error" and "secret-host" not in message
+
+@posix_only
+def test_malformed_generation_retries_with_p5_feedback_then_builds_candidate(tmp_path, monkeypatch):
+    job_id, job, meta, model = run_job(tmp_path, monkeypatch, modes="malformed,good")
+    assert job["status"] == main.VALIDATING
+    assert len(job["attempts"]) == 2
+    assert job["attempts"][0]["raw_model_answer"] == MALFORMED
+    assert job["attempts"][0]["validation_result"] is None
+    assert job["attempts"][1]["raw_model_answer"] == GOOD
+    assert meta["attempt_records"][0]["generation_status"] == "malformed_reply"
+    assert meta["attempt_records"][1]["retry_feedback_step"] == "p2_response_to_candidate"
+    retry_user = next(message["content"] for message in model.calls[1]["messages"] if message["role"] == "user")
+    assert "RETRY FEEDBACK (attempt 2; failed step: p2_response_to_candidate)" in retry_user
+    assert (tmp_path / job_id / "patch_attempt_2.diff").exists()
+    assert (tmp_path / job_id / "original").read_bytes() == SQL
+
+
+def test_generation_retry_appendix_keeps_accented_diagnostics_within_budget():
+    output = ("é" * 300 + "\\n") * 4
+    appendix = build_retry_appendix(2, {"ok": False, "failed_step": "functional", "test_output": output})
+    assert appendix is not None
+    assert len(appendix) <= 900 and len(appendix.splitlines()) <= 16
+    evidence = next(line for line in appendix.splitlines() if line.startswith("test_output_tail:"))
+    assert "é" in json.loads(evidence.split(": ", 1)[1])

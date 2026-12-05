@@ -2,7 +2,7 @@
 import json
 
 
-_STEPS = {"git_apply", "functional", "scanner", "attack"}
+_STEPS = {"git_apply", "functional", "scanner", "attack", "p2_response_to_candidate"}
 _BEGIN = "<P5-RETRY-DATA-BEGIN>"
 _END = "<P5-RETRY-DATA-END>"
 _TRUNCATED = "...[truncated]"
@@ -27,7 +27,7 @@ def _tail(value, limit=240):
 
 
 def _json_line(name, value, limit=260):
-    encoded = json.dumps(value, ensure_ascii=True, separators=(",", ":"))
+    encoded = json.dumps(value, ensure_ascii=False, separators=(",", ":"))
     line = f"{name}: {encoded}"
     if len(line) <= limit:
         return line
@@ -55,7 +55,14 @@ def build_retry_appendix(attempt_number, validation_result, *, target_cwes=()):
         return None
 
     evidence = []
-    if step == "git_apply":
+    if step == "p2_response_to_candidate":
+        code = validation_result.get("error_code")
+        message = _tail(validation_result.get("error_message"), limit=240)
+        if code:
+            evidence.append(_json_line("generation_error_code", _safe(code), limit=180))
+        if message:
+            evidence.append(_json_line("generation_error", message, limit=260))
+    elif step == "git_apply":
         value = _tail(validation_result.get("apply_log"))
         if value:
             evidence.append(_json_line("apply_log_tail", value))
