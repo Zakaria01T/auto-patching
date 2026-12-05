@@ -247,6 +247,22 @@ def vulnerable_function(job: dict):
 
 # ------------------------------------------------------------ view model
 
+def attack_note(job: dict) -> str:
+    """One sentence on the attack test of the latest attempt, for an accepted job.
+
+    An accepted patch passed the required checks. The attack test only blocks a patch when
+    an attack still works, so "accepted" can come with "not tested": say which it is.
+    """
+    result = job["attempts"][-1].get("validation_result") if job["attempts"] else None
+    output = result.get("exploit_output") if isinstance(result, dict) else None
+    first = output.strip().splitlines()[0] if isinstance(output, str) and output.strip() else ""
+    if first.startswith("attack test: passed"):
+        return "Attack test passed: " + first.partition(": passed: ")[2]
+    if first.startswith("attack test: not tested"):
+        return "Attack test not run on this file: " + first.partition(": not tested: ")[2]
+    return "Attack test not run."
+
+
 def describe_job(job: dict) -> dict:
     """Decide what the page shows for this job snapshot."""
     status = job["status"]
@@ -269,7 +285,7 @@ def describe_job(job: dict) -> dict:
         state = "repair"
         label = LABEL_VALIDATED if status == "accepted" else LABEL_NOT_VALIDATED
         if status == "accepted":
-            banner = ("success", "The patch passed validation.")
+            banner = ("success", f"The patch passed validation. {attack_note(job)}")
         elif status == "needs_human":
             banner = ("warning", explanation or "Automated remediation stopped. A human must review this patch.")
         elif status in ("scanning", "patching", "uploaded"):
