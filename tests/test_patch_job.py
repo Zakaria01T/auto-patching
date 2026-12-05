@@ -147,3 +147,18 @@ def test_generation_retry_appendix_keeps_accented_diagnostics_within_budget():
     assert len(appendix) <= 900 and len(appendix.splitlines()) <= 16
     evidence = next(line for line in appendix.splitlines() if line.startswith("test_output_tail:"))
     assert "é" in json.loads(evidence.split(": ", 1)[1])
+
+
+@posix_only
+def test_recoverable_generation_retry_never_publishes_transient_needs_human(tmp_path, monkeypatch):
+    statuses = []
+    original_write = main.write_meta
+
+    def capture(job_id, meta):
+        statuses.append(meta["status"])
+        return original_write(job_id, meta)
+
+    monkeypatch.setattr(main, "write_meta", capture)
+    _, job, _, _ = run_job(tmp_path, monkeypatch, modes="malformed,good")
+    assert job["status"] == main.VALIDATING
+    assert main.NEEDS_HUMAN not in statuses
