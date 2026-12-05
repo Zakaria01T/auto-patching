@@ -329,7 +329,11 @@ def patch_and_validate(job_id: str, meta: dict) -> None:
         )
         meta = read_meta(job_id)
 
-        code = meta.get("error")
+        latest_records = meta.get("attempt_records") or []
+        latest_attempt_number = (meta.get("attempts") or [{}])[-1].get("attempt_number")
+        latest_record = next((item for item in reversed(latest_records)
+                              if item.get("attempt_number") == latest_attempt_number), {})
+        code = meta.get("error") or latest_record.get("generation_status")
         if code in RETRYABLE_GENERATION_ERRORS:
             if len(meta.get("attempts") or []) < MAX_ATTEMPTS:
                 retry_appendix = build_retry_appendix(
