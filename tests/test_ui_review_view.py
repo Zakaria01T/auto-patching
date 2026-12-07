@@ -1,8 +1,3 @@
-"""Frontend tests for P7: statuses, attempt counter, validation steps, human review view.
-
-Like tests/test_ui_job_view.py, these feed job snapshots shaped like docs/job.md to the
-view code. No API, scanner or model is running.
-"""
 import re
 from pathlib import Path
 
@@ -129,8 +124,21 @@ def test_accepted_result_exploit_test_is_not_run_when_output_is_empty():
     assert states(result()) == ["pass", "pass", "pass", "not_run"]
 
 
-def test_exploit_test_passes_only_when_it_produced_output():
-    assert states(result(exploit_output="blocked")) == ["pass"] * 4
+@pytest.mark.parametrize("output", ["blocked", "exploit succeeded: shell opened", "Traceback (most recent call last)",
+                                    "debug: starting harness", "   \n"])
+def test_exploit_test_is_never_passed_from_output_alone(output):
+    assert states(result(exploit_output=output)) == ["pass", "pass", "pass", "not_run"]
+
+
+def test_exploit_test_is_failed_only_when_the_contract_says_so():
+    assert states(result(False, "attack", exploit_output="exploit succeeded"))[3] == "fail"
+
+
+def test_review_never_claims_the_exploit_test_passed_for_non_empty_output():
+    j = job("accepted", attempts=[attempt(1, validation_result=result(exploit_output="exploit succeeded"))])
+    out = rv.validation_html(j)
+    assert "step-not_run" in out and "step-pass" in out
+    assert out.count("Passed") == 3 and "Not run" in out
 
 
 @pytest.mark.parametrize("step,expected", [
@@ -263,3 +271,22 @@ def test_page_shows_the_review_for_needs_human_even_without_a_patch():
     guard = lines[review - 1]                      # the `if status == needs_human` line
     assert 'needs_human' in guard
     assert indent(guard) == indent(repair)         # same level as the repair block, not inside it
+
+
+def test_tracker_does_not_mark_validating_done_when_validation_returned_no_result():
+    # P3 transport failure / malformed reply: a candidate diff exists, validation_result is null
+    j = job("needs_human", attempts=[attempt(1, validation_result=None)])
+    assert latest_has_diff(j)
+    out = rv.status_overview_html(j)
+    assert out.count("flow-done") == 1                 # only Patching
+    assert "flow-todo flow-validating" in out
+    assert "Waiting" in rv.validation_html(j)          # and the steps agree with the tracker
+
+
+def latest_has_diff(j):
+    return bool(j["attempts"][-1].get("diff"))
+
+
+def test_tracker_marks_validating_done_when_a_result_came_back_even_if_it_failed():
+    j = job("needs_human", attempts=[attempt(1, validation_result=result(False, "functional", test_output="x"))])
+    assert rv.status_overview_html(j).count("flow-done") == 2

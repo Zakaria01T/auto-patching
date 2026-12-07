@@ -1,12 +1,3 @@
-"""P7: status tracker, attempt counter, validation steps and the human review view.
-
-Same rules as ui/job_view.py:
-- it works on a job dict already cleaned by job_view.parse_job (no API call here);
-- it does not import streamlit, so plain pytest can test it;
-- every text that comes from the job (diff, logs, model answer) is HTML-escaped;
-- every HTML string is built on ONE line (no "\\n"), so Streamlit's markdown parser keeps the block.
-"""
-
 from __future__ import annotations
 
 import html
@@ -84,7 +75,9 @@ def status_overview_html(job: dict) -> str:
     status = job["status"]
     position = tracker_position(status)
     last = latest_attempt(job)
-    has_candidate = bool(last and last.get("diff"))
+    # Validation counts as finished only when P3 reported back (docs/job.md section 9: a transport
+    # failure or malformed reply leaves validation_result null). A diff alone proves nothing.
+    validation_reported = bool(last and isinstance(last.get("validation_result"), dict))
     parts = []
     if position is not None:
         boxes = []
@@ -95,8 +88,8 @@ def status_overview_html(job: dict) -> str:
             else:
                 label, css_name = status_label(name), name
             state = "done" if index < position else "current" if index == position else "todo"
-            if name == "validating" and state == "done" and status == "needs_human" and not has_candidate:
-                state = "todo"                  # generation failed: validation never started
+            if name == "validating" and state == "done" and status == "needs_human" and not validation_reported:
+                state = "todo"                  # no validation result: it did not complete
             boxes.append(f'<span class="flow-box flow-{state} flow-{css_name}">{html.escape(label)}</span>')
         parts.append('<div class="flow" role="list" aria-label="Job progress">'
                      + '<span class="flow-arrow" aria-hidden="true">\u203a</span>'.join(boxes) + "</div>")
@@ -115,8 +108,10 @@ def validation_steps(result) -> list[dict]:
 
     state is pass, fail, skipped, pending (no result yet), not_run or unknown.
     Rules (docs/job.md section 5): failed_step is the FIRST failing stage, so the stages before
-    it passed and the stages after it did not run. The exploit test is not built this sprint:
-    an accepted job with an empty exploit_output shows it as "Not run", never as "Passed".
+    it passed and the stages after it did not run. The exploit test is not built this sprint and
+    is not required for acceptance (docs/job.md section 5), and the contract gives no pass signal
+    for it: exploit_output can hold a failure, an error or plain diagnostics. So when ok is true
+    it is always "Not run"; it shows "Failed" only when failed_step is "attack".
     """
     def build(states):
         return [{"key": k, "label": STEP_LABELS[k], "state": s} for k, s in zip(STEP_ORDER, states)]
@@ -124,8 +119,7 @@ def validation_steps(result) -> list[dict]:
     if not isinstance(result, dict):
         return build(["pending"] * 4)
     if result.get("ok") is True:
-        exploit_ran = bool(str(result.get("exploit_output") or "").strip())
-        return build(["pass", "pass", "pass", "pass" if exploit_ran else "not_run"])
+        return build(["pass", "pass", "pass", "not_run"])
     failed = result.get("failed_step")
     if failed not in STEP_ORDER:
         return build(["unknown"] * 4)
